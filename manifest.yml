@@ -1,0 +1,40 @@
+modules:
+  graph:connector:
+    - key: federal-register-connector
+      name: Federal Register (Rule Watch)
+      icons:
+        light: https://www.federalregister.gov/favicon.ico
+        dark: https://www.federalregister.gov/favicon.ico
+      objectTypes:
+        - atlassian:document
+      capabilities:
+        replicatesPermissions: false
+        syncFidelity: upsert
+        supportsIncrementalSync: false
+      datasource:
+        onConnectionChange:
+          function: on-connection-change
+  webtrigger:
+    - key: spike-trigger
+      function: spike
+  function:
+    - key: on-connection-change
+      handler: index.onConnectionChange
+    - key: spike
+      handler: index.spike
+app:
+  runtime:
+    name: nodejs24.x
+    memoryMB: 256
+    architecture: arm64
+  id: ari:cloud:ecosystem::app/fec4e947-5aa6-4717-a9ad-cf1c52496697
+permissions:
+  scopes:
+    - storage:app
+    - read:object:jira
+    - write:object:jira
+    - delete:object:jira
+  external:
+    fetch:
+      backend:
+        - address: https://www.federalregister.gov
