@@ -95,3 +95,11 @@ test('graph document carries every date and the source, readable by the whole si
   assert.deepEqual(doc.associations.set[0], { associationType: 'issueIdOrKeys', values: ['CMP-1'] });
   assert.equal(doc.permissions[0].accessControls[0].principals[0].type, 'ATLASSIAN_WORKSPACE');
 });
+
+import { isArchived } from '../src/archived.js';
+test('archived work items are recognised from their history', () => {
+  const h = (created, to) => ({ created, items: [{ fieldId: 'softArchived', to }] });
+  assert.equal(isArchived({ changelog: { histories: [] } }), false);
+  assert.equal(isArchived({ changelog: { histories: [h('2026-12-18T10:00:00Z', 'true')] } }), true);
+  assert.equal(isArchived({ changelog: { histories: [h('2026-12-18T10:00:00Z', 'true'), h('2026-12-18T11:00:00Z', 'false')] } }), false);
+});

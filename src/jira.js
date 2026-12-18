@@ -1,6 +1,7 @@
 // Jira REST helpers. Everything a person triggers runs as that person (asUser), so Jira's
 // own permissions decide what they can see, create or link.
 import apiModule, { route } from '@forge/api';
+import { isArchived } from './archived.js';
 
 const api = apiModule.default ?? apiModule;
 export const PROPERTY = 'rule-watch';
@@ -25,8 +26,9 @@ export async function visibleWork(keys) {
     for (const i2 of (await res.json()).issues || []) out[i2.key] = shape(i2);
   }
   for (const k of unique.filter((k) => !out[k])) {
-    const res = await api.asUser().requestJira(route`/rest/api/3/issue/${k}?fields=summary,status,assignee,duedate`);
-    if (res.ok) { const i2 = await res.json(); out[i2.key] = shape(i2); }
+    // Search leaves out archived items; reading one by key does not, so check its history.
+    const res = await api.asUser().requestJira(route`/rest/api/3/issue/${k}?fields=summary,status,assignee,duedate&expand=changelog`);
+    if (res.ok) { const i2 = await res.json(); if (!isArchived(i2)) out[i2.key] = shape(i2); }
   }
   return out;
 }
