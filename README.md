@@ -70,7 +70,7 @@ Archived work items are ignored, so archiving a work item puts the rule back to 
 ## Architecture
 
 ```mermaid
-flowchart LR
+flowchart TD
     FR["Federal Register API<br/>(public, daily)"] -->|"rules for chosen agencies"| SYNC
 
     subgraph Forge["Rule Watch on Forge"]
