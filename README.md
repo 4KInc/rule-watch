@@ -126,7 +126,7 @@ Work items are created and read as the signed-in user, so Rule Watch only shows 
 
 1. Install the app with the link above, on a Jira site where you are an organization admin.
 2. Open **Apps → Rule Watch** and press **Sync now**. The rules appear at once, even before the connector is connected.
-3. Pick a project, press **Create work item** on a rule, assign it, and watch the status change. Open the work item to see the *Federal rule* panel.
+3. Pick a project, press **Create work item** on a rule, assign it, and watch the status change. Open the work item and click **Federal rule** under its title to see the panel. If that button is missing, Jira is not offering app panels in that space (on our free test site they appeared in a Customer Service Management space but not in its default Jira Service Management space); pick a different project for new work items. The Rules page works either way.
 4. Connect the connector for Rovo: admin.atlassian.com → Connectors → Add connector → *Federal Register (Rule Watch)* → name it → Connect.
 5. Ask Rovo, or pick the *Regulatory Change Analyst* agent: "Which rules take effect in the next 90 days, and who owns them?"
 
