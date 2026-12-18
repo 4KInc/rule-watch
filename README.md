@@ -44,7 +44,7 @@ A compliance team at a US bank or fintech has to notice every new rule from the 
 | `scheduledTrigger` | Daily sync |
 | `jira:globalPage` | Rule Watch page: every rule, its status, work item and owner |
 | `jira:issuePanel` | The rule on its work item |
-| `jira:adminPage` | Get started: connector, agencies, default project |
+| `jira:adminPage` + *Get started* tab | Connector status, agencies, default project (only Jira admins can save) |
 | `rovo:agent` + 2 `action`s | Regulatory Change Analyst |
 | `rovo:mcp` | The same actions for outside AI clients |
 | Forge KVS | Rules, links, settings |
@@ -53,7 +53,7 @@ A compliance team at a US bank or fintech has to notice every new rule from the 
 
 1. Install the app on a Jira site where you are an organization admin.
 2. Connect the connector: admin.atlassian.com → Connectors → Add connector → *Federal Register (Rule Watch)* → name it → Connect. The first sync runs at once.
-3. Open **Apps → Rule Watch**. Pick a project, press **Create work item** on a rule, assign it, and watch its status change.
+3. Open **Apps → Rule Watch** (the *Get started* tab shows the connector status and settings). Pick a project, press **Create work item** on a rule, assign it, and watch its status change.
 4. Ask Rovo (or pick the *Regulatory Change Analyst* agent): "Which rules take effect in the next 90 days, and who owns them?"
 
 ## Run, test, deploy

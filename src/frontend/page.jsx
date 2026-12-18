@@ -1,14 +1,15 @@
 import React, { useEffect, useState } from 'react';
 import ForgeReconciler, {
-  Box, Button, DynamicTable, Heading, Inline, Link, Lozenge, SectionMessage, Select, Spinner, Stack, Strong, Text, Textfield, Em, xcss,
+  Box, Button, DynamicTable, Heading, Inline, Link, Lozenge, SectionMessage, Select, Spinner, Stack, Strong, Tab, TabList, TabPanel, Tabs, Text, Textfield, Em, xcss,
 } from '@forge/react';
 import { invoke } from '@forge/bridge';
 import { statusAppearance, dueText } from './shared.js';
+import { GetStarted } from './getStarted.jsx';
 
 const PICKER = xcss({ width: '320px', maxWidth: '100%' });
 const KEYFIELD = xcss({ width: '140px' });
 
-function App() {
+function Rules() {
   const [data, setData] = useState(null);
   const [error, setError] = useState(null);
   const [busy, setBusy] = useState(null);
@@ -122,6 +123,19 @@ function App() {
       </Inline>
       <Text size="small"><Em>Rule data: Federal Register API (federalregister.gov), public US government information. Rule Watch is not legal advice; a person decides what each rule means for you.</Em></Text>
     </Stack>
+  );
+}
+
+function App() {
+  return (
+    <Tabs id="rule-watch-tabs">
+      <TabList>
+        <Tab>Rules</Tab>
+        <Tab>Get started</Tab>
+      </TabList>
+      <TabPanel><Box paddingBlock="space.200"><Rules /></Box></TabPanel>
+      <TabPanel><Box paddingBlock="space.200"><GetStarted /></Box></TabPanel>
+    </Tabs>
   );
 }
 

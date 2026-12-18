@@ -114,3 +114,9 @@ export async function canEdit(issueKey) {
   if (!res.ok) return false;
   return Boolean((await res.json()).permissions?.EDIT_ISSUES?.havePermission);
 }
+
+export async function isJiraAdmin() {
+  const res = await api.asUser().requestJira(route`/rest/api/3/mypermissions?permissions=ADMINISTER`);
+  if (!res.ok) return false;
+  return Boolean((await res.json()).permissions?.ADMINISTER?.havePermission);
+}

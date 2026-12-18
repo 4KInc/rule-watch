@@ -5,7 +5,7 @@ import {
 } from './store.js';
 import { syncAll, ingest } from './sync.js';
 import {
-  visibleWork, projectsForUser, createWorkItem, setRuleProperty, getRuleProperty, canEdit,
+  visibleWork, projectsForUser, createWorkItem, setRuleProperty, getRuleProperty, canEdit, isJiraAdmin,
 } from './jira.js';
 
 const Resolver = ResolverModule.default ?? ResolverModule;
@@ -96,15 +96,21 @@ page.define('linkWorkItem', async ({ payload }) => {
   await ingest([rule]);
   return { key };
 });
-page.define('getSettings', async () => ({ settings: await getSettings(), agencyOptions: AGENCIES, projects: await projectsForUser() }));
+// Get started tab: anyone can read; only Jira admins can change settings.
+const settingsView = async () => ({
+  settings: await getSettings(), agencyOptions: AGENCIES, projects: await projectsForUser(),
+  connected: Boolean(await getConnectionId()), sync: await getSync(), isAdmin: await isJiraAdmin(),
+});
+page.define('getSettings', settingsView);
+page.define('saveSettings', async ({ payload }) => {
+  if (!(await isJiraAdmin())) throw new Error('Only Jira admins can change Rule Watch settings.');
+  return saveSettings(payload);
+});
 export const pageResolver = page.getDefinitions();
 
 // ---- Admin page: settings (Jira admins only, enforced by the module) ----
 const admin = new Resolver();
-admin.define('getSettings', async () => ({
-  settings: await getSettings(), agencyOptions: AGENCIES, projects: await projectsForUser(),
-  connected: Boolean(await getConnectionId()), sync: await getSync(),
-}));
+admin.define('getSettings', settingsView);
 admin.define('saveSettings', async ({ payload }) => saveSettings(payload));
 admin.define('syncNow', async () => syncAll());
 export const adminResolver = admin.getDefinitions();
