@@ -28,16 +28,39 @@ const MONTHS = ['january', 'february', 'march', 'april', 'may', 'june', 'july', 
 const ISO = /^\d{4}-\d{2}-\d{2}$/;
 const isoOrNull = (d) => (typeof d === 'string' && ISO.test(d) ? d : null);
 
-// "the mandatory compliance date is December 13, 2027" -> "2027-12-13". Only an explicit
-// compliance date counts; anything else returns null rather than a guess.
-export function parseComplianceDate(datesText) {
-  if (!datesText) return null;
-  const m = /compliance date[^.]*?\b(January|February|March|April|May|June|July|August|September|October|November|December)\s+(\d{1,2}),\s+(\d{4})/i.exec(datesText);
-  if (!m) return null;
-  const month = MONTHS.indexOf(m[1].toLowerCase()) + 1;
-  const iso = `${m[3]}-${String(month).padStart(2, '0')}-${String(Number(m[2])).padStart(2, '0')}`;
+const DATE_RE = /\b(January|February|March|April|May|June|July|August|September|October|November|December)\s+(\d{1,2}),\s+(\d{4})/gi;
+
+function toIso(monthName, day, year) {
+  const month = MONTHS.indexOf(monthName.toLowerCase()) + 1;
+  const iso = `${year}-${String(month).padStart(2, '0')}-${String(Number(day)).padStart(2, '0')}`;
   const t = Date.parse(`${iso}T00:00:00Z`);
   return Number.isFinite(t) && new Date(t).toISOString().slice(0, 10) === iso ? iso : null;
+}
+
+// Every valid calendar date written out in a piece of text, as ISO dates, sorted, no repeats.
+export function datesIn(text) {
+  const out = new Set();
+  for (const m of String(text || '').matchAll(DATE_RE)) { const iso = toIso(m[1], m[2], m[3]); if (iso) out.add(iso); }
+  return [...out].sort();
+}
+
+// "the mandatory compliance date is December 13, 2027" -> "2027-12-13". Only an explicit
+// compliance date counts; anything else returns null rather than a guess. When a rule
+// phases compliance in (several compliance dates), the earliest one is used.
+export function parseComplianceDate(datesText) {
+  if (!datesText) return null;
+  const found = String(datesText).split(/(?<=\.)\s+/)
+    .filter((sentence) => /compliance date/i.test(sentence))
+    .flatMap((sentence) => datesIn(sentence));
+  return found.length ? found.sort()[0] : null;
+}
+
+// True when the published Dates text holds a date that the key date logic does not account
+// for (phased compliance, a second effective date, a delay). The rule is then flagged for a
+// person to check against the source; the app does not guess which date matters.
+export function hasOtherDates(rule) {
+  const known = new Set([rule.effectiveOn, rule.complianceOn, rule.commentsCloseOn].filter(Boolean));
+  return datesIn(rule.datesText).some((d) => !known.has(d));
 }
 
 export function normalizeRule(doc) {
@@ -74,6 +97,17 @@ export function daysBetween(fromIso, toIso) {
 
 // work: null, or { key, statusCategory: 'new'|'indeterminate'|'done', assignee: string|null }
 export function assess(rule, work, todayIso) {
+  return withDateCheck(rule, assessDates(rule, work, todayIso));
+}
+
+const CHECK_SOURCE = 'The published text gives other dates too; check the source.';
+
+function withDateCheck(rule, result) {
+  if (!hasOtherDates(rule) || result.status === STATUS.DONE) return { ...result, checkSource: false };
+  return { ...result, checkSource: true, reason: `${result.reason} ${CHECK_SOURCE}` };
+}
+
+function assessDates(rule, work, todayIso) {
   const due = keyDate(rule);
   const daysLeft = due ? daysBetween(todayIso, due.date) : null;
   const owner = work?.assignee || null;

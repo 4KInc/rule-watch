@@ -2,7 +2,7 @@
 
 # Rule Watch
 
-**Every new federal rule your compliance team must answer, with its deadline, its status and the Jira work item that owns it.**
+**Every new federal rule gets a checkable owner: the Jira work item that answers it, and that item's assignee.**
 
 Rule Watch is a Forge app for Jira. Every day it pulls new rules from the Federal Register for the regulators you pick, works out each rule's key date and status in plain code, and ties each rule to the Jira work item that answers it. The rules also go into Teamwork Graph, so Rovo Search, Rovo Chat and a Rovo agent can find them and quote their dates.
 
@@ -16,7 +16,8 @@ Rule Watch is a Forge app for Jira. Every day it pulls new rules from the Federa
 | | |
 |---|---|
 | **Who it is for** | Compliance teams at US banks and fintechs that answer to the CFPB, OCC, FDIC, Federal Reserve, FinCEN or SEC |
-| **The question it answers** | "Which new rules bite soon, and who owns each one?" |
+| **The question it answers** | "Which new rules bite soon, and who owns each one?" Not a feed or a newsletter: each rule's status comes from the Jira work that answers it |
+| **What a person still decides** | Whether a rule applies to you and what it requires. That is written in the work item; Rule Watch tracks the date and the owner |
 | **Data** | Real rules from the Federal Register API, refreshed daily. No sample data in the app |
 | **Who decides the status** | Plain code, from the rule's published dates and the linked work item. AI explains; it never sets a date or a status |
 | **Who owns a rule** | The assignee of its Jira work item, and nobody else. No work item or no assignee means **NEEDS OWNER** |
@@ -52,6 +53,9 @@ The **key date** is chosen in code, in this order:
 - A **proposed rule**: its comment deadline.
 - A **final rule** that states a mandatory compliance date: that date, read from the rule's published *Dates* text. For example, the CFPB's Regulation X rule in the test data is effective 2027-03-01, but compliance is mandatory from **2027-12-13**, and Rule Watch uses 2027-12-13.
 - Any other final rule: its effective date.
+- If a rule phases compliance in (several compliance dates), the **earliest** one.
+
+If the published *Dates* text holds a date that this order does not account for, the rule keeps its key date but is flagged: *"The published text gives other dates too; check the source."* The app does not guess which date matters.
 
 The **status** then follows from the key date and the linked work item:
 
@@ -65,6 +69,8 @@ The **status** then follows from the key date and the linked work item:
 | COMMENT PERIOD CLOSED | A proposed rule whose comment deadline has passed |
 | NO DATE | The rule states no date |
 
+When more than one could apply, the first match wins: DONE, then NO DATE, then OVERDUE (or COMMENT PERIOD CLOSED), then NEEDS OWNER, then AT RISK, then ON TRACK. So a rule 14 days out with no owner is NEEDS OWNER, and a rule past its date with no owner is OVERDUE.
+
 Archived work items are ignored, so archiving a work item puts the rule back to "No work item yet".
 
 ## Architecture
@@ -74,7 +80,7 @@ flowchart TD
     FR["Federal Register API<br/>(public, daily)"] -->|"rules for chosen agencies"| SYNC
 
     subgraph Forge["Rule Watch on Forge"]
-        SYNC["Daily sync<br/>(scheduledTrigger)"] --> CORE["Date and status logic<br/>(plain code, 13 tests)"]
+        SYNC["Daily sync<br/>(scheduledTrigger)"] --> CORE["Date and status logic<br/>(plain code, 15 tests)"]
         CORE --> KVS[("Forge KVS<br/>rules, links, settings")]
         PAGE["Rule Watch page<br/>(jira:globalPage)"]
         PANEL["Federal rule panel<br/>(jira:issuePanel)"]
@@ -113,7 +119,7 @@ Work items are created and read as the signed-in user, so Rule Watch only shows 
 ## Proof you can check
 
 - **Real data only.** Every rule on the page links to its Federal Register source. The screenshots above are from a live Jira site on 18 Dec 2026.
-- **`npm test`: 13 tests** on the date and status logic, run against a saved Federal Register API response (13 CFPB and OCC rules, Sep to Dec 2026). They include the Regulation X case above, where the compliance date (2027-12-13) differs from the effective date (2027-03-01).
+- **`npm test`: 15 tests** on the date and status logic, run against a saved Federal Register API response (13 CFPB and OCC rules, Sep to Dec 2026). They include the Regulation X case above, where the compliance date (2027-12-13) differs from the effective date (2027-03-01).
 - **Same answer everywhere.** The page, the work item panel, the Rovo agent and the MCP tools all read the same stored rules and the same status logic, so they cannot disagree.
 
 ## Try it
@@ -143,7 +149,8 @@ Code layout: `src/core/rules.js` (dates and statuses, no I/O), `src/sync.js` (Fe
 
 ## Limits
 
-- Rule Watch tracks dates and ownership; it does not tell you what a rule requires. A person decides that.
+- Rule Watch tracks dates and ownership; it does not tell you whether a rule applies to you or what it requires. A person decides that in the work item. Agency filters are coarse: a bank supervised by the OCC sees every OCC rule.
+- Dates come from each rule as published. A later Federal Register document that delays, corrects or withdraws a rule is listed as its own rule; Rule Watch does not change the first rule's date to match. A compliance date written as "N days after publication" is not read from the text. Rules whose text holds dates the app cannot account for are flagged "check the source".
 - One sync fetches up to 100 rules for the look-back window.
 - The connector needs an organization whose admin shows **Connectors → All connectors**. On a test organization without that page it cannot be connected; the page, work items and sync still work there, but Rovo cannot search the rules.
 - The Teamwork Graph link from a rule to its work item is sent, but Jira does not show it on the work item; the app's own panel does.

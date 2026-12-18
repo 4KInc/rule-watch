@@ -103,3 +103,24 @@ test('archived work items are recognised from their history', () => {
   assert.equal(isArchived({ changelog: { histories: [h('2026-12-18T10:00:00Z', 'true')] } }), true);
   assert.equal(isArchived({ changelog: { histories: [h('2026-12-18T10:00:00Z', 'true'), h('2026-12-18T11:00:00Z', 'false')] } }), false);
 });
+
+test('phased compliance uses the earliest date, and unexplained dates are flagged', () => {
+  const phased = 'This rule is effective March 1, 2027. The compliance date for large institutions is July 1, 2027; the compliance date for smaller institutions is January 1, 2028.';
+  assert.equal(parseComplianceDate(phased), '2027-07-01');
+  const rule = normalizeRule({ document_number: 'x1', type: 'Rule', title: 'Phased', agencies: [{ slug: 'consumer-financial-protection-bureau' }], effective_on: '2027-03-01', dates: phased, html_url: 'https://example.invalid' });
+  assert.equal(keyDate(rule).date, '2027-07-01');
+  const r = assess(rule, null, '2026-12-18');
+  assert.equal(r.status, STATUS.NEEDS_OWNER);
+  assert.equal(r.checkSource, true);
+  assert.match(r.reason, /check the source/);
+});
+
+test('the saved rules: only dates the key date does not explain are flagged', () => {
+  const flagged = rules.filter((r) => assess(r, null, '2026-12-18').checkSource).map((r) => r.id).sort();
+  // Regulation X (effective + compliance date) and the interim final rule (effective + comment
+  // deadline, both in the API fields) are explained; the penalty adjustment's two applicability
+  // dates are not.
+  assert.deepEqual(flagged, ['2026-23851']);
+  const regX = rules.find((r) => r.id === '2026-25387');
+  assert.equal(assess(regX, null, '2026-12-18').checkSource, false);
+});
