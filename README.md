@@ -75,6 +75,7 @@ forge install -e development --site <your-site>.atlassian.net --product jira
 
 - Rule Watch tracks dates and ownership; it does not tell you what a rule requires. A person decides that.
 - One sync fetches up to 100 rules per run for the look-back window.
+- The connector needs an organization whose admin shows **Connectors → All connectors**. On a test organization without that page it cannot be connected; the Rules page, work items and sync still work there, but Rovo cannot search the rules.
 - The Teamwork Graph link from a rule to its work item is sent, but Jira does not show it on the work item; the app's own panel does.
 
 Privacy: [PRIVACY.md](PRIVACY.md). Licence: MIT.
