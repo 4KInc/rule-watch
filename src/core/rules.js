@@ -110,6 +110,7 @@ export function toGraphDocument(rule, linkedKeys = [], now = new Date()) {
   const due = keyDate(rule);
   const text = [
     rule.title, '',
+    `Federal Register document number: ${rule.id}`,
     `Agencies: ${rule.agencies.join(', ') || 'see source'}`,
     `Type: ${rule.type}`,
     `Published: ${rule.publishedOn || 'not stated'}`,

@@ -16,6 +16,7 @@ function App() {
   const [notice, setNotice] = useState(null);
   const [linkRule, setLinkRule] = useState(null);
   const [linkKey, setLinkKey] = useState('');
+  const [linkReset, setLinkReset] = useState(0);
 
   const load = async () => {
     try {
@@ -48,7 +49,7 @@ function App() {
   });
   const link = () => run('link', async () => {
     const r = await invoke('linkWorkItem', { ruleId: linkRule.value, issueKey: linkKey });
-    setLinkKey('');
+    setLinkKey(''); setLinkReset((x) => x + 1);
     return { text: `Linked ${r.key}.`, key: r.key };
   });
 
@@ -116,7 +117,7 @@ function App() {
       <Heading size="small">Link an existing work item</Heading>
       <Inline space="space.100" alignBlock="end" shouldWrap>
         <Box xcss={PICKER}><Select options={ruleOptions} value={linkRule} onChange={setLinkRule} placeholder="Pick a rule" /></Box>
-        <Box xcss={KEYFIELD}><Textfield value={linkKey} onChange={(e) => setLinkKey(e.target.value)} placeholder="e.g. CMP-12" /></Box>
+        <Box xcss={KEYFIELD}><Textfield key={`k${linkReset}`} onChange={(e) => setLinkKey(e.target.value)} placeholder="e.g. CMP-12" /></Box>
         <Button onClick={link} isDisabled={!linkRule || !linkKey || Boolean(busy)} isLoading={busy === 'link'}>Link</Button>
       </Inline>
       <Text size="small"><Em>Rule data: Federal Register API (federalregister.gov), public US government information. Rule Watch is not legal advice; a person decides what each rule means for you.</Em></Text>

@@ -52,7 +52,7 @@ function Admin() {
         <Label labelFor="project">Default project for new work items</Label>
         <Box xcss={WIDE}><Select id="project" options={data.projects.map((p) => ({ label: `${p.name} (${p.key})`, value: p.id }))} value={project} onChange={setProject} placeholder="Pick a project" /></Box>
         <Label labelFor="days">Look back (days, 30 to 365)</Label>
-        <Box xcss={xcss({ width: '120px' })}><Textfield id="days" type="number" value={days} onChange={(e) => setDays(e.target.value)} /></Box>
+        <Box xcss={xcss({ width: '120px' })}><Textfield id="days" key={`d${data.settings.lookbackDays}`} type="number" defaultValue={days} onChange={(e) => setDays(e.target.value)} /></Box>
       </Stack>
       <Inline space="space.100"><Button appearance="primary" onClick={save} isLoading={busy}>Save and sync</Button></Inline>
       {msg && (msg.error ? <SectionMessage appearance="error"><Text>{msg.error}</Text></SectionMessage> : <SectionMessage appearance="success"><Text>{msg.text}</Text></SectionMessage>)}

@@ -90,6 +90,7 @@ test('graph document carries every date and the source, readable by the whole si
   assert.equal(doc['atlassian:document'].type.category, 'ARTICLE');
   assert.match(text, /Mandatory compliance date: 2027-12-13/);
   assert.match(text, /Effective: 2027-03-01/);
+  assert.match(text, /Federal Register document number: 2026-25387/);
   assert.match(text, /Source: https:\/\/www\.federalregister\.gov\//);
   assert.deepEqual(doc.associations.set[0], { associationType: 'issueIdOrKeys', values: ['CMP-1'] });
   assert.equal(doc.permissions[0].accessControls[0].principals[0].type, 'ATLASSIAN_WORKSPACE');
