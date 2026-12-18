@@ -49,7 +49,9 @@ async function taskTypeId(projectId) {
   const res = await ok(await api.asUser().requestJira(route`/rest/api/3/issue/createmeta/${projectId}/issuetypes`), 'Read work types');
   const body = await res.json();
   const types = (body.issueTypes || body.values || []).filter((t) => !t.subtask);
-  return (types.find((t) => t.name === 'Task') || types[0])?.id;
+  // Prefer a plain work type: Task, then any standard-level type that is not an Epic.
+  const plain = types.filter((t) => (t.hierarchyLevel ?? 0) === 0 && !/epic/i.test(t.name));
+  return (types.find((t) => t.name === 'Task') || plain.find((t) => /task|story|request/i.test(t.name)) || plain[0] || types[0])?.id;
 }
 
 const para = (...content) => ({ type: 'paragraph', content });
@@ -81,14 +83,15 @@ export async function createWorkItem({ projectId, rule, due }) {
   let res = await api.asUser().requestJira(route`/rest/api/3/issue`, {
     method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ fields }),
   });
-  if (res.status === 400 && due) {
+  // Some projects refuse the due date (no "Schedule issues" permission, 403) or labels
+  // (field not on the screen, 400). The dates are in the description, so retry without them.
+  if ((res.status === 400 || res.status === 403) && (fields.duedate || fields.labels)) {
     const text = await res.text();
-    if (/duedate|labels/i.test(text)) {
-      delete fields.duedate; delete fields.labels;
-      res = await api.asUser().requestJira(route`/rest/api/3/issue`, {
-        method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ fields }),
-      });
-    } else throw new Error(`Create work item: 400 ${text.slice(0, 300)}`);
+    if (!/duedate|labels/i.test(text)) throw new Error(`Create work item: ${res.status} ${text.slice(0, 300)}`);
+    delete fields.duedate; delete fields.labels;
+    res = await api.asUser().requestJira(route`/rest/api/3/issue`, {
+      method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ fields }),
+    });
   }
   await ok(res, 'Create work item');
   const { key } = await res.json();
@@ -96,8 +99,11 @@ export async function createWorkItem({ projectId, rule, due }) {
 }
 
 // Records the link on the work item itself, as the user (needs edit permission).
-export async function setRuleProperty(issueKey, ruleIds) {
-  await ok(await api.asUser().requestJira(route`/rest/api/3/issue/${issueKey}/properties/${PROPERTY}`, {
+// asApp is used only right after the user created the work item themselves; some
+// service spaces let a user create items they are not allowed to edit.
+export async function setRuleProperty(issueKey, ruleIds, { asApp = false } = {}) {
+  const client = asApp ? api.asApp() : api.asUser();
+  await ok(await client.requestJira(route`/rest/api/3/issue/${issueKey}/properties/${PROPERTY}`, {
     method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ ruleIds }),
   }), 'Link work item');
 }

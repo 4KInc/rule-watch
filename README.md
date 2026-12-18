@@ -4,7 +4,7 @@
 
 Built for Codegeist 2026, *Apps for Business Teams*.
 
-**Install:** TODO install link · **Video:** TODO YouTube link
+**Install:** [Install on your Jira site](https://developer.atlassian.com/console/install/fec4e947-5aa6-4717-a9ad-cf1c52496697?signature=AYABeLZ8bl8caC2BpyV%2BJCDwDRcAAAADAAdhd3Mta21zAEthcm46YXdzOmttczp1cy13ZXN0LTI6NzA5NTg3ODM1MjQzOmtleS83MDVlZDY3MC1mNTdjLTQxYjUtOWY5Yi1lM2YyZGNjMTQ2ZTcAuAECAQB4CxqLTo9l4lqXuFjNim1xJM%2Bp%2F3TVP9xHS2BrU5DRRucBdZRwn1xBV9D%2BEsQ7VQdJlAAAAH4wfAYJKoZIhvcNAQcGoG8wbQIBADBoBgkqhkiG9w0BBwEwHgYJYIZIAWUDBAEuMBEEDJN3RU4Gr8%2FZV25mugIBEIA7DzAZhMhPx4xXCdTJQM9ylPQJIY%2BsVdFusofC2Jk7dT5fJBBiDWZgKla%2FoCf110gPeXXIRmH%2BW7pa9OwAB2F3cy1rbXMAS2Fybjphd3M6a21zOmV1LXdlc3QtMTo3MDk1ODc4MzUyNDM6a2V5LzQ2MzBjZTZiLTAwYzMtNGRlMi04NzdiLTYyN2UyMDYwZTVjYwC4AQICAHi9bVMAkme4qVQX1fQHo6ePw3H40A7cGfz7yrmSfBWMXgEJoFHgcrQL44Ht1O06pNpUAAAAfjB8BgkqhkiG9w0BBwagbzBtAgEAMGgGCSqGSIb3DQEHATAeBglghkgBZQMEAS4wEQQMqsIP9tOKOCgnTPk3AgEQgDvvodPQsoibc2J1CQn4diKYjMgu5kL4tT7fineYLA928w7%2Fb66ZWGClhdZ9XNbIDiXxxbHRRwGMiE9bmgAHYXdzLWttcwBLYXJuOmF3czprbXM6dXMtZWFzdC0xOjcwOTU4NzgzNTI0MzprZXkvNmMxMjBiYTAtNGNkNS00OTg1LWI4MmUtNDBhMDQ5NTJjYzU3ALgBAgIAeDYASx0XCjkny4iLV6vz%2BKtEGSGT6kdt0QRpkn6D%2FlVEAXA%2FiMfbm14HqRctalLoF7oAAAB%2BMHwGCSqGSIb3DQEHBqBvMG0CAQAwaAYJKoZIhvcNAQcBMB4GCWCGSAFlAwQBLjARBAwpVMGvulJCIQqRKhMCARCAOxcIW8ubs55tMWktWVcD5tc7W8IsOv1%2F%2BaQVk99s66u8QU9Wr5%2BPR9JbtPKPxgy8NLMJTg5CIc7ZymB6AgAAAAAMAAAQAAAAAAAAAAAAAAAAAOPavfp1qEOgfbiYxpoN40z%2F%2F%2F%2F%2FAAAAAQAAAAAAAAAAAAAAAQAAADKhDiEW58%2FKJeEgd49OPMYtnQnz0oV5OL0Sv2qwgy%2Bt4vDkNUaPr956mSGJkAlbXbXbFyMlW39TBy%2B2JPeYuQHk4w4%3D&product=jira) · **Video:** TODO YouTube link
 
 ## The problem
 
@@ -53,7 +53,7 @@ A compliance team at a US bank or fintech has to notice every new rule from the 
 
 1. Install the app on a Jira site where you are an organization admin.
 2. Connect the connector: admin.atlassian.com → Connectors → Add connector → *Federal Register (Rule Watch)* → name it → Connect. The first sync runs at once.
-3. Open **Apps → Rule Watch** (the *Get started* tab shows the connector status and settings). Pick a project, press **Create work item** on a rule, assign it, and watch its status change.
+3. Open **Apps → Rule Watch** (the *Get started* tab shows the connector status and settings). Rules show and work even before the connector is connected: press **Sync now**. Pick a project, press **Create work item** on a rule, assign it, and watch its status change.
 4. Ask Rovo (or pick the *Regulatory Change Analyst* agent): "Which rules take effect in the next 90 days, and who owns them?"
 
 ### From an outside AI client (MCP)

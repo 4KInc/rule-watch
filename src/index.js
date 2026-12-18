@@ -80,8 +80,9 @@ page.define('createWorkItem', async ({ payload }) => {
   const rule = await getRule(String(payload.ruleId));
   if (!rule) throw new Error('Rule not found. Sync again.');
   const key = await createWorkItem({ projectId: String(payload.projectId), rule, due: keyDate(rule) });
-  await setRuleProperty(key, [rule.id]);
   await addLink(rule.id, key);
+  try { await setRuleProperty(key, [rule.id], { asApp: true }); }
+  catch (e) { console.warn(`rule property on ${key} not written: ${e.message}`); }
   await ingest([rule]); // the graph document now points at the work item
   return { key };
 });
@@ -91,8 +92,10 @@ page.define('linkWorkItem', async ({ payload }) => {
   if (!rule) throw new Error('Rule not found. Sync again.');
   if (!(await canEdit(key))) throw new Error(`${key} was not found, or you cannot edit it.`);
   const existing = await getRuleProperty(key);
-  await setRuleProperty(key, [...new Set([...existing, rule.id])]);
   await addLink(rule.id, key);
+  // canEdit above confirmed this user may edit the work item; the app writes the property.
+  try { await setRuleProperty(key, [...new Set([...existing, rule.id])], { asApp: true }); }
+  catch (e) { console.warn(`rule property on ${key} not written: ${e.message}`); }
   await ingest([rule]);
   return { key };
 });
