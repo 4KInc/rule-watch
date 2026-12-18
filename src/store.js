@@ -1,0 +1,44 @@
+// Forge app storage. Holds public rule data, the rule-to-work-item links and settings.
+// Nothing about people is stored: owners are read live from Jira as the viewing user.
+import { kvs } from '@forge/kvs';
+import { DEFAULT_AGENCIES } from './core/rules.js';
+
+const DEFAULT_SETTINGS = { agencies: DEFAULT_AGENCIES, lookbackDays: 120, projectId: null };
+
+export async function getSettings() {
+  return { ...DEFAULT_SETTINGS, ...((await kvs.get('settings')) || {}) };
+}
+export async function saveSettings(s) {
+  const clean = {
+    agencies: Array.isArray(s.agencies) && s.agencies.length ? s.agencies.slice(0, 6) : DEFAULT_AGENCIES,
+    lookbackDays: Math.min(365, Math.max(30, Number(s.lookbackDays) || 120)),
+    projectId: s.projectId ? String(s.projectId) : null,
+  };
+  await kvs.set('settings', clean);
+  return clean;
+}
+
+export const getConnectionId = () => kvs.get('connectionId');
+export const setConnectionId = (id) => (id ? kvs.set('connectionId', id) : kvs.delete('connectionId'));
+
+export async function saveRules(rules, syncedAt) {
+  for (const r of rules) await kvs.set(`rule:${r.id}`, r);
+  await kvs.set('rules:index', rules.map((r) => r.id));
+  await kvs.set('sync', { at: syncedAt, count: rules.length });
+}
+export async function getRules() {
+  const ids = (await kvs.get('rules:index')) || [];
+  const rules = [];
+  for (const id of ids) { const r = await kvs.get(`rule:${id}`); if (r) rules.push(r); }
+  return rules;
+}
+export const getRule = (id) => kvs.get(`rule:${id}`);
+export const getSync = async () => (await kvs.get('sync')) || null;
+
+export async function getLinks(ruleId) { return (await kvs.get(`links:${ruleId}`)) || []; }
+export async function addLink(ruleId, issueKey) {
+  const keys = await getLinks(ruleId);
+  if (!keys.includes(issueKey)) keys.push(issueKey);
+  await kvs.set(`links:${ruleId}`, keys);
+  return keys;
+}

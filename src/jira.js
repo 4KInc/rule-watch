@@ -1,0 +1,116 @@
+// Jira REST helpers. Everything a person triggers runs as that person (asUser), so Jira's
+// own permissions decide what they can see, create or link.
+import apiModule, { route } from '@forge/api';
+
+const api = apiModule.default ?? apiModule;
+export const PROPERTY = 'rule-watch';
+
+async function ok(res, what) {
+  if (!res.ok) throw new Error(`${what}: ${res.status} ${(await res.text()).slice(0, 300)}`);
+  return res;
+}
+
+// Linked work items the current user can see: { key -> { key, summary, statusCategory, status, assignee, duedate } }.
+export async function visibleWork(keys) {
+  const out = {};
+  const unique = [...new Set(keys)].filter((k) => /^[A-Z][A-Z0-9_]+-\d+$/.test(k));
+  for (let i = 0; i < unique.length; i += 100) {
+    const batch = unique.slice(i, i + 100);
+    const res = await api.asUser().requestJira(route`/rest/api/3/search/jql`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+      body: JSON.stringify({ jql: `key in (${batch.join(',')})`, fields: ['summary', 'status', 'assignee', 'duedate'], maxResults: 100 }),
+    });
+    if (!res.ok) continue; // a deleted key makes JQL fail; fall back to one by one
+    for (const i2 of (await res.json()).issues || []) out[i2.key] = shape(i2);
+  }
+  for (const k of unique.filter((k) => !out[k])) {
+    const res = await api.asUser().requestJira(route`/rest/api/3/issue/${k}?fields=summary,status,assignee,duedate`);
+    if (res.ok) { const i2 = await res.json(); out[i2.key] = shape(i2); }
+  }
+  return out;
+}
+
+const shape = (i) => ({
+  key: i.key,
+  summary: i.fields.summary,
+  status: i.fields.status?.name,
+  statusCategory: i.fields.status?.statusCategory?.key || 'new',
+  assignee: i.fields.assignee?.displayName || null,
+  duedate: i.fields.duedate || null,
+});
+
+export async function projectsForUser() {
+  const res = await ok(await api.asUser().requestJira(route`/rest/api/3/project/search?maxResults=100&orderBy=name&action=create`), 'List projects');
+  return ((await res.json()).values || []).map((p) => ({ id: p.id, key: p.key, name: p.name }));
+}
+
+async function taskTypeId(projectId) {
+  const res = await ok(await api.asUser().requestJira(route`/rest/api/3/issue/createmeta/${projectId}/issuetypes`), 'Read work types');
+  const body = await res.json();
+  const types = (body.issueTypes || body.values || []).filter((t) => !t.subtask);
+  return (types.find((t) => t.name === 'Task') || types[0])?.id;
+}
+
+const para = (...content) => ({ type: 'paragraph', content });
+const txt = (text, marks) => (marks ? { type: 'text', text, marks } : { type: 'text', text });
+
+// Creates the compliance work item as the current user, due on the rule's key date.
+export async function createWorkItem({ projectId, rule, due }) {
+  const issuetype = await taskTypeId(projectId);
+  if (!issuetype) throw new Error('This project has no work type you can create.');
+  const description = {
+    type: 'doc', version: 1,
+    content: [
+      para(txt(`${rule.type} from ${rule.agencies.join(', ') || 'a federal agency'}, published ${rule.publishedOn}.`)),
+      para(txt(due ? `${due.kind}: ${due.date}.` : 'The rule states no key date.')),
+      para(txt(`Dates as published: ${rule.datesText || 'not stated'}`)),
+      para(txt(rule.abstract || '')),
+      para(txt('Source: '), txt(rule.url, [{ type: 'link', attrs: { href: rule.url } }])),
+      para(txt('Created by Rule Watch. Decide what this rule means for us, then assign an owner.')),
+    ],
+  };
+  const fields = {
+    project: { id: projectId },
+    issuetype: { id: issuetype },
+    summary: `[${rule.agencies[0] || 'Federal Register'}] ${rule.title}`.slice(0, 250),
+    description,
+    labels: ['rule-watch'],
+  };
+  if (due) fields.duedate = due.date;
+  let res = await api.asUser().requestJira(route`/rest/api/3/issue`, {
+    method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ fields }),
+  });
+  if (res.status === 400 && due) {
+    const text = await res.text();
+    if (/duedate|labels/i.test(text)) {
+      delete fields.duedate; delete fields.labels;
+      res = await api.asUser().requestJira(route`/rest/api/3/issue`, {
+        method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ fields }),
+      });
+    } else throw new Error(`Create work item: 400 ${text.slice(0, 300)}`);
+  }
+  await ok(res, 'Create work item');
+  const { key } = await res.json();
+  return key;
+}
+
+// Records the link on the work item itself, as the user (needs edit permission).
+export async function setRuleProperty(issueKey, ruleIds) {
+  await ok(await api.asUser().requestJira(route`/rest/api/3/issue/${issueKey}/properties/${PROPERTY}`, {
+    method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ ruleIds }),
+  }), 'Link work item');
+}
+
+export async function getRuleProperty(issueKey) {
+  const res = await api.asUser().requestJira(route`/rest/api/3/issue/${issueKey}/properties/${PROPERTY}`);
+  if (res.status === 404) return [];
+  await ok(res, 'Read link');
+  return (await res.json()).value?.ruleIds || [];
+}
+
+export async function canEdit(issueKey) {
+  const res = await api.asUser().requestJira(route`/rest/api/3/mypermissions?issueKey=${issueKey}&permissions=EDIT_ISSUES`);
+  if (!res.ok) return false;
+  return Boolean((await res.json()).permissions?.EDIT_ISSUES?.havePermission);
+}

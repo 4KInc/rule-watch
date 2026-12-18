@@ -1,70 +1,164 @@
-// Spike: ingest one real Federal Register rule into Teamwork Graph and check that it is indexed.
-import { graph } from '@forge/teamwork-graph';
-import { kvs } from '@forge/kvs';
+import ResolverModule from '@forge/resolver';
+import { assess, sortRows, summarize, keyDate, AGENCIES, STATUS } from './core/rules.js';
+import {
+  getSettings, saveSettings, getRules, getRule, getSync, getLinks, addLink, setConnectionId, getConnectionId,
+} from './store.js';
+import { syncAll, ingest } from './sync.js';
+import {
+  visibleWork, projectsForUser, createWorkItem, setRuleProperty, getRuleProperty, canEdit,
+} from './jira.js';
 
-const AGENCY = 'consumer-financial-protection-bureau';
-const API = 'https://www.federalregister.gov/api/v1/documents.json';
+const Resolver = ResolverModule.default ?? ResolverModule;
+const today = () => new Date().toISOString().slice(0, 10);
 
-async function latestRules(n = 1) {
-  const q = new URLSearchParams({ 'conditions[agencies][]': AGENCY, 'conditions[type][]': 'RULE', per_page: String(n), order: 'newest' });
-  for (const f of ['document_number', 'title', 'abstract', 'effective_on', 'comments_close_on', 'publication_date', 'html_url']) q.append('fields[]', f);
-  const res = await fetch(`${API}?${q}`);
-  if (!res.ok) throw new Error(`Federal Register API ${res.status}`);
-  return (await res.json()).results;
+// One row per rule, with the linked work items the caller can see. The status comes
+// from assess(): plain code, no AI.
+async function buildRows() {
+  const rules = await getRules();
+  const links = {};
+  for (const r of rules) links[r.id] = await getLinks(r.id);
+  const work = await visibleWork(Object.values(links).flat());
+  const t = today();
+  return sortRows(rules.map((rule) => {
+    const items = links[rule.id].map((k) => work[k]).filter(Boolean);
+    // With several linked items the rule is done only when all are done; the first open one decides.
+    const open = items.find((w) => w.statusCategory !== 'done');
+    const lead = open || items[0] || null;
+    return { rule, work: items, hiddenLinks: links[rule.id].length - items.length, ...assess(rule, lead, t) };
+  }));
 }
 
-function toDocument(r, issueKeys) {
-  const now = new Date().toISOString();
-  const lines = [r.title, '', `Agency: Consumer Financial Protection Bureau`, `Published: ${r.publication_date}`,
-    `Effective: ${r.effective_on || 'not stated'}`, `Comments close: ${r.comments_close_on || 'not stated'}`, '', r.abstract || ''];
-  const doc = {
-    schemaVersion: '1.0',
-    id: `fr-${r.document_number}`,
-    updateSequenceNumber: Date.now(),
-    displayName: `${r.title} (effective ${r.effective_on || 'n/a'})`,
-    description: (r.abstract || '').slice(0, 500),
-    url: r.html_url,
-    createdAt: new Date(`${r.publication_date}T00:00:00Z`).toISOString(),
-    lastUpdatedAt: now,
-    permissions: [{ accessControls: [{ principals: [{ type: 'ATLASSIAN_WORKSPACE' }] }] }],
-    'atlassian:document': {
-      type: { category: 'ARTICLE', mimeType: 'text/html' },
-      content: { mimeType: 'text/plain', text: lines.join('\n') },
-      labels: ['federal-register', 'cfpb', 'rule-watch'],
-    },
-  };
-  if (issueKeys?.length) doc.associations = { lastUpdatedAt: now, set: [{ associationType: 'issueIdOrKeys', values: issueKeys }] };
-  return doc;
-}
+const publicRow = (r) => ({
+  id: r.rule.id,
+  title: r.rule.title,
+  type: r.rule.type,
+  agencies: r.rule.agencies,
+  url: r.rule.url,
+  publishedOn: r.rule.publishedOn,
+  effectiveOn: r.rule.effectiveOn,
+  complianceOn: r.rule.complianceOn,
+  commentsCloseOn: r.rule.commentsCloseOn,
+  keyDate: r.due,
+  daysLeft: r.daysLeft,
+  status: r.status,
+  reason: r.reason,
+  owner: r.owner,
+  workItems: r.work.map((w) => ({ key: w.key, status: w.status, assignee: w.assignee })),
+});
 
+// ---- Teamwork Graph connector ----
 export async function onConnectionChange(request) {
   const body = request?.body ?? request;
-  console.log('onConnectionChange', JSON.stringify({ action: body.action, name: body.name, connectionId: body.connectionId }));
-  if (body.action === 'DELETED') { await kvs.delete('connectionId'); return { success: true, message: 'Disconnected' }; }
-  await kvs.set('connectionId', body.connectionId);
+  if (body.action === 'DELETED') { await setConnectionId(null); return { success: true, message: 'Disconnected' }; }
+  await setConnectionId(body.connectionId);
+  try { await syncAll(); } catch (e) { console.error('first sync failed', e.message); }
   return { success: true, message: 'Connected' };
 }
 
-const reply = (obj, statusCode = 200) => ({ statusCode, headers: { 'Content-Type': ['application/json'] }, body: JSON.stringify(obj, null, 2) });
-
-// GET ?op=ingest&issue=KEY  |  ?op=status&id=fr-...  |  ?op=get&id=fr-...
-export async function spike(event) {
-  try {
-    const p = event.queryParameters || {};
-    const op = p.op?.[0] || 'ingest';
-    const connectionId = await kvs.get('connectionId');
-    if (!connectionId) return reply({ error: 'No connection yet: connect the connector in admin first.' }, 409);
-    if (op === 'ingest') {
-      const [rule] = await latestRules(1);
-      const doc = toDocument(rule, p.issue ? [p.issue[0]] : []);
-      const result = await graph.setObjects({ objects: [doc], connectionId });
-      return reply({ connectionId, rule, objectId: doc.id, result });
-    }
-    const externalId = p.id?.[0];
-    if (op === 'status') return reply(await graph.getObjectIndexStatusByExternalId({ objectType: 'atlassian:document', externalId, connectionId }));
-    if (op === 'get') return reply(await graph.getObjectByExternalId({ objectType: 'atlassian:document', externalId, connectionId }));
-    return reply({ error: `unknown op ${op}` }, 400);
-  } catch (e) {
-    return reply({ error: String(e?.message || e) }, 500);
-  }
+export async function scheduledSync() {
+  await syncAll();
 }
+
+// ---- Rule Watch page (Apps menu) ----
+const page = new Resolver();
+page.define('getOverview', async () => {
+  const rows = await buildRows();
+  const settings = await getSettings();
+  return {
+    rows: rows.map(publicRow),
+    summary: summarize(rows),
+    sync: await getSync(),
+    connected: Boolean(await getConnectionId()),
+    projects: await projectsForUser(),
+    defaultProjectId: settings.projectId,
+    agencies: settings.agencies.map((a) => AGENCIES[a] || a),
+    today: today(),
+  };
+});
+page.define('syncNow', async () => syncAll());
+page.define('createWorkItem', async ({ payload }) => {
+  const rule = await getRule(String(payload.ruleId));
+  if (!rule) throw new Error('Rule not found. Sync again.');
+  const key = await createWorkItem({ projectId: String(payload.projectId), rule, due: keyDate(rule) });
+  await setRuleProperty(key, [rule.id]);
+  await addLink(rule.id, key);
+  await ingest([rule]); // the graph document now points at the work item
+  return { key };
+});
+page.define('linkWorkItem', async ({ payload }) => {
+  const key = String(payload.issueKey || '').trim().toUpperCase();
+  const rule = await getRule(String(payload.ruleId));
+  if (!rule) throw new Error('Rule not found. Sync again.');
+  if (!(await canEdit(key))) throw new Error(`${key} was not found, or you cannot edit it.`);
+  const existing = await getRuleProperty(key);
+  await setRuleProperty(key, [...new Set([...existing, rule.id])]);
+  await addLink(rule.id, key);
+  await ingest([rule]);
+  return { key };
+});
+page.define('getSettings', async () => ({ settings: await getSettings(), agencyOptions: AGENCIES, projects: await projectsForUser() }));
+export const pageResolver = page.getDefinitions();
+
+// ---- Admin page: settings (Jira admins only, enforced by the module) ----
+const admin = new Resolver();
+admin.define('getSettings', async () => ({
+  settings: await getSettings(), agencyOptions: AGENCIES, projects: await projectsForUser(),
+  connected: Boolean(await getConnectionId()), sync: await getSync(),
+}));
+admin.define('saveSettings', async ({ payload }) => saveSettings(payload));
+admin.define('syncNow', async () => syncAll());
+export const adminResolver = admin.getDefinitions();
+
+// ---- Work item panel ----
+const panel = new Resolver();
+panel.define('getPanel', async ({ context }) => {
+  const key = context?.extension?.issue?.key;
+  const ruleIds = await getRuleProperty(key);
+  const t = today();
+  const work = (await visibleWork([key]))[key] || null;
+  const out = [];
+  for (const id of ruleIds) {
+    const rule = await getRule(id);
+    if (rule) out.push({ ...publicRow({ rule, work: work ? [work] : [], ...assess(rule, work, t) }) });
+  }
+  return { issueKey: key, rules: out };
+});
+export const panelResolver = panel.getDefinitions();
+
+// ---- Rovo actions (agent and MCP). Read-only; work items are those the caller can see. ----
+const actionText = (obj) => JSON.stringify(obj);
+export async function listRulesAction(payload = {}) {
+  let rows = (await buildRows()).map(publicRow);
+  const status = String(payload.status || '').toUpperCase().trim();
+  if (status) rows = rows.filter((r) => r.status === status);
+  if (payload.agency) rows = rows.filter((r) => r.agencies.some((a) => a.toLowerCase() === String(payload.agency).toLowerCase()));
+  if (payload.withinDays != null) rows = rows.filter((r) => r.daysLeft != null && r.daysLeft >= 0 && r.daysLeft <= Number(payload.withinDays));
+  return actionText({
+    today: today(),
+    count: rows.length,
+    rules: rows.slice(0, 50).map((r) => ({
+      id: r.id, title: r.title, agencies: r.agencies, type: r.type, status: r.status, reason: r.reason,
+      keyDate: r.keyDate, daysLeft: r.daysLeft, owner: r.owner, workItems: r.workItems.map((w) => w.key), source: r.url,
+    })),
+    statuses: Object.values(STATUS),
+    note: 'Status, dates and owners come from Rule Watch and Jira, not from AI. Owner is the assignee of the linked work item; null means nobody owns it yet.',
+  });
+}
+
+export async function explainRuleAction(payload = {}) {
+  let id = payload.ruleId ? String(payload.ruleId).trim() : null;
+  if (!id && payload.issueKey) {
+    const key = String(payload.issueKey).trim().toUpperCase();
+    const visible = await visibleWork([key]);
+    if (!visible[key]) return `Work item ${key} was not found, or you cannot view it.`;
+    id = (await getRuleProperty(key))[0];
+    if (!id) return `${key} is not linked to a rule in Rule Watch.`;
+  }
+  const row = (await buildRows()).find((r) => r.rule.id === id);
+  if (!row) return `Rule ${id || '(none given)'} is not in Rule Watch. Rules come from the Federal Register for the agencies in settings.`;
+  const r = publicRow(row);
+  return actionText({ ...r, abstract: row.rule.abstract, datesAsPublished: row.rule.datesText, hiddenLinkedWorkItems: row.hiddenLinks });
+}
+
+export const listRulesFn = async (payload) => listRulesAction(payload);
+export const explainRuleFn = async (payload) => explainRuleAction(payload);

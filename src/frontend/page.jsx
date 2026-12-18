@@ -1,0 +1,127 @@
+import React, { useEffect, useState } from 'react';
+import ForgeReconciler, {
+  Box, Button, DynamicTable, Heading, Inline, Link, Lozenge, SectionMessage, Select, Spinner, Stack, Strong, Text, Textfield, Em, xcss,
+} from '@forge/react';
+import { invoke } from '@forge/bridge';
+import { statusAppearance, dueText } from './shared.js';
+
+const PICKER = xcss({ width: '320px', maxWidth: '100%' });
+const KEYFIELD = xcss({ width: '140px' });
+
+function App() {
+  const [data, setData] = useState(null);
+  const [error, setError] = useState(null);
+  const [busy, setBusy] = useState(null);
+  const [project, setProject] = useState(null);
+  const [notice, setNotice] = useState(null);
+  const [linkRule, setLinkRule] = useState(null);
+  const [linkKey, setLinkKey] = useState('');
+
+  const load = async () => {
+    try {
+      const d = await invoke('getOverview');
+      setData(d);
+      if (!project && d.projects.length) {
+        const p = d.projects.find((x) => x.id === d.defaultProjectId) || d.projects[0];
+        setProject({ label: `${p.name} (${p.key})`, value: p.id });
+      }
+    } catch (e) { setError(e.message); }
+  };
+  useEffect(() => { load(); }, []);
+
+  if (error) return <SectionMessage appearance="error"><Text>{error}</Text></SectionMessage>;
+  if (!data) return <Spinner label="Loading rules" />;
+
+  const run = async (label, fn) => {
+    setBusy(label); setNotice(null); setError(null);
+    try { setNotice(await fn()); await load(); } catch (e) { setNotice({ error: e.message }); }
+    setBusy(null);
+  };
+
+  const sync = () => run('sync', async () => {
+    const r = await invoke('syncNow');
+    return { text: `Synced ${r.rules} rules from the Federal Register${r.graph.connected ? `; ${r.graph.accepted} sent to Teamwork Graph` : ''}.` };
+  });
+  const create = (row) => run(row.id, async () => {
+    const r = await invoke('createWorkItem', { ruleId: row.id, projectId: project.value });
+    return { text: `Created ${r.key}, due on the rule's key date.`, key: r.key };
+  });
+  const link = () => run('link', async () => {
+    const r = await invoke('linkWorkItem', { ruleId: linkRule.value, issueKey: linkKey });
+    setLinkKey('');
+    return { text: `Linked ${r.key}.`, key: r.key };
+  });
+
+  const c = data.summary.counts;
+  const head = { cells: ['Status', 'Rule', 'Key date', 'Work item', 'Owner'].map((content) => ({ key: content, content })) };
+  const rows = data.rows.map((r) => ({
+    key: r.id,
+    cells: [
+      { key: 's', content: <Stack space="space.050"><Lozenge appearance={statusAppearance(r.status)} isBold>{r.status}</Lozenge></Stack> },
+      { key: 'r', content: (
+        <Stack space="space.050">
+          <Link href={r.url} openNewTab>{r.title}</Link>
+          <Text size="small">{r.agencies.join(', ') || 'Other agency'} · {r.type} · published {r.publishedOn}</Text>
+        </Stack>
+      ) },
+      { key: 'd', content: (
+        <Stack space="space.050">
+          <Text>{r.keyDate ? `${r.keyDate.kind}: ${r.keyDate.date}` : 'No date stated'}</Text>
+          {r.keyDate && <Text size="small">{dueText(r.daysLeft)}</Text>}
+        </Stack>
+      ) },
+      { key: 'w', content: r.workItems.length
+        ? <Stack space="space.050">{r.workItems.map((w) => <Text key={w.key}><Link href={`/browse/${w.key}`}>{w.key}</Link> · {w.status}</Text>)}</Stack>
+        : (r.status === 'COMMENT PERIOD CLOSED' ? <Text size="small"><Em>Closed</Em></Text>
+          : <Button spacing="compact" isDisabled={!project || Boolean(busy)} isLoading={busy === r.id} onClick={() => create(r)}>Create work item</Button>) },
+      { key: 'o', content: <Text>{r.owner || (r.workItems.length ? 'Unassigned' : '—')}</Text> },
+    ],
+  }));
+
+  const projectOptions = data.projects.map((p) => ({ label: `${p.name} (${p.key})`, value: p.id }));
+  const ruleOptions = data.rows.map((r) => ({ label: `${r.agencies[0] || ''} ${r.title}`.trim().slice(0, 90), value: r.id }));
+
+  return (
+    <Stack space="space.200">
+      <Text>
+        New federal rules for <Strong>{data.agencies.join(', ')}</Strong> from the Federal Register, each with the Jira work that answers it.
+        The status is worked out from the rule's own dates and the linked work item, not by AI. The owner is that work item's assignee.
+      </Text>
+      <Inline space="space.100" shouldWrap>
+        <Lozenge appearance="removed" isBold>{c['OVERDUE']} overdue</Lozenge>
+        <Lozenge appearance="moved" isBold>{c['AT RISK']} at risk</Lozenge>
+        <Lozenge appearance="new" isBold>{c['NEEDS OWNER']} need an owner</Lozenge>
+        <Lozenge appearance="inprogress" isBold>{c['ON TRACK']} on track</Lozenge>
+        <Lozenge appearance="success" isBold>{c['DONE']} done</Lozenge>
+        <Text size="small">{data.summary.total} rules · {data.sync ? `synced ${data.sync.at.slice(0, 16).replace('T', ' ')} UTC` : 'not synced yet'}</Text>
+      </Inline>
+      {!data.connected && (
+        <SectionMessage appearance="warning" title="Connect the Federal Register connector">
+          <Text>Rules show here, but Rovo cannot search them until an organization admin connects the connector: admin.atlassian.com → Connectors → Add connector → Federal Register (Rule Watch).</Text>
+        </SectionMessage>
+      )}
+      {notice && (notice.error
+        ? <SectionMessage appearance="error"><Text>{notice.error}</Text></SectionMessage>
+        : <SectionMessage appearance="success"><Text>{notice.text} {notice.key && <Link href={`/browse/${notice.key}`}>Open {notice.key}</Link>}</Text></SectionMessage>)}
+      <Inline space="space.200" alignBlock="end" shouldWrap>
+        <Stack space="space.050">
+          <Text size="small">New work items go to</Text>
+          <Box xcss={PICKER}><Select options={projectOptions} value={project} onChange={setProject} placeholder="Pick a project" /></Box>
+        </Stack>
+        <Button onClick={sync} isLoading={busy === 'sync'} isDisabled={Boolean(busy)}>Sync now</Button>
+      </Inline>
+      {data.rows.length
+        ? <DynamicTable head={head} rows={rows} rowsPerPage={25} />
+        : <SectionMessage><Text>No rules yet. Press Sync now to fetch the last few months of rules.</Text></SectionMessage>}
+      <Heading size="small">Link an existing work item</Heading>
+      <Inline space="space.100" alignBlock="end" shouldWrap>
+        <Box xcss={PICKER}><Select options={ruleOptions} value={linkRule} onChange={setLinkRule} placeholder="Pick a rule" /></Box>
+        <Box xcss={KEYFIELD}><Textfield value={linkKey} onChange={(e) => setLinkKey(e.target.value)} placeholder="e.g. CMP-12" /></Box>
+        <Button onClick={link} isDisabled={!linkRule || !linkKey || Boolean(busy)} isLoading={busy === 'link'}>Link</Button>
+      </Inline>
+      <Text size="small"><Em>Rule data: Federal Register API (federalregister.gov), public US government information. Rule Watch is not legal advice; a person decides what each rule means for you.</Em></Text>
+    </Stack>
+  );
+}
+
+ForgeReconciler.render(<React.StrictMode><App /></React.StrictMode>);
