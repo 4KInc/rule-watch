@@ -53,11 +53,11 @@ function App() {
   });
 
   const c = data.summary.counts;
-  const head = { cells: ['Status', 'Rule', 'Key date', 'Work item', 'Owner'].map((content) => ({ key: content, content })) };
+  const head = { cells: [['Status', 13], ['Rule', 41], ['Key date', 16], ['Work item', 16], ['Owner', 14]].map(([content, width]) => ({ key: content, content, width })) };
   const rows = data.rows.map((r) => ({
     key: r.id,
     cells: [
-      { key: 's', content: <Stack space="space.050"><Lozenge appearance={statusAppearance(r.status)} isBold>{r.status}</Lozenge></Stack> },
+      { key: 's', content: <Stack space="space.050"><Lozenge appearance={statusAppearance(r.status)} isBold>{r.status}</Lozenge><Text size="small">{r.reason}</Text></Stack> },
       { key: 'r', content: (
         <Stack space="space.050">
           <Link href={r.url} openNewTab>{r.title}</Link>
