@@ -1,6 +1,6 @@
 // Forge app storage. Holds public rule data, the rule-to-work-item links and settings.
 // Nothing about people is stored: owners are read live from Jira as the viewing user.
-import { kvs } from '@forge/kvs';
+import { kvs, WhereConditions } from '@forge/kvs';
 import { DEFAULT_AGENCIES, WATCH_LISTS, DEFAULT_WATCH_LIST } from './core/rules.js';
 
 const DEFAULT_SETTINGS = { watchList: DEFAULT_WATCH_LIST, agencies: DEFAULT_AGENCIES, lookbackDays: 365, projectId: null };
@@ -40,8 +40,15 @@ export const getSync = async () => (await kvs.get('sync')) || null;
 
 export const getPulse = (ruleId) => kvs.get(`pulse:${ruleId}`);
 export const savePulse = (ruleId, pulse) => kvs.set(`pulse:${ruleId}`, pulse);
-export const getPulseRequests = async () => (await kvs.get('pulse:requests')) || [];
-export const setPulseRequests = (ids) => kvs.set('pulse:requests', ids.slice(0, 20));
+// One key per request, so clicks that arrive together cannot overwrite each other.
+export async function addPulseRequest(ruleId) { await kvs.set(`pulsereq:${ruleId}`, Date.now()); }
+export async function takePulseRequest() {
+  const { results } = await kvs.query().where('key', WhereConditions.beginsWith('pulsereq:')).limit(20).getMany();
+  if (!results.length) return null;
+  const first = [...results].sort((a, b) => a.value - b.value)[0];
+  await kvs.delete(first.key);
+  return first.key.slice('pulsereq:'.length);
+}
 
 export async function getLinks(ruleId) { return (await kvs.get(`links:${ruleId}`)) || []; }
 export async function addLink(ruleId, issueKey) {

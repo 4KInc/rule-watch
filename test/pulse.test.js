@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { stageLinks } from '../src/core/rules.js';
 import {
-  plainText, pagePlan, spread, parseLabels, parseThemes, replyText, summarizePulse, topComments, moodLine, pulseTargets, stancePrompt, STANCE,
+  plainText, pagePlan, spread, parseLabels, parseThemes, replyText, summarizePulse, topComments, moodLine, pulseTargets, stancePrompt, themesPrompt, STANCE,
 } from '../src/core/pulse.js';
 import { toRules } from '../src/sync.js';
 
@@ -100,4 +100,11 @@ test('comments to read first include both sides', () => {
   ];
   const top = topComments(classified);
   assert.deepEqual(top.map((c) => c.id), ['A-1', 'A-2', 'B-1', 'A-3']);
+});
+
+test('the reasons summary can be built from the short reasons alone', () => {
+  const c = [{ id: 'A-1', label: 'CHANGE_OR_WITHDRAW', text: 'long letter text here', why: 'Too little time to find work' }];
+  const p = themesPrompt({ title: 'T' }, c, { fromReasons: true });
+  assert.ok(p.includes('Too little time to find work'));
+  assert.ok(!p.includes('long letter text here'));
 });

@@ -135,7 +135,7 @@ flowchart TD
     FR["Federal Register API<br/>(public, daily)"] -->|"immigration: 8 CFR, 20 CFR 655/656,<br/>22 CFR 41/42/62, proclamations"| SYNC
 
     subgraph Forge["Rule Watch on Forge"]
-        SYNC["Daily sync<br/>(scheduledTrigger)"] --> CORE["Date, status and topic logic<br/>(plain code, 35 tests)"]
+        SYNC["Daily sync<br/>(scheduledTrigger)"] --> CORE["Date, status and topic logic<br/>(plain code, 36 tests)"]
         CORE --> KVS[("Forge KVS<br/>rules, links, settings, pulses")]
         PULSE["Comment pulse job<br/>(scheduledTrigger, every 5 min)"] --> KVS
         PAGE["Rule Watch page<br/>(jira:globalPage)"]
@@ -178,7 +178,7 @@ Work items are created and read as the signed-in user, so Rule Watch only shows 
 ## Proof you can check
 
 - **Real data only.** Every rule on the page links to its Federal Register source. The screenshots above are from a live Jira site on 19 Dec 2026.
-- **`npm test`: 35 tests** run against two saved Federal Register API responses:
+- **`npm test`: 36 tests** run against two saved Federal Register API responses:
   - the immigration watch list, one year to 19 Dec 2026 (62 documents). The tests check the PERM comment deadline, the wage rule's effective date, the grace-period, OPT-fee and H-1B-fee topics, that the H-1B proclamation is kept while holiday proclamations are not, and that USCIS rules show as DHS, as the Federal Register files them;
   - 13 CFPB and OCC rules, Sep to Dec 2026, for the Pick agencies list, including the Regulation X case above;
   - plus the comment pulse logic: how the sample is spread over a docket, parsing the model's answers (malformed answers stay unclassified), the counts and percentages, that individuals are never named, which proposals run first, and that the wage proposal links to its final rule.

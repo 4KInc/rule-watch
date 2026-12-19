@@ -65,8 +65,9 @@ export function stancePrompt(rule, comments) {
   ].join('\n');
 }
 
-export function themesPrompt(rule, classified) {
-  const pick = (label) => classified.filter((c) => c.label === label).map((c, i) => `[${i + 1}] ${clip(c.text, 600)}`);
+// fromReasons: build it from the one-line reasons instead of the comment text (used when moderation refuses the text).
+export function themesPrompt(rule, classified, { fromReasons = false } = {}) {
+  const pick = (label) => classified.filter((c) => c.label === label).map((c, i) => `[${i + 1}] ${fromReasons ? (c.why || '') : clip(c.text, 600)}`);
   return [
     `Proposal: ${rule.title}`,
     '',

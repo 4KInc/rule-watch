@@ -6,7 +6,7 @@ import {
   SAMPLE_SIZE, PAGE_SIZE, BATCH, SYSTEM_PROMPT, pagePlan, spread, stancePrompt, themesPrompt,
   replyText, parseLabels, parseThemes, summarizePulse, pulseTargets,
 } from './core/pulse.js';
-import { getRules, getRule, getPulse, savePulse, getPulseRequests, setPulseRequests } from './store.js';
+import { getRules, getRule, getPulse, savePulse, addPulseRequest, takePulseRequest } from './store.js';
 
 const REGS = 'https://api.regulations.gov/v4';
 const MODEL = 'claude-sonnet-5-5';
@@ -77,7 +77,11 @@ export async function runPulse(ruleId) {
   const classified = comments.map((c, i) => ({ ...c, label: labels[i]?.label || null, why: labels[i]?.why || null }));
   let themes = null;
   if (classified.some((c) => c.label)) {
-    try { themes = parseThemes(await ask(themesPrompt(rule, classified.filter((c) => c.label)), 1500)); } catch (e) { console.warn(`themes refused: ${e.message}`); }
+    const judged = classified.filter((c) => c.label);
+    try { themes = parseThemes(await ask(themesPrompt(rule, judged), 1500)); } catch (e) {
+      console.warn(`themes refused: ${e.message}; retrying from the short reasons`);
+      try { themes = parseThemes(await ask(themesPrompt(rule, judged, { fromReasons: true }), 1500)); } catch (e2) { console.warn(`themes refused again: ${e2.message}`); }
+    }
   }
   const pulse = summarizePulse({ total, classified, themes, docket: rule.docket, at: new Date().toISOString() });
   await savePulse(rule.id, pulse);
@@ -89,9 +93,7 @@ export async function runPulse(ruleId) {
 // that is due (open comment periods first). Called every five minutes by a scheduled trigger.
 export async function runDuePulse() {
   if (!hasRegsKey()) return { ran: null, reason: 'No Regulations.gov API key set' };
-  const requests = await getPulseRequests();
-  let ruleId = requests.shift() || null;
-  if (ruleId) await setPulseRequests(requests);
+  let ruleId = await takePulseRequest();
   if (!ruleId) {
     const rules = await getRules();
     const pulses = {};
@@ -105,8 +107,6 @@ export async function runDuePulse() {
 
 export async function requestPulse(ruleId) {
   if (!hasRegsKey()) throw new Error('Comment pulse needs a Regulations.gov API key (see Get started).');
-  const requests = await getPulseRequests();
-  if (!requests.includes(ruleId)) requests.push(ruleId);
-  await setPulseRequests(requests);
-  return { queued: requests.length };
+  await addPulseRequest(ruleId);
+  return { queued: true };
 }

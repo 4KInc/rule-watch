@@ -19,11 +19,15 @@ const today = () => new Date().toISOString().slice(0, 10);
 // from assess(): plain code, no AI.
 async function buildRows() {
   const rules = await getRules();
-  const links = {};
-  for (const r of rules) links[r.id] = await getLinks(r.id);
+  // Read links and pulses in parallel: one storage read per rule adds up on a page load.
+  const proposals = rules.filter((r) => r.type === 'Proposed Rule' && r.docket);
+  const [linkLists, pulseList] = await Promise.all([
+    Promise.all(rules.map((r) => getLinks(r.id))),
+    Promise.all(proposals.map((r) => getPulse(r.id))),
+  ]);
+  const links = Object.fromEntries(rules.map((r, i) => [r.id, linkLists[i]]));
+  const pulses = Object.fromEntries(proposals.map((r, i) => [r.id, pulseList[i]]));
   const work = await visibleWork(Object.values(links).flat());
-  const pulses = {};
-  for (const r of rules) if (r.type === 'Proposed Rule' && r.docket) pulses[r.id] = await getPulse(r.id);
   const stages = stageLinks(rules);
   const t = today();
   return sortRows(rules.map((rule) => {
