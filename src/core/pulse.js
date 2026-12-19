@@ -1,0 +1,162 @@
+// Comment pulse: what the public said about a proposed rule on Regulations.gov.
+// Pure logic: which comments to sample, the prompt for the AI estimate, parsing its answer,
+// and adding up the result. No I/O.
+//
+// What is fact and what is estimate:
+// - The comment count, the comment text and who filed it come from Regulations.gov.
+// - Whether a comment asks the agency to adopt the proposal, to change or withdraw it, or
+//   neither, is an AI estimate made on a sample, and is always shown as one.
+
+export const SAMPLE_SIZE = 40;
+export const PAGE_SIZE = 250;
+export const MAX_PAGE = 20; // Regulations.gov serves at most 20 pages of a list
+export const BATCH = 10;
+
+export const STANCE = { ADOPT: 'ADOPT', CHANGE: 'CHANGE_OR_WITHDRAW', NEITHER: 'NEITHER' };
+export const STANCE_LABEL = {
+  ADOPT: 'Support',
+  CHANGE_OR_WITHDRAW: 'Oppose or ask for changes',
+  NEITHER: 'Neutral or unclear',
+  BLOCKED: 'Not classified',
+};
+
+// Which list pages to read so the sample spreads over the whole docket, not only the newest.
+export function pagePlan(total, maxPages = 3) {
+  const pages = Math.min(Math.ceil(total / PAGE_SIZE), MAX_PAGE);
+  if (pages <= 0) return [];
+  if (pages <= maxPages) return Array.from({ length: pages }, (_, i) => i + 1);
+  return [...new Set(Array.from({ length: maxPages }, (_, i) => 1 + Math.round((i * (pages - 1)) / (maxPages - 1))))];
+}
+
+// Evenly spaced picks from a list, keeping order.
+export function spread(items, n) {
+  if (items.length <= n) return [...items];
+  return Array.from({ length: n }, (_, i) => items[Math.floor((i * items.length) / n)]);
+}
+
+const clip = (s, n) => {
+  const t = String(s || '').replace(/\s+/g, ' ').trim();
+  return t.length > n ? `${t.slice(0, n - 1)}…` : t;
+};
+
+export const SYSTEM_PROMPT = 'You help a law firm sort public comments filed on a federal rulemaking docket. '
+  + 'For each comment, say whether it asks the agency to ADOPT the proposal as written, to CHANGE_OR_WITHDRAW it, '
+  + 'or NEITHER (off topic, only a question, or no clear position). A comment that welcomes the proposal or asks for it '
+  + 'to go further is ADOPT. Judge only from the comment text, against what the proposal does. You do not give your own views. '
+  + 'Reply with JSON only.';
+
+export function stancePrompt(rule, comments) {
+  const lines = comments.map((c, i) => `[${i + 1}] ${clip(c.text, 1500) || '(no text; see attachment)'}`);
+  return [
+    `Proposal: ${rule.title}`,
+    `What it does (agency summary): ${clip(rule.abstract, 1200)}`,
+    '',
+    'Comments:',
+    ...lines,
+    '',
+    'Reply as JSON: {"labels":[{"n":1,"label":"ADOPT|CHANGE_OR_WITHDRAW|NEITHER","why":"under 12 words"}]}',
+  ].join('\n');
+}
+
+export function themesPrompt(rule, classified) {
+  const pick = (label) => classified.filter((c) => c.label === label).map((c, i) => `[${i + 1}] ${clip(c.text, 600)}`);
+  return [
+    `Proposal: ${rule.title}`,
+    '',
+    'Comments asking to change or withdraw it:', ...pick(STANCE.CHANGE),
+    '',
+    'Comments asking to adopt it:', ...pick(STANCE.ADOPT),
+    '',
+    'List up to 3 main reasons given on each side, each under 15 words, using only what these comments say.',
+    'Reply as JSON: {"change":["..."],"adopt":["..."]}',
+  ].join('\n');
+}
+
+// The model's reply as text, whether it comes back as a string or as content parts.
+export function replyText(response) {
+  const content = response?.choices?.[0]?.message?.content;
+  if (typeof content === 'string') return content;
+  if (Array.isArray(content)) return content.map((p) => (typeof p === 'string' ? p : p?.text || '')).join('');
+  return '';
+}
+
+export function parseJson(text) {
+  const s = String(text || '');
+  const a = s.indexOf('{'); const b = s.lastIndexOf('}');
+  if (a < 0 || b <= a) return null;
+  try { return JSON.parse(s.slice(a, b + 1)); } catch { return null; }
+}
+
+// Labels for a batch, by position. Anything missing or malformed stays unclassified.
+export function parseLabels(text, count) {
+  const out = Array(count).fill(null);
+  const labels = parseJson(text)?.labels;
+  if (!Array.isArray(labels)) return out;
+  for (const l of labels) {
+    const i = Number(l?.n) - 1;
+    if (i >= 0 && i < count && Object.values(STANCE).includes(l.label)) out[i] = { label: l.label, why: clip(l.why, 120) };
+  }
+  return out;
+}
+
+export function parseThemes(text) {
+  const j = parseJson(text) || {};
+  const list = (x) => (Array.isArray(x) ? x.map((t) => clip(t, 140)).filter(Boolean).slice(0, 3) : []);
+  return { change: list(j.change), adopt: list(j.adopt) };
+}
+
+// Comments worth reading first: organizations, then letters that stand for many identical
+// copies, then the longest. Individuals are shown without their names.
+export function topComments(classified, n = 4) {
+  const score = (c) => (c.organization ? 1e9 : 0) + (c.duplicates || 0) * 1e4 + String(c.text || '').length;
+  return [...classified].sort((a, b) => score(b) - score(a)).slice(0, n).map((c) => ({
+    id: c.id,
+    who: c.organization || 'Individual commenter',
+    label: c.label || 'BLOCKED',
+    why: c.why || null,
+    excerpt: clip(c.text, 240),
+    duplicates: c.duplicates || 0,
+    url: `https://www.regulations.gov/comment/${c.id}`,
+  }));
+}
+
+export function summarizePulse({ total, classified, themes, docket, at }) {
+  const counts = { ADOPT: 0, CHANGE_OR_WITHDRAW: 0, NEITHER: 0, BLOCKED: 0 };
+  for (const c of classified) counts[c.label || 'BLOCKED'] += 1;
+  const judged = counts.ADOPT + counts.CHANGE_OR_WITHDRAW + counts.NEITHER;
+  const pct = (k) => (judged ? Math.round((100 * counts[k]) / judged) : 0);
+  return {
+    at,
+    docketId: docket.docketId,
+    documentId: docket.documentId,
+    url: docket.url,
+    totalComments: total,
+    sampled: classified.length,
+    counts,
+    percent: { support: pct('ADOPT'), oppose: pct('CHANGE_OR_WITHDRAW'), neutral: pct('NEITHER') },
+    campaigns: classified.filter((c) => c.duplicates > 0).length,
+    themes: themes || { change: [], adopt: [] },
+    top: topComments(classified),
+    method: `AI estimate from ${classified.length} of ${total} comments, spread across the docket. Counts are not weighted by identical copies.`,
+  };
+}
+
+// One line for tables and the agent.
+export function moodLine(p) {
+  if (!p || !p.sampled) return null;
+  return `${p.percent.oppose}% oppose or ask for changes · ${p.percent.support}% support · ${p.percent.neutral}% neutral (AI estimate, ${p.sampled} of ${p.totalComments.toLocaleString('en-US')} comments)`;
+}
+
+// Proposals worth a pulse, most useful first: open for comment, then the most commented.
+export function pulseTargets(rules, pulses, todayIso, nowMs, limit = 3) {
+  const DAY = 86400000;
+  const due = rules.filter((r) => r.type === 'Proposed Rule' && r.docket?.documentId && r.docket.commentsCount > 0).filter((r) => {
+    const p = pulses[r.id];
+    if (!p) return true;
+    const open = r.commentsCloseOn && r.commentsCloseOn >= todayIso;
+    if (open) return nowMs - Date.parse(p.at) > DAY;
+    return r.commentsCloseOn && p.at.slice(0, 10) <= r.commentsCloseOn; // last pulse ran before comments closed
+  });
+  const open = (r) => (r.commentsCloseOn && r.commentsCloseOn >= todayIso ? 1 : 0);
+  return due.sort((a, b) => open(b) - open(a) || b.docket.commentsCount - a.docket.commentsCount).slice(0, limit);
+}

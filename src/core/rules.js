@@ -1,14 +1,38 @@
 // Pure logic: turn Federal Register documents into rules, pick each rule's deadline,
 // and decide its status from the linked Jira work item. No AI, no I/O.
 
-// Agencies a financial-services team can pick from (the Financial services watch list).
+// Agencies a firm can pick from on the "Pick agencies" watch list, grouped by practice.
 export const AGENCIES = {
+  // Employment and labor
+  'labor-department': 'Labor',
+  'wage-and-hour-division': 'Wage and Hour',
+  'employee-benefits-security-administration': 'EBSA',
+  'occupational-safety-and-health-administration': 'OSHA',
+  'equal-employment-opportunity-commission': 'EEOC',
+  'national-labor-relations-board': 'NLRB',
+  // Securities, banking and finance
+  'securities-and-exchange-commission': 'SEC',
+  'commodity-futures-trading-commission': 'CFTC',
   'consumer-financial-protection-bureau': 'CFPB',
   'comptroller-of-the-currency': 'OCC',
   'federal-deposit-insurance-corporation': 'FDIC',
   'federal-reserve-system': 'Federal Reserve',
   'financial-crimes-enforcement-network': 'FinCEN',
-  'securities-and-exchange-commission': 'SEC',
+  'treasury-department': 'Treasury',
+  'internal-revenue-service': 'IRS',
+  // Competition, privacy and communications
+  'federal-trade-commission': 'FTC',
+  'federal-communications-commission': 'FCC',
+  // Trade and sanctions
+  'commerce-department': 'Commerce',
+  'industry-and-security-bureau': 'BIS',
+  'foreign-assets-control-office': 'OFAC',
+  // Health, environment, energy
+  'health-and-human-services-department': 'HHS',
+  'food-and-drug-administration': 'FDA',
+  'environmental-protection-agency': 'EPA',
+  'energy-department': 'Energy',
+  'federal-energy-regulatory-commission': 'FERC',
 };
 export const DEFAULT_AGENCIES = ['consumer-financial-protection-bureau', 'comptroller-of-the-currency'];
 
@@ -20,7 +44,6 @@ const AGENCY_LABELS = {
   'u-s-citizenship-and-immigration-services': 'USCIS',
   'u-s-customs-and-border-protection': 'CBP',
   'u-s-immigration-and-customs-enforcement': 'ICE',
-  'labor-department': 'Labor',
   'employment-and-training-administration': 'Labor',
   'state-department': 'State',
   'justice-department': 'Justice',
@@ -42,9 +65,9 @@ export const WATCH_LISTS = {
     presidential: true,
     topics: true,
   },
-  financial: {
-    label: 'Financial services',
-    description: 'rules from the agencies picked in settings',
+  agencies: {
+    label: 'Pick agencies',
+    description: 'rules from the agencies picked in settings (employment, securities, banking, competition, trade, health, environment)',
     topics: false,
   },
 };
@@ -166,6 +189,13 @@ export function normalizeRule(doc) {
     commentsCloseOn: isoOrNull(doc.comments_close_on),
     complianceOn: parseComplianceDate(doc.dates),
     datesText: String(doc.dates || '').trim(),
+    rins: (doc.regulation_id_numbers || []).map(String),
+    docket: doc.regulations_dot_gov_info?.document_id ? {
+      docketId: doc.regulations_dot_gov_info.docket_id || null,
+      documentId: doc.regulations_dot_gov_info.document_id,
+      commentsCount: Number(doc.regulations_dot_gov_info.comments_count) || 0,
+      url: doc.regulations_dot_gov_info.comments_url || null,
+    } : null,
     topics: [],
   };
 }
@@ -220,6 +250,27 @@ function assessDates(rule, work, todayIso) {
   if (!owner) return { ...base, status: STATUS.NEEDS_OWNER, reason: `${work.key} has no assignee; ${due.kind.toLowerCase()} in ${daysLeft} days.` };
   if (daysLeft <= AT_RISK_DAYS) return { ...base, status: STATUS.AT_RISK, reason: `${due.kind} in ${daysLeft} days and ${work.key} is not done.` };
   return { ...base, status: STATUS.ON_TRACK, reason: `${work.key} is with ${owner}; ${due.kind.toLowerCase()} in ${daysLeft} days.` };
+}
+
+// Proposal and final rule share a Regulation Identifier Number (RIN). For each rule, the
+// other stage in the list: a proposal's final rule, or a final rule's proposal.
+export function stageLinks(rules) {
+  const byRin = {};
+  for (const r of rules) for (const rin of r.rins || []) (byRin[rin] ||= []).push(r);
+  const out = {};
+  for (const r of rules) {
+    const peers = (r.rins || []).flatMap((rin) => byRin[rin]).filter((p) => p.id !== r.id);
+    if (r.type === 'Proposed Rule') {
+      const final = peers.filter((p) => p.type === 'Rule' && String(p.publishedOn) >= String(r.publishedOn))
+        .sort((a, b) => String(a.publishedOn).localeCompare(String(b.publishedOn)))[0];
+      if (final) out[r.id] = { finalizedAs: { id: final.id, title: final.title, publishedOn: final.publishedOn, url: final.url } };
+    } else if (r.type === 'Rule') {
+      const prop = peers.filter((p) => p.type === 'Proposed Rule' && String(p.publishedOn) <= String(r.publishedOn))
+        .sort((a, b) => String(b.publishedOn).localeCompare(String(a.publishedOn)))[0];
+      if (prop) out[r.id] = { fromProposal: { id: prop.id, title: prop.title, publishedOn: prop.publishedOn, url: prop.url, commentsCount: prop.docket?.commentsCount ?? null, commentUrl: prop.docket?.url || null } };
+    }
+  }
+  return out;
 }
 
 export function sortRows(rows) {

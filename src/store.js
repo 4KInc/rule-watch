@@ -6,12 +6,14 @@ import { DEFAULT_AGENCIES, WATCH_LISTS, DEFAULT_WATCH_LIST } from './core/rules.
 const DEFAULT_SETTINGS = { watchList: DEFAULT_WATCH_LIST, agencies: DEFAULT_AGENCIES, lookbackDays: 365, projectId: null };
 
 export async function getSettings() {
-  return { ...DEFAULT_SETTINGS, ...((await kvs.get('settings')) || {}) };
+  const s = { ...DEFAULT_SETTINGS, ...((await kvs.get('settings')) || {}) };
+  if (s.watchList === 'financial') s.watchList = 'agencies'; // renamed
+  return s;
 }
 export async function saveSettings(s) {
   const clean = {
     watchList: WATCH_LISTS[s.watchList] ? s.watchList : DEFAULT_WATCH_LIST,
-    agencies: Array.isArray(s.agencies) && s.agencies.length ? s.agencies.slice(0, 6) : DEFAULT_AGENCIES,
+    agencies: Array.isArray(s.agencies) && s.agencies.length ? s.agencies.slice(0, 8) : DEFAULT_AGENCIES,
     lookbackDays: Math.min(365, Math.max(30, Number(s.lookbackDays) || 365)),
     projectId: s.projectId ? String(s.projectId) : null,
   };
@@ -35,6 +37,9 @@ export async function getRules() {
 }
 export const getRule = (id) => kvs.get(`rule:${id}`);
 export const getSync = async () => (await kvs.get('sync')) || null;
+
+export const getPulse = (ruleId) => kvs.get(`pulse:${ruleId}`);
+export const savePulse = (ruleId, pulse) => kvs.set(`pulse:${ruleId}`, pulse);
 
 export async function getLinks(ruleId) { return (await kvs.get(`links:${ruleId}`)) || []; }
 export async function addLink(ruleId, issueKey) {

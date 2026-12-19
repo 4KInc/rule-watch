@@ -1,9 +1,11 @@
 import ResolverModule from '@forge/resolver';
 import {
-  assess, sortRows, summarize, keyDate, topicMatches, AGENCIES, STATUS, WATCH_LISTS, TOPICS,
+  assess, sortRows, summarize, keyDate, topicMatches, stageLinks, AGENCIES, STATUS, WATCH_LISTS, TOPICS,
 } from './core/rules.js';
+import { moodLine } from './core/pulse.js';
+import { runPulse, queueDuePulses, queuePulse, hasRegsKey } from './pulse.js';
 import {
-  getSettings, saveSettings, getRules, getRule, getSync, getLinks, addLink, setConnectionId, getConnectionId,
+  getSettings, saveSettings, getRules, getRule, getSync, getLinks, addLink, setConnectionId, getConnectionId, getPulse,
 } from './store.js';
 import { syncAll, ingest } from './sync.js';
 import {
@@ -20,13 +22,19 @@ async function buildRows() {
   const links = {};
   for (const r of rules) links[r.id] = await getLinks(r.id);
   const work = await visibleWork(Object.values(links).flat());
+  const pulses = {};
+  for (const r of rules) if (r.type === 'Proposed Rule' && r.docket) pulses[r.id] = await getPulse(r.id);
+  const stages = stageLinks(rules);
   const t = today();
   return sortRows(rules.map((rule) => {
     const items = links[rule.id].map((k) => work[k]).filter(Boolean);
     // With several linked items the rule is done only when all are done; the first open one decides.
     const open = items.find((w) => w.statusCategory !== 'done');
     const lead = open || items[0] || null;
-    return { rule, work: items, hiddenLinks: links[rule.id].length - items.length, ...assess(rule, lead, t) };
+    const stage = stages[rule.id] || {};
+    // A final rule shows the pulse of the proposal it came from.
+    const pulse = pulses[rule.id] || (stage.fromProposal ? pulses[stage.fromProposal.id] : null) || null;
+    return { rule, work: items, hiddenLinks: links[rule.id].length - items.length, stage, pulse, ...assess(rule, lead, t) };
   }));
 }
 
@@ -47,6 +55,13 @@ const publicRow = (r) => ({
   reason: r.reason,
   owner: r.owner,
   workItems: r.work.map((w) => ({ key: w.key, status: w.status, assignee: w.assignee })),
+  // A final rule's own docket entry has no comments; its proposal's count is the one that matters.
+  commentsCount: r.stage?.fromProposal ? r.stage.fromProposal.commentsCount : (r.rule.type === 'Proposed Rule' ? r.rule.docket?.commentsCount ?? null : null),
+  commentUrl: r.stage?.fromProposal ? r.stage.fromProposal.commentUrl : (r.rule.type === 'Proposed Rule' ? r.rule.docket?.url || null : null),
+  finalizedAs: r.stage?.finalizedAs || null,
+  fromProposal: r.stage?.fromProposal || null,
+  mood: moodLine(r.pulse),
+  pulse: r.pulse || null,
 });
 
 // ---- Teamwork Graph connector ----
@@ -60,7 +75,19 @@ export async function onConnectionChange(request) {
 
 export async function scheduledSync() {
   await syncAll();
+  console.log('pulse queue', JSON.stringify(await queueDuePulses()));
 }
+
+export async function scheduledPulse() {
+  console.log('pulse queue', JSON.stringify(await queueDuePulses()));
+}
+
+const consumer = new Resolver();
+consumer.define('handle', async ({ payload }) => {
+  const ruleId = payload?.ruleId;
+  if (ruleId) await runPulse(String(ruleId));
+});
+export const pulseConsumerResolver = consumer.getDefinitions();
 
 // ---- Rule Watch page (Apps menu) ----
 const page = new Resolver();
@@ -76,11 +103,13 @@ page.define('getOverview', async () => {
     defaultProjectId: settings.projectId,
     agencies: settings.agencies.map((a) => AGENCIES[a] || a),
     watchList: { key: settings.watchList, ...WATCH_LISTS[settings.watchList] },
+    pulseEnabled: hasRegsKey(),
     topics: TOPICS.map(([name]) => name),
     today: today(),
   };
 });
 page.define('syncNow', async () => syncAll());
+page.define('refreshPulse', async ({ payload }) => queuePulse(String(payload.ruleId)));
 page.define('createWorkItem', async ({ payload }) => {
   const rule = await getRule(String(payload.ruleId));
   if (!rule) throw new Error('Rule not found. Sync again.');
@@ -106,7 +135,7 @@ page.define('linkWorkItem', async ({ payload }) => {
 });
 // Get started tab: anyone can read; only Jira admins can change settings.
 const settingsView = async () => ({
-  settings: await getSettings(), agencyOptions: AGENCIES,
+  settings: await getSettings(), agencyOptions: AGENCIES, pulseEnabled: hasRegsKey(),
   watchLists: Object.fromEntries(Object.entries(WATCH_LISTS).map(([k, v]) => [k, { label: v.label, description: v.description }])), projects: await projectsForUser(),
   connected: Boolean(await getConnectionId()), sync: await getSync(), isAdmin: await isJiraAdmin(),
 });
@@ -122,6 +151,7 @@ const admin = new Resolver();
 admin.define('getSettings', settingsView);
 admin.define('saveSettings', async ({ payload }) => saveSettings(payload));
 admin.define('syncNow', async () => syncAll());
+admin.define('runPulses', async () => queueDuePulses(5));
 export const adminResolver = admin.getDefinitions();
 
 // ---- Work item panel ----
@@ -131,10 +161,15 @@ panel.define('getPanel', async ({ context }) => {
   const ruleIds = await getRuleProperty(key);
   const t = today();
   const work = (await visibleWork([key]))[key] || null;
+  const all = await getRules();
+  const stages = stageLinks(all);
   const out = [];
   for (const id of ruleIds) {
     const rule = await getRule(id);
-    if (rule) out.push({ ...publicRow({ rule, work: work ? [work] : [], ...assess(rule, work, t) }) });
+    if (!rule) continue;
+    const stage = stages[id] || {};
+    const pulse = (await getPulse(id)) || (stage.fromProposal ? await getPulse(stage.fromProposal.id) : null);
+    out.push({ ...publicRow({ rule, work: work ? [work] : [], stage, pulse, ...assess(rule, work, t) }) });
   }
   return { issueKey: key, rules: out };
 });
@@ -155,9 +190,10 @@ export async function listRulesAction(payload = {}) {
     rules: rows.slice(0, 50).map((r) => ({
       id: r.id, title: r.title, agencies: r.agencies, topics: r.topics, type: r.type, status: r.status, reason: r.reason,
       keyDate: r.keyDate, daysLeft: r.daysLeft, owner: r.owner, workItems: r.workItems.map((w) => w.key), source: r.url,
+      commentsCount: r.commentsCount, commentMood: r.mood, finalizedAs: r.finalizedAs?.id || null, fromProposal: r.fromProposal?.id || null,
     })),
     statuses: Object.values(STATUS),
-    note: 'Status, dates and owners come from Rule Watch and Jira, not from AI. Owner is the assignee of the linked work item; null means nobody owns it yet. Topics mean the words appear in the rule title or summary, not that the rule applies to any client.',
+    note: 'Status, dates and owners come from Rule Watch and Jira, not from AI. Owner is the assignee of the linked work item; null means nobody owns it yet. Topics mean the words appear in the rule title or summary, not that the rule applies to any client. commentMood is an AI estimate from a sample of public comments on Regulations.gov; always say so.',
   });
 }
 
@@ -173,7 +209,16 @@ export async function explainRuleAction(payload = {}) {
   const row = (await buildRows()).find((r) => r.rule.id === id);
   if (!row) return `Rule ${id || '(none given)'} is not in Rule Watch. Rules come from the Federal Register for the watch list in settings.`;
   const r = publicRow(row);
-  return actionText({ ...r, abstract: row.rule.abstract, datesAsPublished: row.rule.datesText, hiddenLinkedWorkItems: row.hiddenLinks });
+  const other = r.finalizedAs || r.fromProposal;
+  const otherRule = other ? await getRule(other.id) : null;
+  return actionText({
+    ...r,
+    abstract: row.rule.abstract,
+    datesAsPublished: row.rule.datesText,
+    hiddenLinkedWorkItems: row.hiddenLinks,
+    otherStage: otherRule ? { id: otherRule.id, type: otherRule.type, title: otherRule.title, publishedOn: otherRule.publishedOn, abstract: otherRule.abstract, url: otherRule.url } : null,
+    commentPulseNote: r.pulse ? r.pulse.method : 'No comment pulse yet for this rule.',
+  });
 }
 
 export const listRulesFn = async (payload) => listRulesAction(payload);

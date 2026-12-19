@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import ForgeReconciler, { Link, Lozenge, SectionMessage, Spinner, Stack, Text, Strong } from '@forge/react';
 import { invoke } from '@forge/bridge';
 import { statusAppearance, dueText } from './shared.js';
+import { PulseCard } from './pulse.jsx';
 
 function Panel() {
   const [data, setData] = useState(null);
@@ -21,6 +22,7 @@ function Panel() {
           {r.keyDate && <Text><Strong>{r.keyDate.kind}: {r.keyDate.date}</Strong> ({dueText(r.daysLeft)})</Text>}
           {r.effectiveOn && r.keyDate?.kind !== 'Effective' && <Text size="small">Effective: {r.effectiveOn}</Text>}
           <Text size="small">{r.reason}</Text>
+          {(r.commentsCount > 0 || r.finalizedAs || r.fromProposal) && <PulseCard row={r} compact />}
         </Stack>
       ))}
       <Text size="small">Dates from the Federal Register. Status worked out by Rule Watch, not by AI.</Text>

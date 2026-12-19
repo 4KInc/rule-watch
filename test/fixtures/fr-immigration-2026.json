@@ -23,7 +23,55 @@
    "effective_on": null,
    "comments_close_on": "2027-02-16",
    "publication_date": "2026-12-15",
-   "html_url": "https://www.federalregister.gov/documents/2026/12/15/2026-25482/amending-the-premium-processing-timeframe"
+   "html_url": "https://www.federalregister.gov/documents/2026/12/15/2026-25482/amending-the-premium-processing-timeframe",
+   "regulation_id_numbers": [
+    "1615-AD25"
+   ],
+   "regulations_dot_gov_info": {
+    "supporting_documents": [
+     {
+      "title": "I-907-024-REV-Mocks-v0.0.1-11242026 (part 2)",
+      "document_id": "USCIS-2026-0562-0040"
+     },
+     {
+      "title": "I-907-024-REV-Mocks-v0.0.1-11242026 (part 1)",
+      "document_id": "USCIS-2026-0562-0039"
+     },
+     {
+      "title": "I907-024-INS-TOC-PremiumProcessing-NPRM-12032026",
+      "document_id": "USCIS-2026-0562-0010"
+     },
+     {
+      "title": "I907-024-INS-PremiumProcessing-NPRM-12032026",
+      "document_id": "USCIS-2026-0562-0009"
+     },
+     {
+      "title": "I907-024-FRM-TOC-PremiumProcessing-NPRM-12032026",
+      "document_id": "USCIS-2026-0562-0008"
+     },
+     {
+      "title": "I907-024-FRM-PremiumProcessing-NPRM-12032026",
+      "document_id": "USCIS-2026-0562-0007"
+     },
+     {
+      "title": "G1055-INS-(I907-024)-11252026",
+      "document_id": "USCIS-2026-0562-0006"
+     },
+     {
+      "title": "I-907-024-REV-CopyDeck-v0.0.1-11242026",
+      "document_id": "USCIS-2026-0562-0005"
+     }
+    ],
+    "comments_count": 51,
+    "agency_id": "USCIS",
+    "comments_url": "https://www.regulations.gov/docketBrowser?rpp=50&so=DESC&sb=postedDate&po=0&dct=PS&D=USCIS-2026-0562",
+    "supporting_documents_count": 8,
+    "docket_id": "USCIS-2026-0562",
+    "document_id": "USCIS-2026-0562-0001",
+    "regulation_id_number": "1615-AD25",
+    "title": "Amending the Premium Processing Timeframe",
+    "checked_regulationsdotgov_at": "2026-12-19T17:55:05Z"
+   }
   },
   {
    "document_number": "2026-25257",
@@ -64,7 +112,32 @@
    "effective_on": "2026-12-10",
    "comments_close_on": null,
    "publication_date": "2026-12-11",
-   "html_url": "https://www.federalregister.gov/documents/2026/12/11/2026-25257/exercise-of-time-limited-authority-to-increase-the-fiscal-year-2027-numerical-limitation-for-the"
+   "html_url": "https://www.federalregister.gov/documents/2026/12/11/2026-25257/exercise-of-time-limited-authority-to-increase-the-fiscal-year-2027-numerical-limitation-for-the",
+   "regulation_id_numbers": [
+    "1205-AC35",
+    "1615-AD27"
+   ],
+   "regulations_dot_gov_info": {
+    "supporting_documents": [
+     {
+      "title": "Form ETA 9142-B-CAA-11_Attestation CLEAN Fillable_508 Compliant FINAL - OMB approved",
+      "document_id": "ETA-2026-0199-0003"
+     },
+     {
+      "title": "Form ETA 9142-B-CAA-11_General Instructions CLEAN_Updated (2) FINAL - OMB approved",
+      "document_id": "ETA-2026-0199-0002"
+     }
+    ],
+    "comments_count": 0,
+    "agency_id": "ETA",
+    "comments_url": "https://www.regulations.gov/docketBrowser?rpp=50&so=DESC&sb=postedDate&po=0&dct=PS&D=ETA-2026-0199",
+    "supporting_documents_count": 2,
+    "docket_id": "ETA-2026-0199",
+    "document_id": "ETA-2026-0199-0001",
+    "regulation_id_number": "1205-AC35",
+    "title": "Exercise of Time-Limited Authority To Increase the Fiscal Year 2027 Numerical Limitation for the H-2B Temporary Nonagricultural Worker Program",
+    "checked_regulationsdotgov_at": "2026-12-19T05:10:11Z"
+   }
   },
   {
    "document_number": "2026-25225",
@@ -96,7 +169,22 @@
    "effective_on": "2027-02-09",
    "comments_close_on": null,
    "publication_date": "2026-12-11",
-   "html_url": "https://www.federalregister.gov/documents/2026/12/11/2026-25225/improving-wage-protections-for-the-temporary-and-permanent-employment-of-certain-foreign-nationals"
+   "html_url": "https://www.federalregister.gov/documents/2026/12/11/2026-25225/improving-wage-protections-for-the-temporary-and-permanent-employment-of-certain-foreign-nationals",
+   "regulation_id_numbers": [
+    "1205-AC30"
+   ],
+   "regulations_dot_gov_info": {
+    "supporting_documents": [],
+    "comments_count": 0,
+    "agency_id": "ETA",
+    "comments_url": "https://www.regulations.gov/docketBrowser?rpp=50&so=DESC&sb=postedDate&po=0&dct=PS&D=ETA_FRDOC_0001",
+    "supporting_documents_count": 0,
+    "docket_id": "ETA_FRDOC_0001",
+    "document_id": "ETA_FRDOC_0001-0318",
+    "regulation_id_number": null,
+    "title": "eRecently Posted ETA Rules and Notices.",
+    "checked_regulationsdotgov_at": "2026-12-12T17:55:04Z"
+   }
   },
   {
    "document_number": "2026-24768",
@@ -119,7 +207,20 @@
    "effective_on": "2026-12-07",
    "comments_close_on": null,
    "publication_date": "2026-12-07",
-   "html_url": "https://www.federalregister.gov/documents/2026/12/07/2026-24768/update-to-notification-of-travel-authorization-validity-period-changes-under-the-visa-waiver-program"
+   "html_url": "https://www.federalregister.gov/documents/2026/12/07/2026-24768/update-to-notification-of-travel-authorization-validity-period-changes-under-the-visa-waiver-program",
+   "regulation_id_numbers": [],
+   "regulations_dot_gov_info": {
+    "supporting_documents": [],
+    "comments_count": 0,
+    "agency_id": "DHS",
+    "comments_url": "https://www.regulations.gov/docketBrowser?rpp=50&so=DESC&sb=postedDate&po=0&dct=PS&D=DHS-2026-1189",
+    "supporting_documents_count": 0,
+    "docket_id": "DHS-2026-1189",
+    "document_id": "DHS-2026-1189-0001",
+    "regulation_id_number": null,
+    "title": "Update to Notification of Travel Authorization Validity Period Changes Under the Visa Waiver Program",
+    "checked_regulationsdotgov_at": "2026-12-08T17:55:05Z"
+   }
   },
   {
    "document_number": "2026-23320",
@@ -151,7 +252,22 @@
    "effective_on": "2026-12-17",
    "comments_close_on": null,
    "publication_date": "2026-11-17",
-   "html_url": "https://www.federalregister.gov/documents/2026/11/17/2026-23320/appellate-procedures-for-the-board-of-immigration-appeals"
+   "html_url": "https://www.federalregister.gov/documents/2026/11/17/2026-23320/appellate-procedures-for-the-board-of-immigration-appeals",
+   "regulation_id_numbers": [
+    "1125-AB37"
+   ],
+   "regulations_dot_gov_info": {
+    "supporting_documents": [],
+    "comments_count": 0,
+    "agency_id": "EOIR",
+    "comments_url": "https://www.regulations.gov/docketBrowser?rpp=50&so=DESC&sb=postedDate&po=0&dct=PS&D=EOIR_FRDOC_0001",
+    "supporting_documents_count": 0,
+    "docket_id": "EOIR_FRDOC_0001",
+    "document_id": "EOIR_FRDOC_0001-0098",
+    "regulation_id_number": null,
+    "title": "Recently Posted EOIR Rules and Notices.",
+    "checked_regulationsdotgov_at": "2026-11-18T17:55:04Z"
+   }
   },
   {
    "document_number": "2026-23370",
@@ -183,7 +299,27 @@
    "effective_on": null,
    "comments_close_on": "2027-01-19",
    "publication_date": "2026-11-17",
-   "html_url": "https://www.federalregister.gov/documents/2026/11/17/2026-23370/modernizing-the-labor-market-test-and-improving-protections-for-us-workers-in-the-perm-immigrant"
+   "html_url": "https://www.federalregister.gov/documents/2026/11/17/2026-23370/modernizing-the-labor-market-test-and-improving-protections-for-us-workers-in-the-perm-immigrant",
+   "regulation_id_numbers": [
+    "1205-AC29"
+   ],
+   "regulations_dot_gov_info": {
+    "supporting_documents": [
+     {
+      "title": "PRA ICR Materials",
+      "document_id": "ETA-2026-0133-0003"
+     }
+    ],
+    "comments_count": 1240,
+    "agency_id": "ETA",
+    "comments_url": "https://www.regulations.gov/docketBrowser?rpp=50&so=DESC&sb=postedDate&po=0&dct=PS&D=ETA-2026-0133",
+    "supporting_documents_count": 1,
+    "docket_id": "ETA-2026-0133",
+    "document_id": "ETA-2026-0133-0002",
+    "regulation_id_number": "1205-AC29",
+    "title": "Modernizing the Labor Market Test and Improving Protections for U.S. Workers in the PERM Immigrant Visa Program",
+    "checked_regulationsdotgov_at": "2026-12-19T17:55:05Z"
+   }
   },
   {
    "document_number": "2026-21024",
@@ -224,7 +360,27 @@
    "effective_on": "2026-10-14",
    "comments_close_on": null,
    "publication_date": "2026-10-14",
-   "html_url": "https://www.federalregister.gov/documents/2026/10/14/2026-21024/imposition-and-collection-of-civil-penalties-for-certain-immigration-related-violations"
+   "html_url": "https://www.federalregister.gov/documents/2026/10/14/2026-21024/imposition-and-collection-of-civil-penalties-for-certain-immigration-related-violations",
+   "regulation_id_numbers": [
+    "1125-AB36",
+    "1653-AA96"
+   ],
+   "regulations_dot_gov_info": {
+    "supporting_documents": [],
+    "regulatory_plan": {
+     "html_url": "https://www.federalregister.gov/regulations/1653-AA96/imposition-and-collection-of-civil-penalties-for-certain-immigration-related-violations",
+     "title": "Imposition and Collection of Civil Penalties for Certain Immigration-Related Violations"
+    },
+    "comments_count": 0,
+    "agency_id": "ICEB",
+    "comments_url": "https://www.regulations.gov/docketBrowser?rpp=50&so=DESC&sb=postedDate&po=0&dct=PS&D=ICEB-2025-0034",
+    "supporting_documents_count": 0,
+    "docket_id": "ICEB-2025-0034",
+    "document_id": "ICEB-2025-0034-0030",
+    "regulation_id_number": "1653-AA96",
+    "title": "Imposition and Collection of Civil Penalties for Certain Immigration-Related Violations",
+    "checked_regulationsdotgov_at": "2026-10-16T18:55:04Z"
+   }
   },
   {
    "document_number": "2026-20956",
@@ -247,7 +403,22 @@
    "effective_on": "2026-10-14",
    "comments_close_on": "2026-11-13",
    "publication_date": "2026-10-14",
-   "html_url": "https://www.federalregister.gov/documents/2026/10/14/2026-20956/removing-30-day-refugee-termination-notice"
+   "html_url": "https://www.federalregister.gov/documents/2026/10/14/2026-20956/removing-30-day-refugee-termination-notice",
+   "regulation_id_numbers": [
+    "1615-AD23"
+   ],
+   "regulations_dot_gov_info": {
+    "supporting_documents": [],
+    "comments_count": 12971,
+    "agency_id": "USCIS",
+    "comments_url": "https://www.regulations.gov/docketBrowser?rpp=50&so=DESC&sb=postedDate&po=0&dct=PS&D=USCIS-2026-0397",
+    "supporting_documents_count": 0,
+    "docket_id": "USCIS-2026-0397",
+    "document_id": "USCIS-2026-0397-0001",
+    "regulation_id_number": "1615-AD23",
+    "title": "Removing 30-Day Refugee Termination Notice",
+    "checked_regulationsdotgov_at": "2026-11-15T09:55:04Z"
+   }
   },
   {
    "document_number": "2026-20955",
@@ -270,7 +441,22 @@
    "effective_on": "2026-10-14",
    "comments_close_on": null,
    "publication_date": "2026-10-14",
-   "html_url": "https://www.federalregister.gov/documents/2026/10/14/2026-20955/removal-of-automatic-extensions-for-certain-employment-authorization-documents"
+   "html_url": "https://www.federalregister.gov/documents/2026/10/14/2026-20955/removal-of-automatic-extensions-for-certain-employment-authorization-documents",
+   "regulation_id_numbers": [
+    "1615-AD05"
+   ],
+   "regulations_dot_gov_info": {
+    "supporting_documents": [],
+    "comments_count": 0,
+    "agency_id": "USCIS",
+    "comments_url": "https://www.regulations.gov/docketBrowser?rpp=50&so=DESC&sb=postedDate&po=0&dct=PS&D=USCIS-2025-0271",
+    "supporting_documents_count": 0,
+    "docket_id": "USCIS-2025-0271",
+    "document_id": "USCIS-2025-0271-0655",
+    "regulation_id_number": "1615-AD05",
+    "title": "Removal of Automatic Extensions for Certain Employment Authorization Documents",
+    "checked_regulationsdotgov_at": "2026-10-15T15:55:06Z"
+   }
   },
   {
    "document_number": "2026-20941",
@@ -293,7 +479,22 @@
    "effective_on": null,
    "comments_close_on": "2026-11-13",
    "publication_date": "2026-10-14",
-   "html_url": "https://www.federalregister.gov/documents/2026/10/14/2026-20941/removing-deference-to-prior-uscis-determinations-of-eligibility"
+   "html_url": "https://www.federalregister.gov/documents/2026/10/14/2026-20941/removing-deference-to-prior-uscis-determinations-of-eligibility",
+   "regulation_id_numbers": [
+    "1615-AD26"
+   ],
+   "regulations_dot_gov_info": {
+    "supporting_documents": [],
+    "comments_count": 1780,
+    "agency_id": "USCIS",
+    "comments_url": "https://www.regulations.gov/docketBrowser?rpp=50&so=DESC&sb=postedDate&po=0&dct=PS&D=USCIS-2026-0529",
+    "supporting_documents_count": 0,
+    "docket_id": "USCIS-2026-0529",
+    "document_id": "USCIS-2026-0529-0001",
+    "regulation_id_number": "1615-AD26",
+    "title": "Removing Deference to Prior USCIS Determinations of Eligibility",
+    "checked_regulationsdotgov_at": "2026-11-15T09:55:04Z"
+   }
   },
   {
    "document_number": "2026-20660",
@@ -316,7 +517,22 @@
    "effective_on": null,
    "comments_close_on": "2026-11-09",
    "publication_date": "2026-10-08",
-   "html_url": "https://www.federalregister.gov/documents/2026/10/08/2026-20660/optional-practical-training-fees"
+   "html_url": "https://www.federalregister.gov/documents/2026/10/08/2026-20660/optional-practical-training-fees",
+   "regulation_id_numbers": [
+    "1653-AB01"
+   ],
+   "regulations_dot_gov_info": {
+    "supporting_documents": [],
+    "comments_count": 8768,
+    "agency_id": "ICEB",
+    "comments_url": "https://www.regulations.gov/docketBrowser?rpp=50&so=DESC&sb=postedDate&po=0&dct=PS&D=ICEB-2026-0100",
+    "supporting_documents_count": 0,
+    "docket_id": "ICEB-2026-0100",
+    "document_id": "ICEB-2026-0100-0001",
+    "regulation_id_number": "1653-AB01",
+    "title": "Optional Practical Training Fees",
+    "checked_regulationsdotgov_at": "2026-11-11T09:55:04Z"
+   }
   },
   {
    "document_number": "2026-20016",
@@ -339,7 +555,67 @@
    "effective_on": "2026-11-30",
    "comments_close_on": null,
    "publication_date": "2026-09-30",
-   "html_url": "https://www.federalregister.gov/documents/2026/09/30/2026-20016/us-citizenship-and-immigration-services-employment-based-immigrant-visa-fifth-preference-eb-5-fee"
+   "html_url": "https://www.federalregister.gov/documents/2026/09/30/2026-20016/us-citizenship-and-immigration-services-employment-based-immigrant-visa-fifth-preference-eb-5-fee",
+   "regulation_id_numbers": [
+    "1615-AC93"
+   ],
+   "regulations_dot_gov_info": {
+    "supporting_documents": [
+     {
+      "title": "I527-002-FRM-NEW-EB5FeeFinalRule_9-30-2026",
+      "document_id": "USCIS-2025-0139-0045"
+     },
+     {
+      "title": "G1055-INS-EB5FeeFinalRule_9-30-2026",
+      "document_id": "USCIS-2025-0139-0044"
+     },
+     {
+      "title": "I829-026-FRM-TOC-EB5FeeFinalRule_9-30-2026",
+      "document_id": "USCIS-2025-0139-0043"
+     },
+     {
+      "title": "I527-002-INS-NEW-EB5FeeFinalRule_9-30-2026",
+      "document_id": "USCIS-2025-0139-0042"
+     },
+     {
+      "title": "I829-026-FRM-EB5FeeFinalRule_9-30-2026",
+      "document_id": "USCIS-2025-0139-0041"
+     },
+     {
+      "title": "EB-5_Fee_Study_Final_Rule_9-30-2026",
+      "document_id": "USCIS-2025-0139-0040"
+     },
+     {
+      "title": "I829-026-INS-EB5FeeFinalRule_9-30-2026",
+      "document_id": "USCIS-2025-0139-0039"
+     },
+     {
+      "title": "I829-026-INS-TOC-EB5FeeFinalRule_9-30-2026",
+      "document_id": "USCIS-2025-0139-0038"
+     },
+     {
+      "title": "EB-5_Fee_Study_Final 9-24-25",
+      "document_id": "USCIS-2025-0139-0008"
+     },
+     {
+      "title": "I829-018-INS-TOC-EB5FeeNPRM-OMBReview-09242025",
+      "document_id": "USCIS-2025-0139-0007"
+     }
+    ],
+    "regulatory_plan": {
+     "html_url": "https://www.federalregister.gov/regulations/1615-AC93/u-s-citizenship-and-immigration-services-employment-based-immigrant-visa-fifth-preference-eb-5-fee-r",
+     "title": "U.S. Citizenship and Immigration Services Employment-Based Immigrant Visa, Fifth Preference (EB-5) Fee Rule"
+    },
+    "comments_count": 0,
+    "agency_id": "USCIS",
+    "comments_url": "https://www.regulations.gov/docketBrowser?rpp=50&so=DESC&sb=postedDate&po=0&dct=PS&D=USCIS-2025-0139",
+    "supporting_documents_count": 15,
+    "docket_id": "USCIS-2025-0139",
+    "document_id": "USCIS-2025-0139-0037",
+    "regulation_id_number": "1615-AC93",
+    "title": "U.S. Citizenship and Immigration Services Employment-Based Immigrant Visa, Fifth Preference (EB-5) Fee Rule",
+    "checked_regulationsdotgov_at": "2026-10-01T19:55:03Z"
+   }
   },
   {
    "document_number": "C1-2026-17108",
@@ -371,7 +647,26 @@
    "effective_on": null,
    "comments_close_on": null,
    "publication_date": "2026-09-29",
-   "html_url": "https://www.federalregister.gov/documents/2026/09/29/C1-2026-17108/withdrawal-of-international-airport-designation-of-chalk-seaplane-base"
+   "html_url": "https://www.federalregister.gov/documents/2026/09/29/C1-2026-17108/withdrawal-of-international-airport-designation-of-chalk-seaplane-base",
+   "regulation_id_numbers": [
+    "1651-AB51"
+   ],
+   "regulations_dot_gov_info": {
+    "supporting_documents": [],
+    "regulatory_plan": {
+     "html_url": "https://www.federalregister.gov/regulations/1651-AB61/enhanced-air-cargo-advance-screening-acas-",
+     "title": "Enhanced Air Cargo Advance Screening (ACAS)"
+    },
+    "comments_count": 0,
+    "agency_id": "USCBP",
+    "comments_url": "https://www.regulations.gov/docketBrowser?rpp=50&so=DESC&sb=postedDate&po=0&dct=PS&D=USCBP-2026-0892",
+    "supporting_documents_count": 0,
+    "docket_id": "USCBP-2026-0892",
+    "document_id": "USCBP-2026-0892-0003",
+    "regulation_id_number": "1651-AB61",
+    "title": "Withdrawal of International Airport Designation of Chalk Seaplane Base",
+    "checked_regulationsdotgov_at": "2026-09-30T19:55:04Z"
+   }
   },
   {
    "document_number": "2026-19642",
@@ -397,7 +692,20 @@
    "effective_on": null,
    "comments_close_on": null,
    "publication_date": "2026-09-25",
-   "html_url": "https://www.federalregister.gov/documents/2026/09/25/2026-19642/department-of-justice-response-to-correspondence-requesting-rulemaking"
+   "html_url": "https://www.federalregister.gov/documents/2026/09/25/2026-19642/department-of-justice-response-to-correspondence-requesting-rulemaking",
+   "regulation_id_numbers": [],
+   "regulations_dot_gov_info": {
+    "supporting_documents": [],
+    "comments_count": 0,
+    "agency_id": "DOJ",
+    "comments_url": "https://www.regulations.gov/docketBrowser?rpp=50&so=DESC&sb=postedDate&po=0&dct=PS&D=DOJ_FRDOC_0001",
+    "supporting_documents_count": 0,
+    "docket_id": "DOJ_FRDOC_0001",
+    "document_id": "DOJ_FRDOC_0001-0333",
+    "regulation_id_number": null,
+    "title": "Temporary Holding Docket",
+    "checked_regulationsdotgov_at": "2026-09-26T15:55:03Z"
+   }
   },
   {
    "document_number": "2026-19555",
@@ -421,6 +729,10 @@
    "comments_close_on": null,
    "publication_date": "2026-09-23",
    "html_url": "https://www.federalregister.gov/documents/2026/09/23/2026-19555/enhancing-program-integrity-and-interagency-coordination-in-the-administration-of-the-h-1b",
+   "regulation_id_numbers": [],
+   "regulations_dot_gov_info": {
+    "checked_regulationsdotgov_at": "2026-09-23T09:26:46Z"
+   },
    "excerpts": "Executive Order 14431 of September 18, 2026 \n Enhancing Program Integrity and Interagency Coordination in the Administration of the <span class=\"match\">H-1B</span> <span class=\"match\">Nonimmigrant</span> <span class=\"match\">Visa</span> Program \n By the authority vested in me as President by the Constitution and the laws of the United States of America, it is hereby ordered: \n \n Section 1 \n . \n Purpose. \n The <span class=\"match\">H-1B</span> <span class=\"match\">nonimmigrant</span> <span class=\"match\">visa</span> program was created to identify uniquely skilled and highly specialized foreign temporary workers to strategically supplement the United States economy. Instead, the program has been widely abused"
   },
   {
@@ -445,6 +757,10 @@
    "comments_close_on": null,
    "publication_date": "2026-09-23",
    "html_url": "https://www.federalregister.gov/documents/2026/09/23/2026-19554/restriction-on-entry-of-certain-nonimmigrant-workers",
+   "regulation_id_numbers": [],
+   "regulations_dot_gov_info": {
+    "checked_regulationsdotgov_at": "2026-09-23T09:28:39Z"
+   },
    "excerpts": "Proclamation 11069 of September 18, 2026 \n Restriction on <span class=\"match\">Entry of</span> Certain <span class=\"match\">Nonimmigrant</span> Workers \n \n A Proclamation \n On September 19, 2025, Proclamation 10973 (Restriction on <span class=\"match\">Entry of</span> Certain <span class=\"match\">Nonimmigrant</span> Workers) (2025 Proclamation), was issued to address significant abuses of the <span class=\"match\">H-1B</span> <span class=\"match\">nonimmigrant</span> <span class=\"match\">visa</span> program. The restrictions enacted by the 2025 Proclamation have proven to be highly effective but the underlying conditions necessitating the restrictions persist. It is therefore in the interests of the United States to extend the 2025 Proclamation"
   },
   {
@@ -468,7 +784,63 @@
    "effective_on": "2026-09-16",
    "comments_close_on": null,
    "publication_date": "2026-09-16",
-   "html_url": "https://www.federalregister.gov/documents/2026/09/16/2026-18949/registration-of-lawful-permanent-residence-for-children-born-to-foreign-government-employees-in-the"
+   "html_url": "https://www.federalregister.gov/documents/2026/09/16/2026-18949/registration-of-lawful-permanent-residence-for-children-born-to-foreign-government-employees-in-the",
+   "regulation_id_numbers": [
+    "1615-AD24"
+   ],
+   "regulations_dot_gov_info": {
+    "supporting_documents": [
+     {
+      "title": "G-325R-005-REV-ScreenMocks-pages 30-61 (part 2)",
+      "document_id": "USCIS-2026-0496-0021"
+     },
+     {
+      "title": "G-325R-005-REV-ScreenMocks-pages 1-29 (part 1)",
+      "document_id": "USCIS-2026-0496-0020"
+     },
+     {
+      "title": "I-485-052-REV-e-file-ScreenMocks-pages 152-194 (part 4)",
+      "document_id": "USCIS-2026-0496-0019"
+     },
+     {
+      "title": "I-485-052-REV-e-file-ScreenMocks-pages 102-151 (part 3)",
+      "document_id": "USCIS-2026-0496-0018"
+     },
+     {
+      "title": "I-485-052-REV-e-file-ScreenMocks-pages 51-101 (part 2)",
+      "document_id": "USCIS-2026-0496-0017"
+     },
+     {
+      "title": "I-485-052-REV-e-file-ScreenMocks-pages 1-50 (part 1)",
+      "document_id": "USCIS-2026-0496-0016"
+     },
+     {
+      "title": "I-485-052-REV-PDFi-ScreenMocks-pages 37-73 (part 2)",
+      "document_id": "USCIS-2026-0496-0015"
+     },
+     {
+      "title": "I-485-052-REV-PDFi-ScreenMocks-pages 1-36 (part 1)",
+      "document_id": "USCIS-2026-0496-0014"
+     },
+     {
+      "title": "I-485SupA-052-e-file-ScreenMocks-pages 22-43 (part 2)",
+      "document_id": "USCIS-2026-0496-0013"
+     },
+     {
+      "title": "I-485SupA-052-e-file-ScreenMocks-pages 1-21 (part 1)",
+      "document_id": "USCIS-2026-0496-0012"
+     }
+    ],
+    "comments_count": 0,
+    "agency_id": "USCIS",
+    "comments_url": "https://www.regulations.gov/docketBrowser?rpp=50&so=DESC&sb=postedDate&po=0&dct=PS&D=USCIS-2026-0496",
+    "supporting_documents_count": 20,
+    "docket_id": "USCIS-2026-0496",
+    "document_id": "USCIS-2026-0496-0032",
+    "regulation_id_number": "1615-AD24",
+    "title": "Registration of Lawful Permanent Residence for Children Born to Foreign Government Employees in the United States",
+    "checked_regulationsdotgov_at": "2026-09-17T15:55:04Z"
+   }
   },
   {
    "document_number": "2026-18631",
@@ -491,7 +863,22 @@
    "effective_on": null,
    "comments_close_on": "2026-11-10",
    "publication_date": "2026-09-11",
-   "html_url": "https://www.federalregister.gov/documents/2026/09/11/2026-18631/eliminating-the-discretionary-60-day-grace-period"
+   "html_url": "https://www.federalregister.gov/documents/2026/09/11/2026-18631/eliminating-the-discretionary-60-day-grace-period",
+   "regulation_id_numbers": [
+    "1615-AD22"
+   ],
+   "regulations_dot_gov_info": {
+    "supporting_documents": [],
+    "comments_count": 34302,
+    "agency_id": "USCIS",
+    "comments_url": "https://www.regulations.gov/docketBrowser?rpp=50&so=DESC&sb=postedDate&po=0&dct=PS&D=USCIS-2026-0364",
+    "supporting_documents_count": 0,
+    "docket_id": "USCIS-2026-0364",
+    "document_id": "USCIS-2026-0364-0001",
+    "regulation_id_number": "1615-AD22",
+    "title": "Eliminating the Discretionary 60-day Grace Period",
+    "checked_regulationsdotgov_at": "2026-11-12T09:55:04Z"
+   }
   },
   {
    "document_number": "C1-2026-17324",
@@ -514,7 +901,35 @@
    "effective_on": null,
    "comments_close_on": null,
    "publication_date": "2026-09-10",
-   "html_url": "https://www.federalregister.gov/documents/2026/09/10/C1-2026-17324/fee-for-certain-h-1b-petitions"
+   "html_url": "https://www.federalregister.gov/documents/2026/09/10/C1-2026-17324/fee-for-certain-h-1b-petitions",
+   "regulation_id_numbers": [
+    "1615-AD20"
+   ],
+   "regulations_dot_gov_info": {
+    "supporting_documents": [
+     {
+      "title": "Fee for Certain H-1B Petitions Rule Supporting Document_08.13.26",
+      "document_id": "USCIS-2026-0298-0004"
+     },
+     {
+      "title": "Technical Appendix to Fee for Certain H-1B Petitions NPRM RIA_08.13.26",
+      "document_id": "USCIS-2026-0298-0003"
+     },
+     {
+      "title": "G1055-INS-(H1B Fee NPRM)-08212026",
+      "document_id": "USCIS-2026-0298-0002"
+     }
+    ],
+    "comments_count": 0,
+    "agency_id": "USCIS",
+    "comments_url": "https://www.regulations.gov/docketBrowser?rpp=50&so=DESC&sb=postedDate&po=0&dct=PS&D=USCIS-2026-0298",
+    "supporting_documents_count": 3,
+    "docket_id": "USCIS-2026-0298",
+    "document_id": "USCIS-2026-0298-7306",
+    "regulation_id_number": "1615-AD20",
+    "title": "Fee for Certain H–1B Petitions",
+    "checked_regulationsdotgov_at": "2026-09-11T18:55:06Z"
+   }
   },
   {
    "document_number": "2026-18345",
@@ -537,7 +952,63 @@
    "effective_on": "2026-09-04",
    "comments_close_on": "2026-10-05",
    "publication_date": "2026-09-09",
-   "html_url": "https://www.federalregister.gov/documents/2026/09/09/2026-18345/registration-of-lawful-permanent-residence-for-children-born-to-foreign-government-employees-in-the"
+   "html_url": "https://www.federalregister.gov/documents/2026/09/09/2026-18345/registration-of-lawful-permanent-residence-for-children-born-to-foreign-government-employees-in-the",
+   "regulation_id_numbers": [
+    "1615-AD24"
+   ],
+   "regulations_dot_gov_info": {
+    "supporting_documents": [
+     {
+      "title": "G-325R-005-REV-ScreenMocks-pages 30-61 (part 2)",
+      "document_id": "USCIS-2026-0496-0021"
+     },
+     {
+      "title": "G-325R-005-REV-ScreenMocks-pages 1-29 (part 1)",
+      "document_id": "USCIS-2026-0496-0020"
+     },
+     {
+      "title": "I-485-052-REV-e-file-ScreenMocks-pages 152-194 (part 4)",
+      "document_id": "USCIS-2026-0496-0019"
+     },
+     {
+      "title": "I-485-052-REV-e-file-ScreenMocks-pages 102-151 (part 3)",
+      "document_id": "USCIS-2026-0496-0018"
+     },
+     {
+      "title": "I-485-052-REV-e-file-ScreenMocks-pages 51-101 (part 2)",
+      "document_id": "USCIS-2026-0496-0017"
+     },
+     {
+      "title": "I-485-052-REV-e-file-ScreenMocks-pages 1-50 (part 1)",
+      "document_id": "USCIS-2026-0496-0016"
+     },
+     {
+      "title": "I-485-052-REV-PDFi-ScreenMocks-pages 37-73 (part 2)",
+      "document_id": "USCIS-2026-0496-0015"
+     },
+     {
+      "title": "I-485-052-REV-PDFi-ScreenMocks-pages 1-36 (part 1)",
+      "document_id": "USCIS-2026-0496-0014"
+     },
+     {
+      "title": "I-485SupA-052-e-file-ScreenMocks-pages 22-43 (part 2)",
+      "document_id": "USCIS-2026-0496-0013"
+     },
+     {
+      "title": "I-485SupA-052-e-file-ScreenMocks-pages 1-21 (part 1)",
+      "document_id": "USCIS-2026-0496-0012"
+     }
+    ],
+    "comments_count": 32,
+    "agency_id": "USCIS",
+    "comments_url": "https://www.regulations.gov/docketBrowser?rpp=50&so=DESC&sb=postedDate&po=0&dct=PS&D=USCIS-2026-0496",
+    "supporting_documents_count": 20,
+    "docket_id": "USCIS-2026-0496",
+    "document_id": "USCIS-2026-0496-0001",
+    "regulation_id_number": "1615-AD24",
+    "title": "Registration of Lawful Permanent Residence for Children Born to Foreign Government Employees in the United States",
+    "checked_regulationsdotgov_at": "2026-10-07T08:55:03Z"
+   }
   },
   {
    "document_number": "C3-2026-15190",
@@ -560,7 +1031,55 @@
    "effective_on": null,
    "comments_close_on": null,
    "publication_date": "2026-08-31",
-   "html_url": "https://www.federalregister.gov/documents/2026/08/31/C3-2026-15190/affirmative-asylum-referrals-without-interview"
+   "html_url": "https://www.federalregister.gov/documents/2026/08/31/C3-2026-15190/affirmative-asylum-referrals-without-interview",
+   "regulation_id_numbers": [
+    "1615-AD18"
+   ],
+   "regulations_dot_gov_info": {
+    "supporting_documents": [
+     {
+      "title": "054 Application for Asylum and for Withholding of Removal) Pages 41-89",
+      "document_id": "USCIS-2026-0199-0155"
+     },
+     {
+      "title": "054 Application for Asylum and for Withholding of Removal) Pages 1-40",
+      "document_id": "USCIS-2026-0199-0154"
+     },
+     {
+      "title": "I589-039-INS-AARWIRule-07162026",
+      "document_id": "USCIS-2026-0199-0024"
+     },
+     {
+      "title": "I589-039-FRM-AARWIRule-07162026",
+      "document_id": "USCIS-2026-0199-0023"
+     },
+     {
+      "title": "G-1055",
+      "document_id": "USCIS-2026-0199-0022"
+     },
+     {
+      "title": "I589-039-INS-TOC-AARWIRule-07162026",
+      "document_id": "USCIS-2026-0199-0021"
+     },
+     {
+      "title": "I-589-039 FRM AARWI Rule Copy Deck v0.0.1",
+      "document_id": "USCIS-2026-0199-0020"
+     },
+     {
+      "title": "I589-039-FRM-TOC-AARWIRule-07162026",
+      "document_id": "USCIS-2026-0199-0019"
+     }
+    ],
+    "comments_count": 0,
+    "agency_id": "USCIS",
+    "comments_url": "https://www.regulations.gov/docketBrowser?rpp=50&so=DESC&sb=postedDate&po=0&dct=PS&D=USCIS-2026-0199",
+    "supporting_documents_count": 8,
+    "docket_id": "USCIS-2026-0199",
+    "document_id": "USCIS-2026-0199-2062",
+    "regulation_id_number": "1615-AD18",
+    "title": "Affirmative Asylum Referrals Without Interview",
+    "checked_regulationsdotgov_at": "2026-09-01T18:55:03Z"
+   }
   },
   {
    "document_number": "2026-17324",
@@ -583,7 +1102,35 @@
    "effective_on": null,
    "comments_close_on": "2026-09-24",
    "publication_date": "2026-08-25",
-   "html_url": "https://www.federalregister.gov/documents/2026/08/25/2026-17324/fee-for-certain-h-1b-petitions"
+   "html_url": "https://www.federalregister.gov/documents/2026/08/25/2026-17324/fee-for-certain-h-1b-petitions",
+   "regulation_id_numbers": [
+    "1615-AD20"
+   ],
+   "regulations_dot_gov_info": {
+    "supporting_documents": [
+     {
+      "title": "Fee for Certain H-1B Petitions Rule Supporting Document_08.13.26",
+      "document_id": "USCIS-2026-0298-0004"
+     },
+     {
+      "title": "Technical Appendix to Fee for Certain H-1B Petitions NPRM RIA_08.13.26",
+      "document_id": "USCIS-2026-0298-0003"
+     },
+     {
+      "title": "G1055-INS-(H1B Fee NPRM)-08212026",
+      "document_id": "USCIS-2026-0298-0002"
+     }
+    ],
+    "comments_count": 11707,
+    "agency_id": "USCIS",
+    "comments_url": "https://www.regulations.gov/docketBrowser?rpp=50&so=DESC&sb=postedDate&po=0&dct=PS&D=USCIS-2026-0298",
+    "supporting_documents_count": 3,
+    "docket_id": "USCIS-2026-0298",
+    "document_id": "USCIS-2026-0298-0001",
+    "regulation_id_number": "1615-AD20",
+    "title": "Fee for Certain H–1B Petitions",
+    "checked_regulationsdotgov_at": "2026-12-13T09:55:04Z"
+   }
   },
   {
    "document_number": "2026-17146",
@@ -615,7 +1162,22 @@
    "effective_on": "2026-10-01",
    "comments_close_on": null,
    "publication_date": "2026-08-21",
-   "html_url": "https://www.federalregister.gov/documents/2026/08/21/2026-17146/inflation-adjustment-for-eoir-obbba-fees-fiscal-year-2027"
+   "html_url": "https://www.federalregister.gov/documents/2026/08/21/2026-17146/inflation-adjustment-for-eoir-obbba-fees-fiscal-year-2027",
+   "regulation_id_numbers": [
+    "1125-AB42"
+   ],
+   "regulations_dot_gov_info": {
+    "supporting_documents": [],
+    "comments_count": 0,
+    "agency_id": "EOIR",
+    "comments_url": "https://www.regulations.gov/docketBrowser?rpp=50&so=DESC&sb=postedDate&po=0&dct=PS&D=EOIR_FRDOC_0001",
+    "supporting_documents_count": 0,
+    "docket_id": "EOIR_FRDOC_0001",
+    "document_id": "EOIR_FRDOC_0001-0096",
+    "regulation_id_number": null,
+    "title": "Recently Posted EOIR Rules and Notices.",
+    "checked_regulationsdotgov_at": "2026-08-22T15:55:04Z"
+   }
   },
   {
    "document_number": "2026-17119",
@@ -638,7 +1200,63 @@
    "effective_on": null,
    "comments_close_on": "2026-10-20",
    "publication_date": "2026-08-21",
-   "html_url": "https://www.federalregister.gov/documents/2026/08/21/2026-17119/genealogy-program-regulations-to-clarify-the-impact-of-federal-records-requirements"
+   "html_url": "https://www.federalregister.gov/documents/2026/08/21/2026-17119/genealogy-program-regulations-to-clarify-the-impact-of-federal-records-requirements",
+   "regulation_id_numbers": [
+    "1615-AD21"
+   ],
+   "regulations_dot_gov_info": {
+    "supporting_documents": [
+     {
+      "title": "G1041-011-INS-GenealogyNPRM-08212026",
+      "document_id": "USCIS-2026-0331-0014"
+     },
+     {
+      "title": "G1041A-011-FRM-GenealogyNPRM-08212026",
+      "document_id": "USCIS-2026-0331-0013"
+     },
+     {
+      "title": "G1041-011-FRM-GenealogyNPRM-08212026",
+      "document_id": "USCIS-2026-0331-0012"
+     },
+     {
+      "title": "G1041-011-FRM-TOC-GenealogyNPRM-08212026",
+      "document_id": "USCIS-2026-0331-0011"
+     },
+     {
+      "title": "G-1041-011-Copydeck-08212026",
+      "document_id": "USCIS-2026-0331-0010"
+     },
+     {
+      "title": "G1041A-011-FRM-TOC-GenealogyNPRM-08212026",
+      "document_id": "USCIS-2026-0331-0009"
+     },
+     {
+      "title": "G-1041A-011-e-file Screenshots-08212026",
+      "document_id": "USCIS-2026-0331-0008"
+     },
+     {
+      "title": "G1041A-011-INS-GenealogyNPRM-08212026",
+      "document_id": "USCIS-2026-0331-0007"
+     },
+     {
+      "title": "G1041-011-INS-TOC-GenealogyNPRM-08212026",
+      "document_id": "USCIS-2026-0331-0006"
+     },
+     {
+      "title": "G-1041-011-e-file Screenshots-08212026",
+      "document_id": "USCIS-2026-0331-0005"
+     }
+    ],
+    "comments_count": 5,
+    "agency_id": "USCIS",
+    "comments_url": "https://www.regulations.gov/docketBrowser?rpp=50&so=DESC&sb=postedDate&po=0&dct=PS&D=USCIS-2026-0331",
+    "supporting_documents_count": 13,
+    "docket_id": "USCIS-2026-0331",
+    "document_id": "USCIS-2026-0331-0001",
+    "regulation_id_number": "1615-AD21",
+    "title": "Genealogy Program Regulations To Clarify the Impact of Federal Records Requirements",
+    "checked_regulationsdotgov_at": "2026-10-21T04:02:01Z"
+   }
   },
   {
    "document_number": "2026-17108",
@@ -679,7 +1297,27 @@
    "effective_on": null,
    "comments_close_on": "2026-10-20",
    "publication_date": "2026-08-21",
-   "html_url": "https://www.federalregister.gov/documents/2026/08/21/2026-17108/withdrawal-of-international-airport-designation-of-chalk-seaplane-base"
+   "html_url": "https://www.federalregister.gov/documents/2026/08/21/2026-17108/withdrawal-of-international-airport-designation-of-chalk-seaplane-base",
+   "regulation_id_numbers": [
+    "1651-AB51"
+   ],
+   "regulations_dot_gov_info": {
+    "supporting_documents": [
+     {
+      "title": "National Security Telecommunications Advisory Committee",
+      "document_id": "DHS_FRDOC_0001-0103"
+     }
+    ],
+    "comments_count": 0,
+    "agency_id": "DHS",
+    "comments_url": "https://www.regulations.gov/docketBrowser?rpp=50&so=DESC&sb=postedDate&po=0&dct=PS&D=DHS_FRDOC_0001",
+    "supporting_documents_count": 1,
+    "docket_id": "DHS_FRDOC_0001",
+    "document_id": "DHS_FRDOC_0001-2784",
+    "regulation_id_number": null,
+    "title": "Recently Posted DHS Rules and Notices.",
+    "checked_regulationsdotgov_at": "2026-10-21T04:01:08Z"
+   }
   },
   {
    "document_number": "2026-16319",
@@ -702,7 +1340,22 @@
    "effective_on": "2026-08-11",
    "comments_close_on": null,
    "publication_date": "2026-08-11",
-   "html_url": "https://www.federalregister.gov/documents/2026/08/11/2026-16319/regulatory-changes-required-by-the-energy-security-and-lightering-independence-act-of-2022"
+   "html_url": "https://www.federalregister.gov/documents/2026/08/11/2026-16319/regulatory-changes-required-by-the-energy-security-and-lightering-independence-act-of-2022",
+   "regulation_id_numbers": [
+    "1651-AB62"
+   ],
+   "regulations_dot_gov_info": {
+    "supporting_documents": [],
+    "comments_count": 0,
+    "agency_id": "USCBP",
+    "comments_url": "https://www.regulations.gov/docketBrowser?rpp=50&so=DESC&sb=postedDate&po=0&dct=PS&D=USCBP-2026-0958",
+    "supporting_documents_count": 0,
+    "docket_id": "USCBP-2026-0958",
+    "document_id": "USCBP-2026-0958-0001",
+    "regulation_id_number": "1651-AB62",
+    "title": "Regulatory Changes Required by the Energy Security and Lightering Independence Act of 2022",
+    "checked_regulationsdotgov_at": "2026-08-12T19:55:04Z"
+   }
   },
   {
    "document_number": "2026-16313",
@@ -725,7 +1378,31 @@
    "effective_on": "2026-08-11",
    "comments_close_on": "2026-10-13",
    "publication_date": "2026-08-11",
-   "html_url": "https://www.federalregister.gov/documents/2026/08/11/2026-16313/mandatory-electronic-filing-e-filing"
+   "html_url": "https://www.federalregister.gov/documents/2026/08/11/2026-16313/mandatory-electronic-filing-e-filing",
+   "regulation_id_numbers": [
+    "1615-AD19"
+   ],
+   "regulations_dot_gov_info": {
+    "supporting_documents": [
+     {
+      "title": "I936-002-INS-NEW-07222026",
+      "document_id": "USCIS-2026-0232-0003"
+     },
+     {
+      "title": "I936-002-FRM-NEW-07222026",
+      "document_id": "USCIS-2026-0232-0002"
+     }
+    ],
+    "comments_count": 102,
+    "agency_id": "USCIS",
+    "comments_url": "https://www.regulations.gov/docketBrowser?rpp=50&so=DESC&sb=postedDate&po=0&dct=PS&D=USCIS-2026-0232",
+    "supporting_documents_count": 2,
+    "docket_id": "USCIS-2026-0232",
+    "document_id": "USCIS-2026-0232-0001",
+    "regulation_id_number": "1615-AD19",
+    "title": "Mandatory Electronic Filing (e-filing)",
+    "checked_regulationsdotgov_at": "2026-10-15T08:55:04Z"
+   }
   },
   {
    "document_number": "2026-16404",
@@ -749,6 +1426,10 @@
    "comments_close_on": null,
    "publication_date": "2026-08-11",
    "html_url": "https://www.federalregister.gov/documents/2026/08/11/2026-16404/ending-birth-tourism",
+   "regulation_id_numbers": [],
+   "regulations_dot_gov_info": {
+    "checked_regulationsdotgov_at": "2026-08-11T07:45:05Z"
+   },
    "excerpts": "consular and border officials to obtain <span class=\"match\">visas</span> authorizing entry into the United States. Failure to appropriately combat these schemes has resulted in thriving industries around the world that profit by enabling the evasion of American <span class=\"match\">immigration</span> laws to obtain citizenship and other <span class=\"match\">immigration</span> benefits for foreign visitors, and the exploitation of the women who travel here for purposes of giving birth. \n The <span class=\"match\">immigration</span> laws of the United States establish discrete categories of temporary <span class=\"match\">nonimmigrant</span> <span class=\"match\">visas</span> to allow foreign visitors into the United"
   },
   {
@@ -772,7 +1453,20 @@
    "effective_on": "2026-08-06",
    "comments_close_on": null,
    "publication_date": "2026-08-10",
-   "html_url": "https://www.federalregister.gov/documents/2026/08/10/2026-16252/immigration-bonds-technical-amendment"
+   "html_url": "https://www.federalregister.gov/documents/2026/08/10/2026-16252/immigration-bonds-technical-amendment",
+   "regulation_id_numbers": [],
+   "regulations_dot_gov_info": {
+    "supporting_documents": [],
+    "comments_count": 0,
+    "agency_id": "DHS",
+    "comments_url": "https://www.regulations.gov/docketBrowser?rpp=50&so=DESC&sb=postedDate&po=0&dct=PS&D=DHS-2026-0727",
+    "supporting_documents_count": 0,
+    "docket_id": "DHS-2026-0727",
+    "document_id": "DHS-2026-0727-0001",
+    "regulation_id_number": null,
+    "title": "Immigration Bonds; Technical Amendment",
+    "checked_regulationsdotgov_at": "2026-08-11T15:55:04Z"
+   }
   },
   {
    "document_number": "2026-16231",
@@ -795,7 +1489,26 @@
    "effective_on": "2026-09-09",
    "comments_close_on": null,
    "publication_date": "2026-08-10",
-   "html_url": "https://www.federalregister.gov/documents/2026/08/10/2026-16231/9-11-response-and-biometric-entry-exit-fee-for-h-1b-and-l-1-visas"
+   "html_url": "https://www.federalregister.gov/documents/2026/08/10/2026-16231/9-11-response-and-biometric-entry-exit-fee-for-h-1b-and-l-1-visas",
+   "regulation_id_numbers": [
+    "1651-AB48"
+   ],
+   "regulations_dot_gov_info": {
+    "supporting_documents": [],
+    "regulatory_plan": {
+     "html_url": "https://www.federalregister.gov/regulations/1651-AB48/9-11-response-and-biometric-entry-exit-fee-for-h-1b-and-l-1-visas",
+     "title": "9-11 Response & Biometric Entry-Exit Fee for H-1B and L-1 Visas"
+    },
+    "comments_count": 0,
+    "agency_id": "USCBP",
+    "comments_url": "https://www.regulations.gov/docketBrowser?rpp=50&so=DESC&sb=postedDate&po=0&dct=PS&D=USCBP-2024-0009",
+    "supporting_documents_count": 0,
+    "docket_id": "USCBP-2024-0009",
+    "document_id": "USCBP-2024-0009-0148",
+    "regulation_id_number": "1651-AB48",
+    "title": "9–11 Response and Biometric Entry-Exit Fee for H–1B and L–1 Visas",
+    "checked_regulationsdotgov_at": "2026-08-11T22:55:04Z"
+   }
   },
   {
    "document_number": "2026-15726",
@@ -818,7 +1531,22 @@
    "effective_on": "2026-08-03",
    "comments_close_on": null,
    "publication_date": "2026-08-03",
-   "html_url": "https://www.federalregister.gov/documents/2026/08/03/2026-15726/visas-visa-bond-program"
+   "html_url": "https://www.federalregister.gov/documents/2026/08/03/2026-15726/visas-visa-bond-program",
+   "regulation_id_numbers": [
+    "1400-AG33"
+   ],
+   "regulations_dot_gov_info": {
+    "supporting_documents": [],
+    "comments_count": 0,
+    "agency_id": "DOS",
+    "comments_url": "https://www.regulations.gov/docketBrowser?rpp=50&so=DESC&sb=postedDate&po=0&dct=PS&D=DOS_FRDOC_0001",
+    "supporting_documents_count": 0,
+    "docket_id": "DOS_FRDOC_0001",
+    "document_id": "DOS_FRDOC_0001-7217",
+    "regulation_id_number": null,
+    "title": "National Security Information Regulations",
+    "checked_regulationsdotgov_at": "2026-08-04T15:55:04Z"
+   }
   },
   {
    "document_number": "2026-15458",
@@ -850,7 +1578,26 @@
    "effective_on": null,
    "comments_close_on": "2026-09-28",
    "publication_date": "2026-07-30",
-   "html_url": "https://www.federalregister.gov/documents/2026/07/30/2026-15458/civil-money-penalty-for-actions-in-contempt-of-an-immigration-judges-proper-exercise-of-authority"
+   "html_url": "https://www.federalregister.gov/documents/2026/07/30/2026-15458/civil-money-penalty-for-actions-in-contempt-of-an-immigration-judges-proper-exercise-of-authority",
+   "regulation_id_numbers": [
+    "1125-AB02"
+   ],
+   "regulations_dot_gov_info": {
+    "supporting_documents": [],
+    "regulatory_plan": {
+     "html_url": "https://www.federalregister.gov/regulations/1125-AB02/civil-money-penalty-for-actions-in-contempt-of-an-immigration-judge-s-proper-exercise-of-authority",
+     "title": "Civil Money Penalty for Actions in Contempt of an Immigration Judge's Proper Exercise of Authority"
+    },
+    "comments_count": 56,
+    "agency_id": "EOIR",
+    "comments_url": "https://www.regulations.gov/docketBrowser?rpp=50&so=DESC&sb=postedDate&po=0&dct=PS&D=EOIR-2026-0100",
+    "supporting_documents_count": 0,
+    "docket_id": "EOIR-2026-0100",
+    "document_id": "EOIR-2026-0100-0001",
+    "regulation_id_number": "1125-AB02",
+    "title": "Civil Money Penalty for Actions in Contempt of an Immigration Judge's Proper Exercise of Authority",
+    "checked_regulationsdotgov_at": "2026-09-30T08:55:03Z"
+   }
   },
   {
    "document_number": "2026-15450",
@@ -873,7 +1620,24 @@
    "effective_on": null,
    "comments_close_on": "2026-07-30",
    "publication_date": "2026-07-30",
-   "html_url": "https://www.federalregister.gov/documents/2026/07/30/2026-15450/exchange-visitor-program-termination-of-program-participation-extension-of-program-and-reinstatement"
+   "html_url": "https://www.federalregister.gov/documents/2026/07/30/2026-15450/exchange-visitor-program-termination-of-program-participation-extension-of-program-and-reinstatement",
+   "regulation_id_numbers": [],
+   "regulations_dot_gov_info": {
+    "supporting_documents": [],
+    "regulatory_plan": {
+     "html_url": "https://www.federalregister.gov/regulations/1400-AF23/exchange-visitor-rules-records",
+     "title": "Exchange Visitor Rules: Records"
+    },
+    "comments_count": 37,
+    "agency_id": "DOS",
+    "comments_url": "https://www.regulations.gov/docketBrowser?rpp=50&so=DESC&sb=postedDate&po=0&dct=PS&D=DOS-2026-0859",
+    "supporting_documents_count": 0,
+    "docket_id": "DOS-2026-0859",
+    "document_id": "DOS-2026-0859-0005",
+    "regulation_id_number": "1400-AF23",
+    "title": "Exchange Visitor Program – Termination of Program Participation, Extension of Program and Reinstatement to Valid Program Status",
+    "checked_regulationsdotgov_at": "2026-10-04T08:55:03Z"
+   }
   },
   {
    "document_number": "2026-15190",
@@ -896,7 +1660,55 @@
    "effective_on": "2026-07-28",
    "comments_close_on": null,
    "publication_date": "2026-07-28",
-   "html_url": "https://www.federalregister.gov/documents/2026/07/28/2026-15190/affirmative-asylum-referrals-without-interview"
+   "html_url": "https://www.federalregister.gov/documents/2026/07/28/2026-15190/affirmative-asylum-referrals-without-interview",
+   "regulation_id_numbers": [
+    "1615-AD18"
+   ],
+   "regulations_dot_gov_info": {
+    "supporting_documents": [
+     {
+      "title": "054 Application for Asylum and for Withholding of Removal) Pages 41-89",
+      "document_id": "USCIS-2026-0199-0155"
+     },
+     {
+      "title": "054 Application for Asylum and for Withholding of Removal) Pages 1-40",
+      "document_id": "USCIS-2026-0199-0154"
+     },
+     {
+      "title": "I589-039-INS-AARWIRule-07162026",
+      "document_id": "USCIS-2026-0199-0024"
+     },
+     {
+      "title": "I589-039-FRM-AARWIRule-07162026",
+      "document_id": "USCIS-2026-0199-0023"
+     },
+     {
+      "title": "G-1055",
+      "document_id": "USCIS-2026-0199-0022"
+     },
+     {
+      "title": "I589-039-INS-TOC-AARWIRule-07162026",
+      "document_id": "USCIS-2026-0199-0021"
+     },
+     {
+      "title": "I-589-039 FRM AARWI Rule Copy Deck v0.0.1",
+      "document_id": "USCIS-2026-0199-0020"
+     },
+     {
+      "title": "I589-039-FRM-TOC-AARWIRule-07162026",
+      "document_id": "USCIS-2026-0199-0019"
+     }
+    ],
+    "comments_count": 3069,
+    "agency_id": "USCIS",
+    "comments_url": "https://www.regulations.gov/docketBrowser?rpp=50&so=DESC&sb=postedDate&po=0&dct=PS&D=USCIS-2026-0199",
+    "supporting_documents_count": 8,
+    "docket_id": "USCIS-2026-0199",
+    "document_id": "USCIS-2026-0199-0001",
+    "regulation_id_number": "1615-AD18",
+    "title": "Affirmative Asylum Referrals Without Interview",
+    "checked_regulationsdotgov_at": "2026-09-30T08:55:03Z"
+   }
   },
   {
    "document_number": "2026-14698",
@@ -919,7 +1731,22 @@
    "effective_on": "2026-07-21",
    "comments_close_on": null,
    "publication_date": "2026-07-21",
-   "html_url": "https://www.federalregister.gov/documents/2026/07/21/2026-14698/uscis-immigration-fees-and-related-procedures-required-by-hr1-reconciliation-bill-correction"
+   "html_url": "https://www.federalregister.gov/documents/2026/07/21/2026-14698/uscis-immigration-fees-and-related-procedures-required-by-hr1-reconciliation-bill-correction",
+   "regulation_id_numbers": [
+    "1615-AD09"
+   ],
+   "regulations_dot_gov_info": {
+    "supporting_documents": [],
+    "comments_count": 0,
+    "agency_id": "USCIS",
+    "comments_url": "https://www.regulations.gov/docketBrowser?rpp=50&so=DESC&sb=postedDate&po=0&dct=PS&D=USCIS-2026-0133",
+    "supporting_documents_count": 0,
+    "docket_id": "USCIS-2026-0133",
+    "document_id": "USCIS-2026-0133-0076",
+    "regulation_id_number": "1615-AD09",
+    "title": "USCIS Immigration Fees and Related Procedures Required by H.R.1 Reconciliation Bill",
+    "checked_regulationsdotgov_at": "2026-07-22T15:55:04Z"
+   }
   },
   {
    "document_number": "2026-14539",
@@ -942,7 +1769,63 @@
    "effective_on": "2026-09-18",
    "comments_close_on": null,
    "publication_date": "2026-07-20",
-   "html_url": "https://www.federalregister.gov/documents/2026/07/20/2026-14539/public-charge-ground-of-inadmissibility"
+   "html_url": "https://www.federalregister.gov/documents/2026/07/20/2026-14539/public-charge-ground-of-inadmissibility",
+   "regulation_id_numbers": [
+    "1615-AD06"
+   ],
+   "regulations_dot_gov_info": {
+    "supporting_documents": [
+     {
+      "title": "I-485-051 Public Charge Final Rule pages 1-50",
+      "document_id": "USCIS-2025-0304-8880"
+     },
+     {
+      "title": "I945-010-INS-TOC-PCRescissionFinalRule-OMBReview-06182026",
+      "document_id": "USCIS-2025-0304-8879"
+     },
+     {
+      "title": "I945-010-FRM-TOC-PCRescissionFinalRule-OMBReview-06182026",
+      "document_id": "USCIS-2025-0304-8877"
+     },
+     {
+      "title": "I945-010-FRM-PCRescissionFinalRule-OMBReview-06182026-Functionality",
+      "document_id": "USCIS-2025-0304-8876"
+     },
+     {
+      "title": "I485SupJ-051-INS-PCRescissionFR-OMBReview-06182026",
+      "document_id": "USCIS-2025-0304-8875"
+     },
+     {
+      "title": "I485SupA-051-INS-PCRescissionFR-OMBReview-06182026",
+      "document_id": "USCIS-2025-0304-8873"
+     },
+     {
+      "title": "I485SupA-051-FRM-PCRescissionFR-OMBReview-06182026-Functionality",
+      "document_id": "USCIS-2025-0304-8872"
+     },
+     {
+      "title": "I485-051-INS-TOC-PublicChargeFR-OMBReview-06182026",
+      "document_id": "USCIS-2025-0304-8871"
+     },
+     {
+      "title": "I485-051-FRM-TOC-PublicChargeFR-OMBReview-06182026",
+      "document_id": "USCIS-2025-0304-8869"
+     },
+     {
+      "title": "I-485-048 83C-PDFi-ScreenMockups-20260507  -  Read-Only",
+      "document_id": "USCIS-2025-0304-8866"
+     }
+    ],
+    "comments_count": 0,
+    "agency_id": "USCIS",
+    "comments_url": "https://www.regulations.gov/docketBrowser?rpp=50&so=DESC&sb=postedDate&po=0&dct=PS&D=USCIS-2025-0304",
+    "supporting_documents_count": 35,
+    "docket_id": "USCIS-2025-0304",
+    "document_id": "USCIS-2025-0304-8860",
+    "regulation_id_number": "1615-AD06",
+    "title": "Public Charge Ground of Inadmissibility",
+    "checked_regulationsdotgov_at": "2026-07-21T15:55:04Z"
+   }
   },
   {
    "document_number": "2026-14439",
@@ -965,7 +1848,67 @@
    "effective_on": "2026-09-15",
    "comments_close_on": null,
    "publication_date": "2026-07-17",
-   "html_url": "https://www.federalregister.gov/documents/2026/07/17/2026-14439/establishing-a-fixed-time-period-of-admission-and-an-extension-of-stay-procedure-for-nonimmigrant"
+   "html_url": "https://www.federalregister.gov/documents/2026/07/17/2026-14439/establishing-a-fixed-time-period-of-admission-and-an-extension-of-stay-procedure-for-nonimmigrant",
+   "regulation_id_numbers": [
+    "1653-AA95"
+   ],
+   "regulations_dot_gov_info": {
+    "supporting_documents": [
+     {
+      "title": "ICE Duration of Status RIA - Final Rule 2026",
+      "document_id": "ICEB-2025-0001-21963"
+     },
+     {
+      "title": "I539A-032-FRM-NPRMPublication-OMBReview-08182025",
+      "document_id": "ICEB-2025-0001-0144"
+     },
+     {
+      "title": "Regulatory Impact Analysis",
+      "document_id": "ICEB-2025-0001-0143"
+     },
+     {
+      "title": "I539-032-FRM-TOC-NPRMPublication-OMBReview-08182025",
+      "document_id": "ICEB-2025-0001-0142"
+     },
+     {
+      "title": "Proposed changes to OMB Control Number 1653-0038",
+      "document_id": "ICEB-2025-0001-0141"
+     },
+     {
+      "title": "I-539 Duration of Status NPRM Copy Deck",
+      "document_id": "ICEB-2025-0001-0140"
+     },
+     {
+      "title": "I539-032-INS-NPRMPublication-OMBReview-08182025",
+      "document_id": "ICEB-2025-0001-0139"
+     },
+     {
+      "title": "Form I-20 page 3 instructions_DSRule",
+      "document_id": "ICEB-2025-0001-0138"
+     },
+     {
+      "title": "I539-032-FRM-NPRMPublication-OMBReview-08182025",
+      "document_id": "ICEB-2025-0001-0137"
+     },
+     {
+      "title": "Supporting Statement 1653-0038_DS_7.24.2025",
+      "document_id": "ICEB-2025-0001-0136"
+     }
+    ],
+    "regulatory_plan": {
+     "html_url": "https://www.federalregister.gov/regulations/1653-AA95/establishing-a-fixed-time-period-of-admission-and-an-extension-of-stay-procedure-for-nonimmigrant-ac",
+     "title": "Establishing a Fixed Time Period of Admission and an Extension of Stay Procedure for Nonimmigrant Academic Students, Exchange Visitors, and Representatives of Foreign Information Media"
+    },
+    "comments_count": 0,
+    "agency_id": "ICEB",
+    "comments_url": "https://www.regulations.gov/docketBrowser?rpp=50&so=DESC&sb=postedDate&po=0&dct=PS&D=ICEB-2025-0001",
+    "supporting_documents_count": 11,
+    "docket_id": "ICEB-2025-0001",
+    "document_id": "ICEB-2025-0001-21962",
+    "regulation_id_number": "1653-AA95",
+    "title": "Establishing a Fixed Time Period of Admission and an Extension of Stay Procedure for Nonimmigrant Academic Students, Exchange Visitors, and Representatives of Foreign Information Media",
+    "checked_regulationsdotgov_at": "2026-07-18T15:55:03Z"
+   }
   },
   {
    "document_number": "C1-2026-12542",
@@ -988,7 +1931,63 @@
    "effective_on": null,
    "comments_close_on": null,
    "publication_date": "2026-07-08",
-   "html_url": "https://www.federalregister.gov/documents/2026/07/08/C1-2026-12542/naturalization-application-fee-adjustments"
+   "html_url": "https://www.federalregister.gov/documents/2026/07/08/C1-2026-12542/naturalization-application-fee-adjustments",
+   "regulation_id_numbers": [
+    "1615-AD08"
+   ],
+   "regulations_dot_gov_info": {
+    "supporting_documents": [
+     {
+      "title": "N-400 Receipts by Fiscal Year and Effective Dates of New Fee Schedules FY 2006-FY 2025 _through August 30_2025",
+      "document_id": "USCIS-2026-0265-0021"
+     },
+     {
+      "title": "N-336 and N-400 Fee Review Supporting Documentation_Naturalization Application Fee Adjustments Rule",
+      "document_id": "USCIS-2026-0265-0020"
+     },
+     {
+      "title": "N336-016-FRM-NatzApplicationFeeAdjustmentsNPRM-06162026",
+      "document_id": "USCIS-2026-0265-0012"
+     },
+     {
+      "title": "I912-024-INS-TOC-NATZ Fee Adjustments NPRM-06162026",
+      "document_id": "USCIS-2026-0265-0011"
+     },
+     {
+      "title": "I912-024-INS-NATZ Fee Adjustments NPRM-06162026",
+      "document_id": "USCIS-2026-0265-0010"
+     },
+     {
+      "title": "I912-024-FRM-NATZ Fee Adjustments NPRM-06162026",
+      "document_id": "USCIS-2026-0265-0009"
+     },
+     {
+      "title": "G1055-INS-(NATZ Fee Adjustments NPRM)-06162026",
+      "document_id": "USCIS-2026-0265-0008"
+     },
+     {
+      "title": "N400-024-INS-TOC-NATZ Fee Adjustments NPRM-06162026",
+      "document_id": "USCIS-2026-0265-0007"
+     },
+     {
+      "title": "N400-024-INS-NATZ Fee Adjustments NPRM-06162026",
+      "document_id": "USCIS-2026-0265-0006"
+     },
+     {
+      "title": "N400-024-FRM-TOC-NATZ Fee Adjustments NPRM-06162026",
+      "document_id": "USCIS-2026-0265-0005"
+     }
+    ],
+    "comments_count": 0,
+    "agency_id": "USCIS",
+    "comments_url": "https://www.regulations.gov/docketBrowser?rpp=50&so=DESC&sb=postedDate&po=0&dct=PS&D=USCIS-2026-0265",
+    "supporting_documents_count": 13,
+    "docket_id": "USCIS-2026-0265",
+    "document_id": "USCIS-2026-0265-0220",
+    "regulation_id_number": "1615-AD08",
+    "title": "Naturalization Application Fee Adjustments",
+    "checked_regulationsdotgov_at": "2026-07-09T15:55:04Z"
+   }
   },
   {
    "document_number": "2026-13392",
@@ -1011,7 +2010,67 @@
    "effective_on": null,
    "comments_close_on": "2026-08-31",
    "publication_date": "2026-07-02",
-   "html_url": "https://www.federalregister.gov/documents/2026/07/02/2026-13392/eb-5-reform-and-integrity-act-of-2022-ensuring-the-integrity-of-the-eb-5-program-automatic"
+   "html_url": "https://www.federalregister.gov/documents/2026/07/02/2026-13392/eb-5-reform-and-integrity-act-of-2022-ensuring-the-integrity-of-the-eb-5-program-automatic",
+   "regulation_id_numbers": [
+    "1615-AC94"
+   ],
+   "regulations_dot_gov_info": {
+    "supporting_documents": [
+     {
+      "title": "I526-017-FRM-EB5Reform-NPRM-06122026",
+      "document_id": "USCIS-2026-0100-0033"
+     },
+     {
+      "title": "I526-017-INS-EB5Reform-NPRM-06122026",
+      "document_id": "USCIS-2026-0100-0032"
+     },
+     {
+      "title": "I956G-004-FRM-EB5Reform-NPRM-06122026",
+      "document_id": "USCIS-2026-0100-0031"
+     },
+     {
+      "title": "I956G-004-INS-TOC-EB5Reform-NPRM-06122026",
+      "document_id": "USCIS-2026-0100-0030"
+     },
+     {
+      "title": "I526-017-INS-TOC-EB5Reform-NPRM-06122026",
+      "document_id": "USCIS-2026-0100-0029"
+     },
+     {
+      "title": "I956-004-FRM-EB5Reform-NPRM-06122026",
+      "document_id": "USCIS-2026-0100-0027"
+     },
+     {
+      "title": "I956F-004-INS-TOC-EB5Reform-NPRM-06122026",
+      "document_id": "USCIS-2026-0100-0026"
+     },
+     {
+      "title": "I956H-004-FRM-EB5Reform-NPRM-06122026",
+      "document_id": "USCIS-2026-0100-0025"
+     },
+     {
+      "title": "I956F-004-FRM-EB5Reform-NPRM-06122026",
+      "document_id": "USCIS-2026-0100-0024"
+     },
+     {
+      "title": "I956K-004-FRM-TOC-EB5Reform-NPRM-06122026",
+      "document_id": "USCIS-2026-0100-0022"
+     }
+    ],
+    "regulatory_plan": {
+     "html_url": "https://www.federalregister.gov/regulations/1615-AC94/eb-5-reform-and-integrity-act-of-2022-ensuring-the-integrity-of-the-eb-5-program",
+     "title": "EB-5 Reform and Integrity Act of 2022; Ensuring the Integrity of the EB-5 Program"
+    },
+    "comments_count": 463,
+    "agency_id": "USCIS",
+    "comments_url": "https://www.regulations.gov/docketBrowser?rpp=50&so=DESC&sb=postedDate&po=0&dct=PS&D=USCIS-2026-0100",
+    "supporting_documents_count": 32,
+    "docket_id": "USCIS-2026-0100",
+    "document_id": "USCIS-2026-0100-0001",
+    "regulation_id_number": "1615-AC94",
+    "title": "EB–5 Reform and Integrity Act of 2022; Ensuring the Integrity of the EB–5 Program; Automatic Revocation of Petitions for Immigrant Classification",
+    "checked_regulationsdotgov_at": "2026-10-03T08:55:03Z"
+   }
   },
   {
    "document_number": "C1-2026-09289",
@@ -1034,7 +2093,22 @@
    "effective_on": null,
    "comments_close_on": null,
    "publication_date": "2026-06-30",
-   "html_url": "https://www.federalregister.gov/documents/2026/06/30/C1-2026-09289/signatures-on-immigration-benefit-requests"
+   "html_url": "https://www.federalregister.gov/documents/2026/06/30/C1-2026-09289/signatures-on-immigration-benefit-requests",
+   "regulation_id_numbers": [
+    "1615-AD17"
+   ],
+   "regulations_dot_gov_info": {
+    "supporting_documents": [],
+    "comments_count": 0,
+    "agency_id": "USCIS",
+    "comments_url": "https://www.regulations.gov/docketBrowser?rpp=50&so=DESC&sb=postedDate&po=0&dct=PS&D=USCIS-2026-0166",
+    "supporting_documents_count": 0,
+    "docket_id": "USCIS-2026-0166",
+    "document_id": "USCIS-2026-0166-0016",
+    "regulation_id_number": "1615-AD17",
+    "title": "Signatures on Immigration Benefit Requests",
+    "checked_regulationsdotgov_at": "2026-07-01T22:55:04Z"
+   }
   },
   {
    "document_number": "2026-13057",
@@ -1057,7 +2131,35 @@
    "effective_on": "2026-06-29",
    "comments_close_on": "2026-08-28",
    "publication_date": "2026-06-29",
-   "html_url": "https://www.federalregister.gov/documents/2026/06/29/2026-13057/alien-registration-form-and-evidence-of-registration"
+   "html_url": "https://www.federalregister.gov/documents/2026/06/29/2026-13057/alien-registration-form-and-evidence-of-registration",
+   "regulation_id_numbers": [
+    "1615-AC96"
+   ],
+   "regulations_dot_gov_info": {
+    "supporting_documents": [
+     {
+      "title": "G-1055",
+      "document_id": "USCIS-2025-0004-0029"
+     },
+     {
+      "title": "G-325R - Alien Registration Form and Evidence of Registration IFR",
+      "document_id": "USCIS-2025-0004-0022"
+     }
+    ],
+    "regulatory_plan": {
+     "html_url": "https://www.federalregister.gov/regulations/1615-AC96/alien-registration-form-and-evidence-of-registration",
+     "title": "Alien Registration Form and Evidence of Registration"
+    },
+    "comments_count": 15,
+    "agency_id": "USCIS",
+    "comments_url": "https://www.regulations.gov/docketBrowser?rpp=50&so=DESC&sb=postedDate&po=0&dct=PS&D=USCIS-2025-0004",
+    "supporting_documents_count": 2,
+    "docket_id": "USCIS-2025-0004",
+    "document_id": "USCIS-2025-0004-4273",
+    "regulation_id_number": "1615-AC96",
+    "title": "Alien Registration Form and Evidence of Registration",
+    "checked_regulationsdotgov_at": "2026-08-30T08:55:04Z"
+   }
   },
   {
    "document_number": "2026-12542",
@@ -1080,7 +2182,63 @@
    "effective_on": null,
    "comments_close_on": "2026-08-24",
    "publication_date": "2026-06-23",
-   "html_url": "https://www.federalregister.gov/documents/2026/06/23/2026-12542/naturalization-application-fee-adjustments"
+   "html_url": "https://www.federalregister.gov/documents/2026/06/23/2026-12542/naturalization-application-fee-adjustments",
+   "regulation_id_numbers": [
+    "1615-AD08"
+   ],
+   "regulations_dot_gov_info": {
+    "supporting_documents": [
+     {
+      "title": "N-400 Receipts by Fiscal Year and Effective Dates of New Fee Schedules FY 2006-FY 2025 _through August 30_2025",
+      "document_id": "USCIS-2026-0265-0021"
+     },
+     {
+      "title": "N-336 and N-400 Fee Review Supporting Documentation_Naturalization Application Fee Adjustments Rule",
+      "document_id": "USCIS-2026-0265-0020"
+     },
+     {
+      "title": "N336-016-FRM-NatzApplicationFeeAdjustmentsNPRM-06162026",
+      "document_id": "USCIS-2026-0265-0012"
+     },
+     {
+      "title": "I912-024-INS-TOC-NATZ Fee Adjustments NPRM-06162026",
+      "document_id": "USCIS-2026-0265-0011"
+     },
+     {
+      "title": "I912-024-INS-NATZ Fee Adjustments NPRM-06162026",
+      "document_id": "USCIS-2026-0265-0010"
+     },
+     {
+      "title": "I912-024-FRM-NATZ Fee Adjustments NPRM-06162026",
+      "document_id": "USCIS-2026-0265-0009"
+     },
+     {
+      "title": "G1055-INS-(NATZ Fee Adjustments NPRM)-06162026",
+      "document_id": "USCIS-2026-0265-0008"
+     },
+     {
+      "title": "N400-024-INS-TOC-NATZ Fee Adjustments NPRM-06162026",
+      "document_id": "USCIS-2026-0265-0007"
+     },
+     {
+      "title": "N400-024-INS-NATZ Fee Adjustments NPRM-06162026",
+      "document_id": "USCIS-2026-0265-0006"
+     },
+     {
+      "title": "N400-024-FRM-TOC-NATZ Fee Adjustments NPRM-06162026",
+      "document_id": "USCIS-2026-0265-0005"
+     }
+    ],
+    "comments_count": 2250,
+    "agency_id": "USCIS",
+    "comments_url": "https://www.regulations.gov/docketBrowser?rpp=50&so=DESC&sb=postedDate&po=0&dct=PS&D=USCIS-2026-0265",
+    "supporting_documents_count": 13,
+    "docket_id": "USCIS-2026-0265",
+    "document_id": "USCIS-2026-0265-0001",
+    "regulation_id_number": "1615-AD08",
+    "title": "Naturalization Application Fee Adjustments",
+    "checked_regulationsdotgov_at": "2026-08-26T08:55:05Z"
+   }
   },
   {
    "document_number": "2026-11692",
@@ -1112,7 +2270,22 @@
    "effective_on": "2026-06-11",
    "comments_close_on": "2026-07-13",
    "publication_date": "2026-06-11",
-   "html_url": "https://www.federalregister.gov/documents/2026/06/11/2026-11692/eoir-fees"
+   "html_url": "https://www.federalregister.gov/documents/2026/06/11/2026-11692/eoir-fees",
+   "regulation_id_numbers": [
+    "1125-AB41"
+   ],
+   "regulations_dot_gov_info": {
+    "supporting_documents": [],
+    "comments_count": 3,
+    "agency_id": "EOIR",
+    "comments_url": "https://www.regulations.gov/docketBrowser?rpp=50&so=DESC&sb=postedDate&po=0&dct=PS&D=EOIR-2026-0068",
+    "supporting_documents_count": 0,
+    "docket_id": "EOIR-2026-0068",
+    "document_id": "EOIR-2026-0068-0001",
+    "regulation_id_number": "1125-AB41",
+    "title": "EOIR Fees",
+    "checked_regulationsdotgov_at": "2026-07-15T08:55:04Z"
+   }
   },
   {
    "document_number": "2026-11285",
@@ -1135,7 +2308,67 @@
    "effective_on": null,
    "comments_close_on": "2026-08-04",
    "publication_date": "2026-06-05",
-   "html_url": "https://www.federalregister.gov/documents/2026/06/05/2026-11285/clarification-of-discretionary-employment-authorization-for-certain-aliens"
+   "html_url": "https://www.federalregister.gov/documents/2026/06/05/2026-11285/clarification-of-discretionary-employment-authorization-for-certain-aliens",
+   "regulation_id_numbers": [
+    "1615-AC98"
+   ],
+   "regulations_dot_gov_info": {
+    "supporting_documents": [
+     {
+      "title": "I765WS-056-FRM-TOC-DiscretionaryEADsNPRM-6.5.26",
+      "document_id": "USCIS-2026-0067-0011"
+     },
+     {
+      "title": "I765-056-INS-TOC-DiscretionaryEADsNPRM-6.5.26",
+      "document_id": "USCIS-2026-0067-0010"
+     },
+     {
+      "title": "I765-056-FRM-TOC-DiscretionaryEADsNPRM-6.5.26",
+      "document_id": "USCIS-2026-0067-0009"
+     },
+     {
+      "title": "I765WS-056-FRM-DiscretionaryEADsNPRM-6.5.26",
+      "document_id": "USCIS-2026-0067-0008"
+     },
+     {
+      "title": "I765-056-INS-DiscretionaryEADsNPRM-NPRM.6.5.26",
+      "document_id": "USCIS-2026-0067-0007"
+     },
+     {
+      "title": "I765-056-FRM-DiscretionaryEADsNPRM-6.5.26",
+      "document_id": "USCIS-2026-0067-0006"
+     },
+     {
+      "title": "I131-041-FRM-TOC-DiscretionaryEADsNPRM-6.5.26",
+      "document_id": "USCIS-2026-0067-0005"
+     },
+     {
+      "title": "I131-041-INS-TOC-DiscretionaryEADsNPRM-6.5.26",
+      "document_id": "USCIS-2026-0067-0004"
+     },
+     {
+      "title": "I131-041-FRM-DiscretionaryEADsNPRM-6.5.26",
+      "document_id": "USCIS-2026-0067-0003"
+     },
+     {
+      "title": "I131-041-INS-DiscretionaryEADsNPRM-6.5.26",
+      "document_id": "USCIS-2026-0067-0002"
+     }
+    ],
+    "regulatory_plan": {
+     "html_url": "https://www.federalregister.gov/regulations/1615-AC98/clarification-of-discretionary-employment-authorization-for-certain-alien-populations",
+     "title": "Clarification of Discretionary Employment Authorization  for Certain Alien Populations"
+    },
+    "comments_count": 4804,
+    "agency_id": "USCIS",
+    "comments_url": "https://www.regulations.gov/docketBrowser?rpp=50&so=DESC&sb=postedDate&po=0&dct=PS&D=USCIS-2026-0067",
+    "supporting_documents_count": 10,
+    "docket_id": "USCIS-2026-0067",
+    "document_id": "USCIS-2026-0067-0001",
+    "regulation_id_number": "1615-AC98",
+    "title": "Clarification of Discretionary Employment Authorization for Certain Aliens",
+    "checked_regulationsdotgov_at": "2026-09-03T08:55:03Z"
+   }
   },
   {
    "document_number": "2026-10456",
@@ -1206,7 +2439,63 @@
    "effective_on": "2026-05-27",
    "comments_close_on": null,
    "publication_date": "2026-05-27",
-   "html_url": "https://www.federalregister.gov/documents/2026/05/27/2026-10456/department-of-labor-federal-civil-penalties-inflation-adjustment-act-annual-adjustments-for-2026"
+   "html_url": "https://www.federalregister.gov/documents/2026/05/27/2026-10456/department-of-labor-federal-civil-penalties-inflation-adjustment-act-annual-adjustments-for-2026",
+   "regulation_id_numbers": [
+    "1290-AA46"
+   ],
+   "regulations_dot_gov_info": {
+    "supporting_documents": [
+     {
+      "title": "Federal Civil Penalties Inflation Adjustment Act Annual Adjustments for 2023",
+      "document_id": "WHD_FRDOC_0001-0122"
+     },
+     {
+      "title": "Department of Labor Federal Civil Penalties Inflation Adjustment Act Annual Adjustments for 2022",
+      "document_id": "WHD_FRDOC_0001-0116"
+     },
+     {
+      "title": "Rules of Practice and Procedure Concerning Filing and Service and Rules Concerning Filing and Service",
+      "document_id": "WHD_FRDOC_0001-0105"
+     },
+     {
+      "title": "Department of Labor Federal Civil Penalties Inflation Adjustment Act Annual Adjustments for 2021",
+      "document_id": "WHD_FRDOC_0001-0098"
+     },
+     {
+      "title": "Rules of Practice and Procedure Concerning Filing and Service and Amended Rules Concerning Filing and Service",
+      "document_id": "WHD_FRDOC_0001-0097"
+     },
+     {
+      "title": "Rules of Practice and Procedure Concerning Filing and Service and Amended Rules Concerning Filing and Service",
+      "document_id": "WHD_FRDOC_0001-0096"
+     },
+     {
+      "title": "Discretionary Review by the Secretary of Labor",
+      "document_id": "WHD_FRDOC_0001-0094"
+     },
+     {
+      "title": "Discretionary Review by the Secretary of Labor",
+      "document_id": "WHD_FRDOC_0001-0093"
+     },
+     {
+      "title": "Amended Rules Concerning Discretionary Review by the Secretary",
+      "document_id": "WHD_FRDOC_0001-0085"
+     },
+     {
+      "title": "Discretionary Review by theSecretary",
+      "document_id": "WHD_FRDOC_0001-0081"
+     }
+    ],
+    "comments_count": 0,
+    "agency_id": "WHD",
+    "comments_url": "https://www.regulations.gov/docketBrowser?rpp=50&so=DESC&sb=postedDate&po=0&dct=PS&D=WHD_FRDOC_0001",
+    "supporting_documents_count": 0,
+    "docket_id": "WHD_FRDOC_0001",
+    "document_id": "WHD_FRDOC_0001-0139",
+    "regulation_id_number": null,
+    "title": "Recently Posted WHD Rules and Notices.",
+    "checked_regulationsdotgov_at": "2026-06-09T16:07:25Z"
+   }
   },
   {
    "document_number": "2026-10082",
@@ -1238,7 +2527,22 @@
    "effective_on": null,
    "comments_close_on": "2026-06-22",
    "publication_date": "2026-05-20",
-   "html_url": "https://www.federalregister.gov/documents/2026/05/20/2026-10082/increasing-the-fee-for-certain-aliens-ordered-removed-in-absentia-as-established-by-the-hr-1"
+   "html_url": "https://www.federalregister.gov/documents/2026/05/20/2026-10082/increasing-the-fee-for-certain-aliens-ordered-removed-in-absentia-as-established-by-the-hr-1",
+   "regulation_id_numbers": [
+    "1653-AA98"
+   ],
+   "regulations_dot_gov_info": {
+    "supporting_documents": [],
+    "comments_count": 37,
+    "agency_id": "ICEB",
+    "comments_url": "https://www.regulations.gov/docketBrowser?rpp=50&so=DESC&sb=postedDate&po=0&dct=PS&D=ICEB-2026-0034",
+    "supporting_documents_count": 0,
+    "docket_id": "ICEB-2026-0034",
+    "document_id": "ICEB-2026-0034-0001",
+    "regulation_id_number": "1653-AA98",
+    "title": "Increasing the Fee for Certain Aliens Ordered Removed in Absentia as Established by the HR–1 Reconciliation Bill",
+    "checked_regulationsdotgov_at": "2026-06-24T08:55:02Z"
+   }
   },
   {
    "document_number": "2026-09289",
@@ -1261,7 +2565,22 @@
    "effective_on": "2026-07-10",
    "comments_close_on": null,
    "publication_date": "2026-05-11",
-   "html_url": "https://www.federalregister.gov/documents/2026/05/11/2026-09289/signatures-on-immigration-benefit-requests"
+   "html_url": "https://www.federalregister.gov/documents/2026/05/11/2026-09289/signatures-on-immigration-benefit-requests",
+   "regulation_id_numbers": [
+    "1615-AD17"
+   ],
+   "regulations_dot_gov_info": {
+    "supporting_documents": [],
+    "comments_count": 31,
+    "agency_id": "USCIS",
+    "comments_url": "https://www.regulations.gov/docketBrowser?rpp=50&so=DESC&sb=postedDate&po=0&dct=PS&D=USCIS-2026-0166",
+    "supporting_documents_count": 0,
+    "docket_id": "USCIS-2026-0166",
+    "document_id": "USCIS-2026-0166-0001",
+    "regulation_id_number": "1615-AD17",
+    "title": "Signatures on Immigration Benefit Requests",
+    "checked_regulationsdotgov_at": "2026-07-12T08:55:03Z"
+   }
   },
   {
    "document_number": "2026-09007",
@@ -1284,7 +2603,31 @@
    "effective_on": null,
    "comments_close_on": "2026-07-06",
    "publication_date": "2026-05-07",
-   "html_url": "https://www.federalregister.gov/documents/2026/05/07/2026-09007/fee-adjustment-for-us-immigration-and-customs-enforcement-form-i-246-application-for-a-stay-of"
+   "html_url": "https://www.federalregister.gov/documents/2026/05/07/2026-09007/fee-adjustment-for-us-immigration-and-customs-enforcement-form-i-246-application-for-a-stay-of",
+   "regulation_id_numbers": [
+    "1653-AA82"
+   ],
+   "regulations_dot_gov_info": {
+    "supporting_documents": [
+     {
+      "title": "I-246 Fee Analysis clean 11.20.25 (1)",
+      "document_id": "ICEB-2020-0005-0017"
+     }
+    ],
+    "regulatory_plan": {
+     "html_url": "https://www.federalregister.gov/regulations/1653-AA82/fee-adjustment-for-u-s-immigration-and-customs-enforcement-form-i-246-application-for-a-stay-of-depo",
+     "title": "Fee Adjustment for U.S. Immigration and Customs Enforcement Form I-246, Application for a Stay of Deportation or Removal "
+    },
+    "comments_count": 104,
+    "agency_id": "ICEB",
+    "comments_url": "https://www.regulations.gov/docketBrowser?rpp=50&so=DESC&sb=postedDate&po=0&dct=PS&D=ICEB-2020-0005",
+    "supporting_documents_count": 1,
+    "docket_id": "ICEB-2020-0005",
+    "document_id": "ICEB-2020-0005-0001",
+    "regulation_id_number": "1653-AA82",
+    "title": "Fee Adjustment for U.S. Immigration and Customs Enforcement Form I–246, Application for a Stay of Deportation or Removal",
+    "checked_regulationsdotgov_at": "2026-07-09T08:55:03Z"
+   }
   },
   {
    "document_number": "2026-08333",
@@ -1307,7 +2650,22 @@
    "effective_on": "2026-05-29",
    "comments_close_on": "2026-06-29",
    "publication_date": "2026-04-29",
-   "html_url": "https://www.federalregister.gov/documents/2026/04/29/2026-08333/uscis-immigration-fees-and-related-procedures-required-by-hr1-reconciliation-bill"
+   "html_url": "https://www.federalregister.gov/documents/2026/04/29/2026-08333/uscis-immigration-fees-and-related-procedures-required-by-hr1-reconciliation-bill",
+   "regulation_id_numbers": [
+    "1615-AD09"
+   ],
+   "regulations_dot_gov_info": {
+    "supporting_documents": [],
+    "comments_count": 74,
+    "agency_id": "USCIS",
+    "comments_url": "https://www.regulations.gov/docketBrowser?rpp=50&so=DESC&sb=postedDate&po=0&dct=PS&D=USCIS-2026-0133",
+    "supporting_documents_count": 0,
+    "docket_id": "USCIS-2026-0133",
+    "document_id": "USCIS-2026-0133-0001",
+    "regulation_id_number": "1615-AD09",
+    "title": "USCIS Immigration Fees and Related Procedures Required by H.R.1 Reconciliation Bill",
+    "checked_regulationsdotgov_at": "2026-07-02T08:55:03Z"
+   }
   },
   {
    "document_number": "2026-06017",
@@ -1339,7 +2697,27 @@
    "effective_on": null,
    "comments_close_on": "2026-05-26",
    "publication_date": "2026-03-27",
-   "html_url": "https://www.federalregister.gov/documents/2026/03/27/2026-06017/improving-wage-protections-for-the-temporary-and-permanent-employment-of-certain-foreign-nationals"
+   "html_url": "https://www.federalregister.gov/documents/2026/03/27/2026-06017/improving-wage-protections-for-the-temporary-and-permanent-employment-of-certain-foreign-nationals",
+   "regulation_id_numbers": [
+    "1205-AC30"
+   ],
+   "regulations_dot_gov_info": {
+    "supporting_documents": [
+     {
+      "title": "Response to Comment Period Extension Request",
+      "document_id": "ETA-2026-0001-0803"
+     }
+    ],
+    "comments_count": 1322,
+    "agency_id": "ETA",
+    "comments_url": "https://www.regulations.gov/docketBrowser?rpp=50&so=DESC&sb=postedDate&po=0&dct=PS&D=ETA-2026-0001",
+    "supporting_documents_count": 1,
+    "docket_id": "ETA-2026-0001",
+    "document_id": "ETA-2026-0001-0001",
+    "regulation_id_number": "1205-AC30",
+    "title": "Improving Wage Protections for the Temporary and Permanent Employment of Certain Foreign Nationals in the United States",
+    "checked_regulationsdotgov_at": "2026-06-14T08:55:03Z"
+   }
   },
   {
    "document_number": "2026-04737",
@@ -1362,7 +2740,22 @@
    "effective_on": "2026-04-10",
    "comments_close_on": null,
    "publication_date": "2026-03-11",
-   "html_url": "https://www.federalregister.gov/documents/2026/03/11/2026-04737/visas-enhancing-vetting-and-combatting-fraud-in-the-diversity-immigrant-visa-program"
+   "html_url": "https://www.federalregister.gov/documents/2026/03/11/2026-04737/visas-enhancing-vetting-and-combatting-fraud-in-the-diversity-immigrant-visa-program",
+   "regulation_id_numbers": [
+    "1400-AF76"
+   ],
+   "regulations_dot_gov_info": {
+    "supporting_documents": [],
+    "comments_count": 0,
+    "agency_id": "DOS",
+    "comments_url": "https://www.regulations.gov/docketBrowser?rpp=50&so=DESC&sb=postedDate&po=0&dct=PS&D=DOS_FRDOC_0001",
+    "supporting_documents_count": 0,
+    "docket_id": "DOS_FRDOC_0001",
+    "document_id": "DOS_FRDOC_0001-7088",
+    "regulation_id_number": null,
+    "title": "National Security Information Regulations",
+    "checked_regulationsdotgov_at": "2026-03-12T16:55:04Z"
+   }
   },
   {
    "document_number": "2026-03932",
@@ -1394,7 +2787,26 @@
    "effective_on": null,
    "comments_close_on": "2026-04-08",
    "publication_date": "2026-02-27",
-   "html_url": "https://www.federalregister.gov/documents/2026/02/27/2026-03932/appellate-procedures-for-the-board-of-immigration-appeals-extension-of-comment-period"
+   "html_url": "https://www.federalregister.gov/documents/2026/02/27/2026-03932/appellate-procedures-for-the-board-of-immigration-appeals-extension-of-comment-period",
+   "regulation_id_numbers": [
+    "1125-AB37"
+   ],
+   "regulations_dot_gov_info": {
+    "supporting_documents": [],
+    "regulatory_plan": {
+     "html_url": "https://www.federalregister.gov/regulations/1125-AB37/appellate-procedures-for-the-board-of-immigration-appeals",
+     "title": "Appellate Procedures for the Board of Immigration Appeals"
+    },
+    "comments_count": 94,
+    "agency_id": "EOIR",
+    "comments_url": "https://www.regulations.gov/docketBrowser?rpp=50&so=DESC&sb=postedDate&po=0&dct=PS&D=EOIR-2026-0001",
+    "supporting_documents_count": 0,
+    "docket_id": "EOIR-2026-0001",
+    "document_id": "EOIR-2026-0001-0085",
+    "regulation_id_number": "1125-AB37",
+    "title": "Appellate Procedures for the Board of Immigration Appeals",
+    "checked_regulationsdotgov_at": "2026-04-10T08:55:05Z"
+   }
   },
   {
    "document_number": "2026-03595",
@@ -1417,7 +2829,63 @@
    "effective_on": null,
    "comments_close_on": "2026-04-24",
    "publication_date": "2026-02-23",
-   "html_url": "https://www.federalregister.gov/documents/2026/02/23/2026-03595/employment-authorization-reform-for-asylum-applicants"
+   "html_url": "https://www.federalregister.gov/documents/2026/02/23/2026-03595/employment-authorization-reform-for-asylum-applicants",
+   "regulation_id_numbers": [
+    "1615-AC97"
+   ],
+   "regulations_dot_gov_info": {
+    "supporting_documents": [
+     {
+      "title": "Technical appendix_Asylum EAD Reform NPRM_2.23.26",
+      "document_id": "USCIS-2025-0370-0340"
+     },
+     {
+      "title": "I589-FRM-AsylumEADNPRM-2.23.26",
+      "document_id": "USCIS-2025-0370-0009"
+     },
+     {
+      "title": "I765-INS-AsylumEADNPRM-2.23.26",
+      "document_id": "USCIS-2025-0370-0008"
+     },
+     {
+      "title": "I589-INS-AsylumEADNPRM-2.23.26",
+      "document_id": "USCIS-2025-0370-0007"
+     },
+     {
+      "title": "I-765-FRM-TOC-AsylumEADNPRM-2.23.26",
+      "document_id": "USCIS-2025-0370-0006"
+     },
+     {
+      "title": "I765-FRM-AsylumEADNPRM-2.23.26",
+      "document_id": "USCIS-2025-0370-0005"
+     },
+     {
+      "title": "I589-FRM-TOC-AsylumEADNPRM-2.23.26",
+      "document_id": "USCIS-2025-0370-0004"
+     },
+     {
+      "title": "I589-INS-TOC-AsylumEADNPRM-2.23.26",
+      "document_id": "USCIS-2025-0370-0003"
+     },
+     {
+      "title": "I-765-INS-TOC-AsylumEADNPRM-2.23.26",
+      "document_id": "USCIS-2025-0370-0002"
+     }
+    ],
+    "regulatory_plan": {
+     "html_url": "https://www.federalregister.gov/regulations/1615-AC97/employment-authorization-reform-for-asylum-applicants",
+     "title": "Employment Authorization Reform for Asylum Applicants"
+    },
+    "comments_count": 7109,
+    "agency_id": "USCIS",
+    "comments_url": "https://www.regulations.gov/docketBrowser?rpp=50&so=DESC&sb=postedDate&po=0&dct=PS&D=USCIS-2025-0370",
+    "supporting_documents_count": 9,
+    "docket_id": "USCIS-2025-0370",
+    "document_id": "USCIS-2025-0370-0001",
+    "regulation_id_number": "1615-AC97",
+    "title": "Employment Authorization Reform for Asylum Applicants",
+    "checked_regulationsdotgov_at": "2026-05-02T22:55:04Z"
+   }
   },
   {
    "document_number": "2026-02326",
@@ -1449,7 +2917,26 @@
    "effective_on": "2026-03-09",
    "comments_close_on": null,
    "publication_date": "2026-02-06",
-   "html_url": "https://www.federalregister.gov/documents/2026/02/06/2026-02326/appellate-procedures-for-the-board-of-immigration-appeals"
+   "html_url": "https://www.federalregister.gov/documents/2026/02/06/2026-02326/appellate-procedures-for-the-board-of-immigration-appeals",
+   "regulation_id_numbers": [
+    "1125-AB37"
+   ],
+   "regulations_dot_gov_info": {
+    "supporting_documents": [],
+    "regulatory_plan": {
+     "html_url": "https://www.federalregister.gov/regulations/1125-AB37/appellate-procedures-for-the-board-of-immigration-appeals",
+     "title": "Appellate Procedures for the Board of Immigration Appeals"
+    },
+    "comments_count": 1520,
+    "agency_id": "EOIR",
+    "comments_url": "https://www.regulations.gov/docketBrowser?rpp=50&so=DESC&sb=postedDate&po=0&dct=PS&D=EOIR-2026-0001",
+    "supporting_documents_count": 0,
+    "docket_id": "EOIR-2026-0001",
+    "document_id": "EOIR-2026-0001-0001",
+    "regulation_id_number": "1125-AB37",
+    "title": "Appellate Procedures for the Board of Immigration Appeals",
+    "checked_regulationsdotgov_at": "2026-04-11T08:55:04Z"
+   }
   },
   {
    "document_number": "2026-02131",
@@ -1490,7 +2977,23 @@
    "effective_on": "2026-01-30",
    "comments_close_on": null,
    "publication_date": "2026-02-03",
-   "html_url": "https://www.federalregister.gov/documents/2026/02/03/2026-02131/exercise-of-time-limited-authority-to-increase-the-fiscal-year-2026-numerical-limitation-for-the"
+   "html_url": "https://www.federalregister.gov/documents/2026/02/03/2026-02131/exercise-of-time-limited-authority-to-increase-the-fiscal-year-2026-numerical-limitation-for-the",
+   "regulation_id_numbers": [
+    "1205-AC32",
+    "1615-AD16"
+   ],
+   "regulations_dot_gov_info": {
+    "supporting_documents": [],
+    "comments_count": 33,
+    "agency_id": "ETA",
+    "comments_url": "https://www.regulations.gov/docketBrowser?rpp=50&so=DESC&sb=postedDate&po=0&dct=PS&D=ETA-2026-0034",
+    "supporting_documents_count": 0,
+    "docket_id": "ETA-2026-0034",
+    "document_id": "ETA-2026-0034-0001",
+    "regulation_id_number": "1205-AC32",
+    "title": "Exercise of Time-Limited Authority to Increase the Fiscal Year 2026 Numerical Limitation for the H-2B Temporary Nonagricultural Worker Program",
+    "checked_regulationsdotgov_at": "2026-09-06T08:55:03Z"
+   }
   },
   {
    "document_number": "2026-01868",
@@ -1513,7 +3016,22 @@
    "effective_on": "2026-03-02",
    "comments_close_on": null,
    "publication_date": "2026-01-30",
-   "html_url": "https://www.federalregister.gov/documents/2026/01/30/2026-01868/establishing-the-gordie-howe-international-bridge-as-a-port-of-entry-in-detroit-mi"
+   "html_url": "https://www.federalregister.gov/documents/2026/01/30/2026-01868/establishing-the-gordie-howe-international-bridge-as-a-port-of-entry-in-detroit-mi",
+   "regulation_id_numbers": [
+    "1651-AB64"
+   ],
+   "regulations_dot_gov_info": {
+    "supporting_documents": [],
+    "comments_count": 0,
+    "agency_id": "USCBP",
+    "comments_url": "https://www.regulations.gov/docketBrowser?rpp=50&so=DESC&sb=postedDate&po=0&dct=PS&D=USCBP-2026-0133",
+    "supporting_documents_count": 0,
+    "docket_id": "USCBP-2026-0133",
+    "document_id": "USCBP-2026-0133-0001",
+    "regulation_id_number": "1651-AB64",
+    "title": "Establishing the Gordie Howe International Bridge as a Port of Entry in Detroit, MI",
+    "checked_regulationsdotgov_at": "2026-02-06T02:55:04Z"
+   }
   },
   {
    "document_number": "2026-00964",
@@ -1536,7 +3054,26 @@
    "effective_on": null,
    "comments_close_on": null,
    "publication_date": "2026-01-20",
-   "html_url": "https://www.federalregister.gov/documents/2026/01/20/2026-00964/ratification-of-department-action"
+   "html_url": "https://www.federalregister.gov/documents/2026/01/20/2026-00964/ratification-of-department-action",
+   "regulation_id_numbers": [
+    "1615-AC57"
+   ],
+   "regulations_dot_gov_info": {
+    "supporting_documents": [],
+    "regulatory_plan": {
+     "html_url": "https://www.federalregister.gov/regulations/1615-AC57/security-bars-and-processing",
+     "title": "Security Bars and Processing"
+    },
+    "comments_count": 0,
+    "agency_id": "USCIS",
+    "comments_url": "https://www.regulations.gov/docketBrowser?rpp=50&so=DESC&sb=postedDate&po=0&dct=PS&D=USCIS-2020-0013",
+    "supporting_documents_count": 0,
+    "docket_id": "USCIS-2020-0013",
+    "document_id": "USCIS-2020-0013-5145",
+    "regulation_id_number": "1615-AC57",
+    "title": "Security Bars and Processing; Delay of Effective Date",
+    "checked_regulationsdotgov_at": "2026-01-24T23:55:04Z"
+   }
   },
   {
    "document_number": "2026-00830",
@@ -1559,7 +3096,26 @@
    "effective_on": "2026-01-16",
    "comments_close_on": "2026-03-17",
    "publication_date": "2026-01-16",
-   "html_url": "https://www.federalregister.gov/documents/2026/01/16/2026-00830/improving-continuity-for-religious-organizations-and-their-employees"
+   "html_url": "https://www.federalregister.gov/documents/2026/01/16/2026-00830/improving-continuity-for-religious-organizations-and-their-employees",
+   "regulation_id_numbers": [
+    "1615-AD02"
+   ],
+   "regulations_dot_gov_info": {
+    "supporting_documents": [],
+    "regulatory_plan": {
+     "html_url": "https://www.federalregister.gov/regulations/1615-AD02/updating-regulations-for-nonimmigrant-religious-workers-and-adjustment-of-status",
+     "title": "Updating Regulations for Nonimmigrant Religious Workers and Adjustment of Status"
+    },
+    "comments_count": 1420,
+    "agency_id": "USCIS",
+    "comments_url": "https://www.regulations.gov/docketBrowser?rpp=50&so=DESC&sb=postedDate&po=0&dct=PS&D=USCIS-2025-0403",
+    "supporting_documents_count": 0,
+    "docket_id": "USCIS-2025-0403",
+    "document_id": "USCIS-2025-0403-0001",
+    "regulation_id_number": "1615-AD02",
+    "title": "Improving Continuity for Religious Organizations and their Employees",
+    "checked_regulationsdotgov_at": "2026-03-19T08:55:08Z"
+   }
   },
   {
    "document_number": "2026-00321",
@@ -1582,7 +3138,20 @@
    "effective_on": "2026-03-01",
    "comments_close_on": null,
    "publication_date": "2026-01-12",
-   "html_url": "https://www.federalregister.gov/documents/2026/01/12/2026-00321/adjustment-to-premium-processing-fees"
+   "html_url": "https://www.federalregister.gov/documents/2026/01/12/2026-00321/adjustment-to-premium-processing-fees",
+   "regulation_id_numbers": [],
+   "regulations_dot_gov_info": {
+    "supporting_documents": [],
+    "comments_count": 0,
+    "agency_id": "USCIS",
+    "comments_url": "https://www.regulations.gov/docketBrowser?rpp=50&so=DESC&sb=postedDate&po=0&dct=PS&D=USCIS-2026-0001",
+    "supporting_documents_count": 0,
+    "docket_id": "USCIS-2026-0001",
+    "document_id": "USCIS-2026-0001-0001",
+    "regulation_id_number": null,
+    "title": "Adjustment to Premium Processing Fees",
+    "checked_regulationsdotgov_at": "2026-01-13T23:55:04Z"
+   }
   },
   {
    "document_number": "2025-23970",
@@ -1623,7 +3192,27 @@
    "effective_on": null,
    "comments_close_on": null,
    "publication_date": "2025-12-30",
-   "html_url": "https://www.federalregister.gov/documents/2025/12/30/2025-23970/security-bars-and-processing-confirmation-of-effective-date-partial-withdrawal"
+   "html_url": "https://www.federalregister.gov/documents/2025/12/30/2025-23970/security-bars-and-processing-confirmation-of-effective-date-partial-withdrawal",
+   "regulation_id_numbers": [
+    "1125-AB08",
+    "1615-AC57"
+   ],
+   "regulations_dot_gov_info": {
+    "supporting_documents": [],
+    "regulatory_plan": {
+     "html_url": "https://www.federalregister.gov/regulations/1615-AC57/security-bars-and-processing",
+     "title": "Security Bars and Processing"
+    },
+    "comments_count": 0,
+    "agency_id": "USCIS",
+    "comments_url": "https://www.regulations.gov/docketBrowser?rpp=50&so=DESC&sb=postedDate&po=0&dct=PS&D=USCIS-2020-0013",
+    "supporting_documents_count": 0,
+    "docket_id": "USCIS-2020-0013",
+    "document_id": "USCIS-2020-0013-5144",
+    "regulation_id_number": "1615-AC57",
+    "title": "Security Bars and Processing; Delay of Effective Date",
+    "checked_regulationsdotgov_at": "2026-01-15T23:55:03Z"
+   }
   },
   {
    "document_number": "2025-23853",
@@ -1646,7 +3235,67 @@
    "effective_on": "2026-02-27",
    "comments_close_on": null,
    "publication_date": "2025-12-29",
-   "html_url": "https://www.federalregister.gov/documents/2025/12/29/2025-23853/weighted-selection-process-for-registrants-and-petitioners-seeking-to-file-cap-subject-h-1b"
+   "html_url": "https://www.federalregister.gov/documents/2025/12/29/2025-23853/weighted-selection-process-for-registrants-and-petitioners-seeking-to-file-cap-subject-h-1b",
+   "regulation_id_numbers": [
+    "1615-AD01"
+   ],
+   "regulations_dot_gov_info": {
+    "supporting_documents": [
+     {
+      "title": "I-129-052-INS-H1BSelection-Final Rule",
+      "document_id": "USCIS-2025-0040-16963"
+     },
+     {
+      "title": "I-129-052 H1B Selection Final Rule Copy Deck",
+      "document_id": "USCIS-2025-0040-16962"
+     },
+     {
+      "title": "H-1B Registration Tool-020-CopyDeck-H1B Selection Final Rule",
+      "document_id": "USCIS-2025-0040-16961"
+     },
+     {
+      "title": "I-129-052-FRM-H1BSelection-Final Rule",
+      "document_id": "USCIS-2025-0040-16960"
+     },
+     {
+      "title": "I-129-056-FRM-TOC-H1BSelection-FinalRule",
+      "document_id": "USCIS-2025-0040-16959"
+     },
+     {
+      "title": "I-129-056-INS-TOC-H1BSelection-FinalRule",
+      "document_id": "USCIS-2025-0040-16958"
+     },
+     {
+      "title": "I-129-052-INS-TOC-H1BSelection",
+      "document_id": "USCIS-2025-0040-0007"
+     },
+     {
+      "title": "I-129-052-INS-H1BSelection",
+      "document_id": "USCIS-2025-0040-0006"
+     },
+     {
+      "title": "I-129-052-FRM-TOC-H1BSelection",
+      "document_id": "USCIS-2025-0040-0005"
+     },
+     {
+      "title": "I-129-052-FRM-H1BSelection",
+      "document_id": "USCIS-2025-0040-0004"
+     }
+    ],
+    "regulatory_plan": {
+     "html_url": "https://www.federalregister.gov/regulations/1615-AD01/weighted-selection-process-for-registrants-and-petitioners-seeking-to-file-cap-subject-h-1b-petition",
+     "title": "Weighted Selection Process for Registrants and Petitioners Seeking To File Cap-Subject H-1B Petitions"
+    },
+    "comments_count": 1,
+    "agency_id": "USCIS",
+    "comments_url": "https://www.regulations.gov/docketBrowser?rpp=50&so=DESC&sb=postedDate&po=0&dct=PS&D=USCIS-2025-0040",
+    "supporting_documents_count": 12,
+    "docket_id": "USCIS-2025-0040",
+    "document_id": "USCIS-2025-0040-0008",
+    "regulation_id_number": "1615-AD01",
+    "title": "Weighted Selection Process for Registrants and Petitioners Seeking To File Cap-Subject H–1B Petitions",
+    "checked_regulationsdotgov_at": "2026-01-15T23:55:03Z"
+   }
   },
   {
    "document_number": "2025-23570",
@@ -1670,6 +3319,10 @@
    "comments_close_on": null,
    "publication_date": "2025-12-19",
    "html_url": "https://www.federalregister.gov/documents/2025/12/19/2025-23570/restricting-and-limiting-the-entry-of-foreign-nationals-to-protect-the-security-of-the-united-states",
+   "regulation_id_numbers": [],
+   "regulations_dot_gov_info": {
+    "checked_regulationsdotgov_at": "2025-12-19T09:19:28Z"
+   },
    "excerpts": "violated our Nation's <span class=\"match\">immigration</span> laws by not adhering to the terms of their <span class=\"match\">nonimmigrant</span> or <span class=\"match\">immigrant</span> <span class=\"match\">visas</span>. As cited in the Department of Homeland Security (DHS) Entry/Exit Overstay Report, foreign nationals from many countries have high <span class=\"match\">nonimmigrant</span> <span class=\"match\">visa</span> overstay rates. These <span class=\"match\">visa</span> overstays and other abuses flagrantly violate United States <span class=\"match\">immigration</span> laws, despite generous incentives offered by my Administration—for example, the ability to self-deport using the CBP Home app. To faithfully uphold United States <span class=\"match\">immigration</span> law, the flow of foreigners"
   }
  ]
