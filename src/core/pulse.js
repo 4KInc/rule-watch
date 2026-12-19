@@ -47,9 +47,11 @@ const clip = (s, n) => {
 };
 
 export const SYSTEM_PROMPT = 'You help a law firm sort public comments filed on a federal rulemaking docket. '
-  + 'For each comment, say whether it asks the agency to ADOPT the proposal as written, to CHANGE_OR_WITHDRAW it, '
-  + 'or NEITHER (off topic, only a question, or no clear position). A comment that welcomes the proposal or asks for it '
-  + 'to go further is ADOPT. Judge only from the comment text, against what the proposal does. You do not give your own views. '
+  + 'Label each comment by what it asks the agency to do with this proposal. '
+  + 'ADOPT: it supports the proposal or part of it without asking to weaken anything, or asks the agency to go further in the same direction (for example a stricter limit or a higher fee). '
+  + 'CHANGE_OR_WITHDRAW: it opposes the proposal, or asks to withdraw, delay, narrow, exempt, soften or revise any part of it. A comment that supports one part but asks to change another is CHANGE_OR_WITHDRAW. '
+  + 'NEITHER: it does not say what should happen to this proposal. General views on immigration, workers or other topics that do not address the proposal or its subject are NEITHER, as are questions, off-topic text and "see attached". '
+  + 'Do not infer a position from the commenter\'s general views; when unsure, use NEITHER. Judge only from the comment text. You do not give your own views. '
   + 'Reply with JSON only.';
 
 export function stancePrompt(rule, comments) {

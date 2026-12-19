@@ -52,7 +52,7 @@ async function sampleComments(documentId) {
 }
 
 async function ask(content, maxTokens = 2500) {
-  const res = await chat({ model: MODEL, max_completion_tokens: maxTokens, messages: [{ role: 'system', content: SYSTEM_PROMPT }, { role: 'user', content }] });
+  const res = await chat({ model: MODEL, temperature: 0, max_completion_tokens: maxTokens, messages: [{ role: 'system', content: SYSTEM_PROMPT }, { role: 'user', content }] });
   return replyText(res);
 }
 
@@ -86,6 +86,7 @@ export async function runPulse(ruleId) {
   const pulse = summarizePulse({ total, classified, themes, docket: rule.docket, at: new Date().toISOString() });
   await savePulse(rule.id, pulse);
   console.log('pulse', JSON.stringify({ rule: rule.id, total, sampled: pulse.sampled, counts: pulse.counts }));
+  console.log('pulse labels', rule.id, classified.map((c) => `${c.id.split('-').pop()}:${(c.label || 'B')[0]}`).join(' '));
   return pulse;
 }
 
