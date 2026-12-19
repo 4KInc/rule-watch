@@ -34,8 +34,15 @@ export function spread(items, n) {
   return Array.from({ length: n }, (_, i) => items[Math.floor((i * items.length) / n)]);
 }
 
+const ENTITIES = { amp: '&', lt: '<', gt: '>', quot: '"', '#39': "'", apos: "'", nbsp: ' ', mdash: '—', ndash: '–', rsquo: '’', lsquo: '‘', rdquo: '”', ldquo: '“', hellip: '…' };
+// Regulations.gov comment text is HTML; show it as plain text.
+export function plainText(s) {
+  return String(s || '')
+    .replace(/<br\s*\/?>/gi, ' ').replace(/<[^>]*>/g, ' ')
+    .replace(/&(#?\w+);/g, (m, e) => ENTITIES[e] ?? (/^#\d+$/.test(e) ? String.fromCharCode(Number(e.slice(1))) : m));
+}
 const clip = (s, n) => {
-  const t = String(s || '').replace(/\s+/g, ' ').trim();
+  const t = plainText(s).replace(/\s+/g, ' ').trim();
   return t.length > n ? `${t.slice(0, n - 1)}…` : t;
 };
 
@@ -109,7 +116,12 @@ export function parseThemes(text) {
 // copies, then the longest. Individuals are shown without their names.
 export function topComments(classified, n = 4) {
   const score = (c) => (c.organization ? 1e9 : 0) + (c.duplicates || 0) * 1e4 + String(c.text || '').length;
-  return [...classified].sort((a, b) => score(b) - score(a)).slice(0, n).map((c) => ({
+  // Both sides: the strongest letters asking for change and asking to adopt, then anything else.
+  const ranked = [...classified].sort((a, b) => score(b) - score(a));
+  const side = (label) => ranked.filter((c) => c.label === label).slice(0, Math.ceil(n / 2));
+  const picked = [...side('CHANGE_OR_WITHDRAW'), ...side('ADOPT')];
+  for (const c of ranked) if (picked.length < n && !picked.includes(c)) picked.push(c);
+  return picked.slice(0, n).map((c) => ({
     id: c.id,
     who: c.organization || 'Individual commenter',
     label: c.label || 'BLOCKED',
@@ -136,8 +148,11 @@ export function summarizePulse({ total, classified, themes, docket, at }) {
     percent: { support: pct('ADOPT'), oppose: pct('CHANGE_OR_WITHDRAW'), neutral: pct('NEITHER') },
     campaigns: classified.filter((c) => c.duplicates > 0).length,
     themes: themes || { change: [], adopt: [] },
+    themesMissing: !themes,
     top: topComments(classified),
-    method: `AI estimate from ${classified.length} of ${total} comments, spread across the docket. Counts are not weighted by identical copies.`,
+    // The whole sample, so anyone can check a label against the comment. No names.
+    sample: classified.map((c) => ({ id: c.id, label: c.label || 'BLOCKED', why: c.why || null, organization: c.organization || null, excerpt: clip(c.text, 240) })),
+    method: `AI estimate from ${classified.length} of ${Number(total).toLocaleString('en-US')} comments, spread across the docket. Counts are not weighted by identical copies.`,
   };
 }
 

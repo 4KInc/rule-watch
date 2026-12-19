@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { stageLinks } from '../src/core/rules.js';
 import {
-  pagePlan, spread, parseLabels, parseThemes, replyText, summarizePulse, topComments, moodLine, pulseTargets, stancePrompt, STANCE,
+  plainText, pagePlan, spread, parseLabels, parseThemes, replyText, summarizePulse, topComments, moodLine, pulseTargets, stancePrompt, STANCE,
 } from '../src/core/pulse.js';
 import { toRules } from '../src/sync.js';
 
@@ -60,6 +60,9 @@ test('pulse adds up, keeps refused comments visible, and names organizations onl
   assert.ok(p.top.every((c) => c.who === 'Example Bar Association' || c.who === 'Individual commenter'));
   assert.match(moodLine(p), /50% oppose or ask for changes · 25% support · 25% neutral \(AI estimate, 5 of 1,240 comments\)/);
   assert.equal(topComments([]).length, 0);
+  assert.equal(p.sample.length, 5);
+  assert.equal(p.sample[4].label, 'BLOCKED');
+  assert.ok(p.sample.every((c) => !('firstName' in c) && !('lastName' in c)));
 });
 
 test('pulse targets: open proposals first, then the most commented; fresh pulses are skipped', () => {
@@ -76,4 +79,25 @@ test('the prompt gives the proposal and numbered comments, and asks for JSON onl
   assert.match(prompt, /^Proposal: Modernizing the Labor Market Test/);
   assert.match(prompt, /\[1\] Please withdraw this\.\n\[2\] \(no text; see attachment\)/);
   assert.match(prompt, /Reply as JSON/);
+});
+
+test('comment HTML is shown as plain text', () => {
+  assert.equal(plainText('I oppose &quot;this&quot;<br/><br/>rule &mdash; DHS&#39;s plan'), 'I oppose "this"  rule — DHS\'s plan');
+});
+
+test('a refused reason summary is flagged, not hidden', () => {
+  const p = summarizePulse({ total: 1, classified: [{ id: 'X-1', label: 'ADOPT', text: 'yes' }], themes: null, docket: {}, at: 'now' });
+  assert.equal(p.themesMissing, true);
+  assert.deepEqual(p.themes, { change: [], adopt: [] });
+});
+
+test('comments to read first include both sides', () => {
+  const long = 'x'.repeat(900);
+  const classified = [
+    { id: 'A-1', label: 'CHANGE_OR_WITHDRAW', text: long }, { id: 'A-2', label: 'CHANGE_OR_WITHDRAW', text: long },
+    { id: 'A-3', label: 'CHANGE_OR_WITHDRAW', text: long }, { id: 'A-4', label: 'CHANGE_OR_WITHDRAW', text: long },
+    { id: 'B-1', label: 'ADOPT', text: 'short yes' }, { id: 'C-1', label: 'NEITHER', text: 'hm' },
+  ];
+  const top = topComments(classified);
+  assert.deepEqual(top.map((c) => c.id), ['A-1', 'A-2', 'B-1', 'A-3']);
 });

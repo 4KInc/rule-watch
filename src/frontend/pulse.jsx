@@ -29,6 +29,7 @@ export function PulseCard({ row, compact = false }) {
             <Lozenge isBold>{p.percent.neutral}% neutral</Lozenge>
           </Inline>
           <Text size="small"><Em>AI estimate from {p.sampled} of {n(p.totalComments)} comments, spread across the docket{p.counts.BLOCKED ? `; ${p.counts.BLOCKED} could not be classified` : ''}. Updated {p.at.slice(0, 10)}.</Em></Text>
+          {p.themesMissing && <Text size="small">Main reasons not available: Atlassian's AI moderation declined to summarize this docket. The counts above are unaffected.</Text>}
           {(p.themes.change.length > 0 || p.themes.adopt.length > 0) && (
             <Stack space="space.050">
               {p.themes.change.length > 0 && <Text size="small"><Strong>Main objections:</Strong> {p.themes.change.join(' · ')}</Text>}

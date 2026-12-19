@@ -40,6 +40,8 @@ export const getSync = async () => (await kvs.get('sync')) || null;
 
 export const getPulse = (ruleId) => kvs.get(`pulse:${ruleId}`);
 export const savePulse = (ruleId, pulse) => kvs.set(`pulse:${ruleId}`, pulse);
+export const getPulseRequests = async () => (await kvs.get('pulse:requests')) || [];
+export const setPulseRequests = (ids) => kvs.set('pulse:requests', ids.slice(0, 20));
 
 export async function getLinks(ruleId) { return (await kvs.get(`links:${ruleId}`)) || []; }
 export async function addLink(ruleId, issueKey) {

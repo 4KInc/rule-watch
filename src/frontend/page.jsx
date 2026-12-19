@@ -53,7 +53,7 @@ function Rules() {
   });
   const refreshPulse = (row) => run(`p${row.id}`, async () => {
     await invoke('refreshPulse', { ruleId: row.fromProposal ? row.fromProposal.id : row.id });
-    return { text: 'Comment pulse queued. It reads a sample of comments and takes a minute or two; reload the page to see it.' };
+    return { text: 'Comment pulse requested. A background job picks it up within about five minutes and reads a sample of comments; reload the page to see it.' };
   });
   const link = () => run('link', async () => {
     const r = await invoke('linkWorkItem', { ruleId: linkRule.value, issueKey: linkKey });
@@ -138,7 +138,7 @@ function Rules() {
       <Heading size="small">Comment pulse</Heading>
       <Text size="small">What the public told the agency on Regulations.gov, for each proposal with comments (and each final rule that came from one), and what happened next. The comment count and the comments are facts; support and opposition are an AI estimate on a sample.{data.pulseEnabled ? '' : ' Comment pulse is off until a Regulations.gov API key is set (see Get started).'}</Text>
       <Stack space="space.300">
-        {data.rows.filter((r) => r.commentsCount > 0).sort((a, b) => (b.pulse ? 1 : 0) - (a.pulse ? 1 : 0) || (b.commentsCount - a.commentsCount)).slice(0, 12).map((r) => (
+        {data.rows.filter((r) => r.commentsCount > 0 && !(r.fromProposal && data.rows.some((p) => p.id === r.fromProposal.id))).sort((a, b) => (b.pulse ? 1 : 0) - (a.pulse ? 1 : 0) || (b.commentsCount - a.commentsCount)).slice(0, 12).map((r) => (
           <Stack key={`pulse-${r.id}`} space="space.100">
             <PulseCard row={r} />
             {data.pulseEnabled && <Inline><Button spacing="compact" isDisabled={Boolean(busy)} isLoading={busy === `p${r.id}`} onClick={() => refreshPulse(r)}>{r.pulse ? 'Refresh comment pulse' : 'Run comment pulse'}</Button></Inline>}

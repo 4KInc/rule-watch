@@ -1,17 +1,15 @@
 // Comment pulse I/O: reads a sample of public comments from Regulations.gov and asks an
 // Atlassian-hosted model (Forge LLM) to estimate each one's stance. Runs in the background
-// (scheduled trigger and queue consumer), never in a page request.
+// (a scheduled trigger every five minutes), never in a page request.
 import { chat } from '@forge/llm';
-import { Queue } from '@forge/events';
 import {
   SAMPLE_SIZE, PAGE_SIZE, BATCH, SYSTEM_PROMPT, pagePlan, spread, stancePrompt, themesPrompt,
   replyText, parseLabels, parseThemes, summarizePulse, pulseTargets,
 } from './core/pulse.js';
-import { getRules, getRule, getPulse, savePulse } from './store.js';
+import { getRules, getRule, getPulse, savePulse, getPulseRequests, setPulseRequests } from './store.js';
 
 const REGS = 'https://api.regulations.gov/v4';
 const MODEL = 'claude-sonnet-5-5';
-const queue = new Queue({ key: 'pulse-queue' });
 
 export const hasRegsKey = () => Boolean(process.env.REGS_API_KEY);
 
@@ -87,19 +85,28 @@ export async function runPulse(ruleId) {
   return pulse;
 }
 
-// Picks the proposals that need a fresh pulse and queues them, one event each.
-export async function queueDuePulses(limit = 3) {
-  if (!hasRegsKey()) return { queued: 0, reason: 'No Regulations.gov API key set' };
-  const rules = await getRules();
-  const pulses = {};
-  for (const r of rules) pulses[r.id] = await getPulse(r.id);
-  const targets = pulseTargets(rules, pulses, new Date().toISOString().slice(0, 10), Date.now(), limit);
-  if (targets.length) await queue.push(targets.map((r) => ({ body: { ruleId: r.id } })));
-  return { queued: targets.length, rules: targets.map((r) => r.id) };
+// Runs one pulse per call: a rule someone asked for first, otherwise the most useful one
+// that is due (open comment periods first). Called every five minutes by a scheduled trigger.
+export async function runDuePulse() {
+  if (!hasRegsKey()) return { ran: null, reason: 'No Regulations.gov API key set' };
+  const requests = await getPulseRequests();
+  let ruleId = requests.shift() || null;
+  if (ruleId) await setPulseRequests(requests);
+  if (!ruleId) {
+    const rules = await getRules();
+    const pulses = {};
+    for (const r of rules) if (r.type === 'Proposed Rule' && r.docket) pulses[r.id] = await getPulse(r.id);
+    ruleId = pulseTargets(rules, pulses, new Date().toISOString().slice(0, 10), Date.now(), 1)[0]?.id || null;
+  }
+  if (!ruleId) return { ran: null };
+  const pulse = await runPulse(ruleId);
+  return { ran: ruleId, sampled: pulse?.sampled ?? 0 };
 }
 
-export async function queuePulse(ruleId) {
+export async function requestPulse(ruleId) {
   if (!hasRegsKey()) throw new Error('Comment pulse needs a Regulations.gov API key (see Get started).');
-  await queue.push([{ body: { ruleId } }]);
-  return { queued: 1 };
+  const requests = await getPulseRequests();
+  if (!requests.includes(ruleId)) requests.push(ruleId);
+  await setPulseRequests(requests);
+  return { queued: requests.length };
 }

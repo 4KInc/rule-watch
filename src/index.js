@@ -3,7 +3,7 @@ import {
   assess, sortRows, summarize, keyDate, topicMatches, stageLinks, AGENCIES, STATUS, WATCH_LISTS, TOPICS,
 } from './core/rules.js';
 import { moodLine } from './core/pulse.js';
-import { runPulse, queueDuePulses, queuePulse, hasRegsKey } from './pulse.js';
+import { runDuePulse, requestPulse, hasRegsKey } from './pulse.js';
 import {
   getSettings, saveSettings, getRules, getRule, getSync, getLinks, addLink, setConnectionId, getConnectionId, getPulse,
 } from './store.js';
@@ -61,7 +61,7 @@ const publicRow = (r) => ({
   finalizedAs: r.stage?.finalizedAs || null,
   fromProposal: r.stage?.fromProposal || null,
   mood: moodLine(r.pulse),
-  pulse: r.pulse || null,
+  pulse: r.pulse ? { ...r.pulse, sample: undefined } : null,
 });
 
 // ---- Teamwork Graph connector ----
@@ -75,19 +75,11 @@ export async function onConnectionChange(request) {
 
 export async function scheduledSync() {
   await syncAll();
-  console.log('pulse queue', JSON.stringify(await queueDuePulses()));
 }
 
 export async function scheduledPulse() {
-  console.log('pulse queue', JSON.stringify(await queueDuePulses()));
+  console.log('pulse run', JSON.stringify(await runDuePulse()));
 }
-
-const consumer = new Resolver();
-consumer.define('handle', async ({ payload }) => {
-  const ruleId = payload?.ruleId;
-  if (ruleId) await runPulse(String(ruleId));
-});
-export const pulseConsumerResolver = consumer.getDefinitions();
 
 // ---- Rule Watch page (Apps menu) ----
 const page = new Resolver();
@@ -109,7 +101,7 @@ page.define('getOverview', async () => {
   };
 });
 page.define('syncNow', async () => syncAll());
-page.define('refreshPulse', async ({ payload }) => queuePulse(String(payload.ruleId)));
+page.define('refreshPulse', async ({ payload }) => requestPulse(String(payload.ruleId)));
 page.define('createWorkItem', async ({ payload }) => {
   const rule = await getRule(String(payload.ruleId));
   if (!rule) throw new Error('Rule not found. Sync again.');
@@ -151,7 +143,6 @@ const admin = new Resolver();
 admin.define('getSettings', settingsView);
 admin.define('saveSettings', async ({ payload }) => saveSettings(payload));
 admin.define('syncNow', async () => syncAll());
-admin.define('runPulses', async () => queueDuePulses(5));
 export const adminResolver = admin.getDefinitions();
 
 // ---- Work item panel ----
@@ -218,6 +209,7 @@ export async function explainRuleAction(payload = {}) {
     hiddenLinkedWorkItems: row.hiddenLinks,
     otherStage: otherRule ? { id: otherRule.id, type: otherRule.type, title: otherRule.title, publishedOn: otherRule.publishedOn, abstract: otherRule.abstract, url: otherRule.url } : null,
     commentPulseNote: r.pulse ? r.pulse.method : 'No comment pulse yet for this rule.',
+    commentSample: row.pulse?.sample || [],
   });
 }
 

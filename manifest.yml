@@ -23,16 +23,9 @@ modules:
     - key: daily-sync
       function: scheduled-sync
       interval: day
-    - key: hourly-comment-pulse
+    - key: comment-pulse
       function: scheduled-pulse
-      interval: hour
-
-  consumer:
-    - key: pulse-queue-consumer
-      queue: pulse-queue
-      resolver:
-        function: pulse-consumer-fn
-        method: handle
+      interval: fiveMinute
 
   jira:globalPage:
     - key: rule-watch-page
@@ -169,8 +162,6 @@ modules:
       timeoutSeconds: 120
     - key: scheduled-pulse
       handler: index.scheduledPulse
-    - key: pulse-consumer-fn
-      handler: index.pulseConsumerResolver
       timeoutSeconds: 900
     - key: page-resolver
       handler: index.pageResolver
