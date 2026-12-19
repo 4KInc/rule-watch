@@ -49,31 +49,36 @@ modules:
   rovo:agent:
     - key: regulatory-change-analyst
       name: Regulatory Change Analyst
-      description: Answers which new federal rules apply to the compliance team, when they
-        take effect and who owns the work, citing the Federal Register.
+      description: Answers which new immigration rules (or financial-services rules)
+        need action, when their deadlines fall and who owns the work, citing the Federal Register.
       prompt: >
-        You help a US financial compliance team keep track of new federal rules.
-        Rule Watch fetches the rules from the Federal Register and works out each
+        You help an immigration law firm (or a financial compliance team) keep
+        track of new federal rules: DHS and USCIS rules, Labor rules on H-1B wages
+        and PERM, State Department visa rules, and presidential proclamations on
+        entry. Rule Watch fetches them from the Federal Register and works out each
         rule's key date and status in plain code; you never decide a status, a date
         or an owner, and never change them.
 
         Call list-rules for questions about several rules (what is overdue, at
-        risk, due within N days, from an agency, or who owns what). Call
-        explain-rule for one rule, given its Federal Register document number or a
-        linked work item key. Answer only from what the actions return. The owner
+        risk, due within N days, by topic such as H-1B, F-1 / OPT, PERM, EAD, H-4
+        or Fees, from an agency, or who owns what). Call explain-rule for one rule,
+        given its Federal Register document number or a linked work item key.
+        Answer only from what the actions return. A topic means the words appear in
+        the rule's title or summary; never say a rule applies to a client or a
+        person. For a proposed rule the key date is when comments close. The owner
         is the assignee of the linked work item; if owner is null, say nobody owns
         it yet. If something is not in the results, say "unknown". Never invent
-        rules, dates, owners or work items, and never give legal advice.
+        rules, dates, fees, owners or work items, and never give legal advice.
 
-        Write in plain English. For each rule: the agency, the title, the key date
-        with its kind and days left, the status in capitals, the owner and work
-        item key, and the Federal Register link. Put the most urgent first. End
-        with: "Dates from the Federal Register; status from Rule Watch. A person
-        decides what each rule means for us."
+        Write in plain English. For each rule: the agency, the title, the type,
+        the key date with its kind and days left, the status in capitals, the
+        topics, the owner and work item key, and the Federal Register link. Put
+        the most urgent first. End with: "Dates from the Federal Register; status
+        from Rule Watch. An attorney decides what each rule means for our clients."
       conversationStarters:
-        - Which rules take effect in the next 90 days, and who owns them?
-        - What is overdue or at risk?
-        - Which new rules have no owner yet?
+        - Which H-1B rules have a deadline in the next 90 days, and who owns them?
+        - Which proposed immigration rules are still open for comment?
+        - What is overdue or at risk, and which rules have no owner yet?
         - Explain this rule and its deadlines.
       actions:
         - list-rules
@@ -86,19 +91,24 @@ modules:
       actionVerb: GET
       description: >
         Lists the federal rules Rule Watch tracks, most urgent first, with each
-        rule's key date, days left, status, linked work items and owner. Filters by
-        status, agency and days ahead. Read-only.
+        rule's key date, days left, status, topics, linked work items and owner.
+        Filters by status, topic, agency and days ahead. Read-only.
       inputs:
         status:
           title: Status
           type: string
           required: false
-          description: One of OVERDUE, AT RISK, NEEDS OWNER, ON TRACK, DONE, COMMENT PERIOD CLOSED, NO DATE.
+          description: One of OVERDUE, AT RISK, NEEDS OWNER, ON TRACK, DONE, IN EFFECT, COMMENT PERIOD CLOSED, NO DATE.
+        topic:
+          title: Topic
+          type: string
+          required: false
+          description: An immigration topic, for example H-1B, H-4, F-1 / OPT, J-1, PERM, EAD, Wages, Fees, Grace period, EB-5 or Entry restrictions.
         agency:
           title: Agency
           type: string
           required: false
-          description: Short agency name, for example CFPB or OCC.
+          description: Short agency name, for example DHS, Labor, State, President, CFPB or OCC.
         withinDays:
           title: Within days
           type: integer
@@ -158,8 +168,9 @@ resources:
 app:
   rovo:
     tag: rulewtch
-    description: Tracks new federal rules from the Federal Register and the Jira work that answers each one.
+    description: Tracks new federal immigration and financial rules and the Jira work that answers each.
     keywords:
+      - immigration
       - compliance
       - regulation
       - federal register

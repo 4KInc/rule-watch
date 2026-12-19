@@ -1,5 +1,7 @@
 import ResolverModule from '@forge/resolver';
-import { assess, sortRows, summarize, keyDate, AGENCIES, STATUS } from './core/rules.js';
+import {
+  assess, sortRows, summarize, keyDate, topicMatches, AGENCIES, STATUS, WATCH_LISTS, TOPICS,
+} from './core/rules.js';
 import {
   getSettings, saveSettings, getRules, getRule, getSync, getLinks, addLink, setConnectionId, getConnectionId,
 } from './store.js';
@@ -33,6 +35,7 @@ const publicRow = (r) => ({
   title: r.rule.title,
   type: r.rule.type,
   agencies: r.rule.agencies,
+  topics: r.rule.topics || [],
   url: r.rule.url,
   publishedOn: r.rule.publishedOn,
   effectiveOn: r.rule.effectiveOn,
@@ -72,6 +75,8 @@ page.define('getOverview', async () => {
     projects: await projectsForUser(),
     defaultProjectId: settings.projectId,
     agencies: settings.agencies.map((a) => AGENCIES[a] || a),
+    watchList: { key: settings.watchList, ...WATCH_LISTS[settings.watchList] },
+    topics: TOPICS.map(([name]) => name),
     today: today(),
   };
 });
@@ -101,7 +106,8 @@ page.define('linkWorkItem', async ({ payload }) => {
 });
 // Get started tab: anyone can read; only Jira admins can change settings.
 const settingsView = async () => ({
-  settings: await getSettings(), agencyOptions: AGENCIES, projects: await projectsForUser(),
+  settings: await getSettings(), agencyOptions: AGENCIES,
+  watchLists: Object.fromEntries(Object.entries(WATCH_LISTS).map(([k, v]) => [k, { label: v.label, description: v.description }])), projects: await projectsForUser(),
   connected: Boolean(await getConnectionId()), sync: await getSync(), isAdmin: await isJiraAdmin(),
 });
 page.define('getSettings', settingsView);
@@ -141,16 +147,17 @@ export async function listRulesAction(payload = {}) {
   const status = String(payload.status || '').toUpperCase().trim();
   if (status) rows = rows.filter((r) => r.status === status);
   if (payload.agency) rows = rows.filter((r) => r.agencies.some((a) => a.toLowerCase() === String(payload.agency).toLowerCase()));
+  if (payload.topic) rows = rows.filter((r) => r.topics.some((t) => topicMatches(t, payload.topic)));
   if (payload.withinDays != null) rows = rows.filter((r) => r.daysLeft != null && r.daysLeft >= 0 && r.daysLeft <= Number(payload.withinDays));
   return actionText({
     today: today(),
     count: rows.length,
     rules: rows.slice(0, 50).map((r) => ({
-      id: r.id, title: r.title, agencies: r.agencies, type: r.type, status: r.status, reason: r.reason,
+      id: r.id, title: r.title, agencies: r.agencies, topics: r.topics, type: r.type, status: r.status, reason: r.reason,
       keyDate: r.keyDate, daysLeft: r.daysLeft, owner: r.owner, workItems: r.workItems.map((w) => w.key), source: r.url,
     })),
     statuses: Object.values(STATUS),
-    note: 'Status, dates and owners come from Rule Watch and Jira, not from AI. Owner is the assignee of the linked work item; null means nobody owns it yet.',
+    note: 'Status, dates and owners come from Rule Watch and Jira, not from AI. Owner is the assignee of the linked work item; null means nobody owns it yet. Topics mean the words appear in the rule title or summary, not that the rule applies to any client.',
   });
 }
 
@@ -164,7 +171,7 @@ export async function explainRuleAction(payload = {}) {
     if (!id) return `${key} is not linked to a rule in Rule Watch.`;
   }
   const row = (await buildRows()).find((r) => r.rule.id === id);
-  if (!row) return `Rule ${id || '(none given)'} is not in Rule Watch. Rules come from the Federal Register for the agencies in settings.`;
+  if (!row) return `Rule ${id || '(none given)'} is not in Rule Watch. Rules come from the Federal Register for the watch list in settings.`;
   const r = publicRow(row);
   return actionText({ ...r, abstract: row.rule.abstract, datesAsPublished: row.rule.datesText, hiddenLinkedWorkItems: row.hiddenLinks });
 }

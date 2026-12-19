@@ -1,17 +1,18 @@
 // Forge app storage. Holds public rule data, the rule-to-work-item links and settings.
 // Nothing about people is stored: owners are read live from Jira as the viewing user.
 import { kvs } from '@forge/kvs';
-import { DEFAULT_AGENCIES } from './core/rules.js';
+import { DEFAULT_AGENCIES, WATCH_LISTS, DEFAULT_WATCH_LIST } from './core/rules.js';
 
-const DEFAULT_SETTINGS = { agencies: DEFAULT_AGENCIES, lookbackDays: 120, projectId: null };
+const DEFAULT_SETTINGS = { watchList: DEFAULT_WATCH_LIST, agencies: DEFAULT_AGENCIES, lookbackDays: 365, projectId: null };
 
 export async function getSettings() {
   return { ...DEFAULT_SETTINGS, ...((await kvs.get('settings')) || {}) };
 }
 export async function saveSettings(s) {
   const clean = {
+    watchList: WATCH_LISTS[s.watchList] ? s.watchList : DEFAULT_WATCH_LIST,
     agencies: Array.isArray(s.agencies) && s.agencies.length ? s.agencies.slice(0, 6) : DEFAULT_AGENCIES,
-    lookbackDays: Math.min(365, Math.max(30, Number(s.lookbackDays) || 120)),
+    lookbackDays: Math.min(365, Math.max(30, Number(s.lookbackDays) || 365)),
     projectId: s.projectId ? String(s.projectId) : null,
   };
   await kvs.set('settings', clean);

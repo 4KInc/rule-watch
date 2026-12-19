@@ -2,6 +2,7 @@
 // own permissions decide what they can see, create or link.
 import apiModule, { route } from '@forge/api';
 import { isArchived } from './archived.js';
+import { labelSlug } from './core/rules.js';
 
 const api = apiModule.default ?? apiModule;
 export const PROPERTY = 'rule-watch';
@@ -71,7 +72,7 @@ export async function createWorkItem({ projectId, rule, due }) {
       para(txt(`Dates as published: ${rule.datesText || 'not stated'}`)),
       para(txt(rule.abstract || '')),
       para(txt('Source: '), txt(rule.url, [{ type: 'link', attrs: { href: rule.url } }])),
-      para(txt('Created by Rule Watch. Decide what this rule means for us, then assign an owner.')),
+      para(txt('Created by Rule Watch. Decide whether this rule affects our clients or us and what we do about it, then assign an owner.')),
     ],
   };
   const fields = {
@@ -79,7 +80,7 @@ export async function createWorkItem({ projectId, rule, due }) {
     issuetype: { id: issuetype },
     summary: `[${rule.agencies[0] || 'Federal Register'}] ${rule.title}`.slice(0, 250),
     description,
-    labels: ['rule-watch'],
+    labels: ['rule-watch', ...(rule.topics || []).map((t) => `rw-${labelSlug(t)}`)],
   };
   if (due) fields.duedate = due.date;
   let res = await api.asUser().requestJira(route`/rest/api/3/issue`, {

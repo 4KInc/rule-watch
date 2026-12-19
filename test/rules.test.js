@@ -62,9 +62,10 @@ test('status: owned and far away is on track; within 30 days is at risk', () => 
   assert.equal(a.daysLeft, 14);
 });
 
-test('status: past the date and not done is overdue; done is done', () => {
+test('status: past the date with open work is overdue, with no work is in effect; done is done', () => {
   const past = rules.find((r) => r.type === 'Rule' && keyDate(r)?.date === '2026-11-02');
-  assert.equal(assess(past, null, TODAY).status, STATUS.OVERDUE);
+  assert.equal(assess(past, null, TODAY).status, STATUS.IN_EFFECT);
+  assert.match(assess(past, null, TODAY).reason, /In force since 2026-11-02; no work item was opened/);
   assert.equal(assess(past, { key: 'CMP-2', statusCategory: 'indeterminate', assignee: 'Dana' }, TODAY).status, STATUS.OVERDUE);
   assert.equal(assess(past, { key: 'CMP-2', statusCategory: 'done', assignee: 'Dana' }, TODAY).status, STATUS.DONE);
 });
@@ -77,7 +78,8 @@ test('status: a rule with no dates says so', () => {
 test('overview sorts most urgent first and counts each status', () => {
   const rows = rules.map((rule) => ({ rule, ...assess(rule, null, TODAY) }));
   const sorted = sortRows(rows);
-  assert.equal(sorted[0].status, STATUS.OVERDUE);
+  assert.equal(sorted[0].status, STATUS.NEEDS_OWNER);
+  assert.equal(sortRows([...rows, { rule: rules[0], ...assess(rules[0], { key: 'CMP-9', statusCategory: 'new', assignee: 'Dana' }, '2030-01-01') }])[0].status, STATUS.OVERDUE);
   const s = summarize(rows);
   assert.equal(s.total, 13);
   assert.equal(Object.values(s.counts).reduce((x, y) => x + y, 0), 13);

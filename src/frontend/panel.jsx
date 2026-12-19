@@ -17,6 +17,7 @@ function Panel() {
           <Lozenge appearance={statusAppearance(r.status)} isBold>{r.status}</Lozenge>
           <Link href={r.url} openNewTab>{r.title}</Link>
           <Text size="small">{r.agencies.join(', ')} · {r.type} · published {r.publishedOn}</Text>
+          {r.topics.length > 0 && <Text size="small">Topics: {r.topics.join(', ')}</Text>}
           {r.keyDate && <Text><Strong>{r.keyDate.kind}: {r.keyDate.date}</Strong> ({dueText(r.daysLeft)})</Text>}
           {r.effectiveOn && r.keyDate?.kind !== 'Effective' && <Text size="small">Effective: {r.effectiveOn}</Text>}
           <Text size="small">{r.reason}</Text>

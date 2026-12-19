@@ -8,6 +8,7 @@ import { GetStarted } from './getStarted.jsx';
 
 const PICKER = xcss({ width: '320px', maxWidth: '100%' });
 const KEYFIELD = xcss({ width: '140px' });
+const TOPIC = xcss({ width: '220px', maxWidth: '100%' });
 
 function Rules() {
   const [data, setData] = useState(null);
@@ -18,6 +19,7 @@ function Rules() {
   const [linkRule, setLinkRule] = useState(null);
   const [linkKey, setLinkKey] = useState('');
   const [linkReset, setLinkReset] = useState(0);
+  const [topic, setTopic] = useState(null);
 
   const load = async () => {
     try {
@@ -56,7 +58,8 @@ function Rules() {
 
   const c = data.summary.counts;
   const head = { cells: [['Status', 13], ['Rule', 41], ['Key date', 16], ['Work item', 16], ['Owner', 14]].map(([content, width]) => ({ key: content, content, width })) };
-  const rows = data.rows.map((r) => ({
+  const shown = topic ? data.rows.filter((r) => r.topics.includes(topic.value)) : data.rows;
+  const rows = shown.map((r) => ({
     key: r.id,
     cells: [
       { key: 's', content: <Stack space="space.050"><Lozenge appearance={statusAppearance(r.status)} isBold>{r.status}</Lozenge><Text size="small">{r.reason}</Text></Stack> },
@@ -64,6 +67,7 @@ function Rules() {
         <Stack space="space.050">
           <Link href={r.url} openNewTab>{r.title}</Link>
           <Text size="small">{r.agencies.join(', ') || 'Other agency'} · {r.type} · published {r.publishedOn}</Text>
+          {r.topics.length > 0 && <Inline space="space.050" shouldWrap>{r.topics.map((t) => <Lozenge key={t}>{t}</Lozenge>)}</Inline>}
         </Stack>
       ) },
       { key: 'd', content: (
@@ -86,7 +90,8 @@ function Rules() {
   return (
     <Stack space="space.200">
       <Text>
-        New federal rules for <Strong>{data.agencies.join(', ')}</Strong> from the Federal Register, each with the Jira work that answers it.
+        <Strong>{data.watchList.label}</Strong>: new and proposed federal rules from the Federal Register
+        ({data.watchList.key === 'financial' ? data.agencies.join(', ') : data.watchList.description}), each with the Jira work that answers it.
         The status is worked out from the rule's own dates and the linked work item, not by AI. The owner is that work item's assignee.
       </Text>
       <Inline space="space.100" shouldWrap>
@@ -95,6 +100,7 @@ function Rules() {
         <Lozenge appearance="new" isBold>{c['NEEDS OWNER']} need an owner</Lozenge>
         <Lozenge appearance="inprogress" isBold>{c['ON TRACK']} on track</Lozenge>
         <Lozenge appearance="success" isBold>{c['DONE']} done</Lozenge>
+        <Lozenge>{c['IN EFFECT']} in effect</Lozenge>
         <Text size="small">{data.summary.total} rules · {data.sync ? `synced ${data.sync.at.slice(0, 16).replace('T', ' ')} UTC` : 'not synced yet'}</Text>
       </Inline>
       {!data.connected && (
@@ -110,11 +116,18 @@ function Rules() {
           <Text size="small">New work items go to</Text>
           <Box xcss={PICKER}><Select options={projectOptions} value={project} onChange={setProject} placeholder="Pick a project" /></Box>
         </Stack>
+        {data.watchList.topics && (
+          <Stack space="space.050">
+            <Text size="small">Topic</Text>
+            <Box xcss={TOPIC}><Select isClearable options={data.topics.filter((t) => data.rows.some((r) => r.topics.includes(t))).map((t) => ({ label: t, value: t }))} value={topic} onChange={setTopic} placeholder="All topics" /></Box>
+          </Stack>
+        )}
         <Button onClick={sync} isLoading={busy === 'sync'} isDisabled={Boolean(busy)}>Sync now</Button>
       </Inline>
-      {data.rows.length
+      {data.watchList.topics && <Text size="small"><Em>A topic means its words appear in the rule's title or summary. It does not mean the rule applies to a client; a person decides that.</Em></Text>}
+      {shown.length
         ? <DynamicTable head={head} rows={rows} rowsPerPage={25} />
-        : <SectionMessage><Text>No rules yet. Press Sync now to fetch the last few months of rules.</Text></SectionMessage>}
+        : <SectionMessage><Text>No rules yet. Press Sync now to fetch the last year of rules.</Text></SectionMessage>}
       <Heading size="small">Link an existing work item</Heading>
       <Inline space="space.100" alignBlock="end" shouldWrap>
         <Box xcss={PICKER}><Select options={ruleOptions} value={linkRule} onChange={setLinkRule} placeholder="Pick a rule" /></Box>

@@ -1,20 +1,73 @@
 // Pulls rules from the Federal Register API and sends them to Teamwork Graph.
 import { graph } from '@forge/teamwork-graph';
-import { normalizeRule, toGraphDocument } from './core/rules.js';
+import {
+  normalizeRule, toGraphDocument, topicsFor, isImmigrationPresidential, WATCH_LISTS, DEFAULT_WATCH_LIST,
+} from './core/rules.js';
 import { getSettings, saveRules, getConnectionId, getLinks } from './store.js';
 
 const API = 'https://www.federalregister.gov/api/v1/documents.json';
-const FIELDS = ['document_number', 'type', 'title', 'abstract', 'agencies', 'dates', 'effective_on', 'comments_close_on', 'publication_date', 'html_url'];
+const FIELDS = ['document_number', 'type', 'subtype', 'title', 'abstract', 'agencies', 'dates', 'effective_on', 'comments_close_on', 'publication_date', 'html_url'];
+const MAX_PAGES = 3;
+const PRESIDENTIAL_TERMS = 'nonimmigrant | immigrant | immigration | visa | H-1B | "entry of" | asylum | refugee';
 
-export async function fetchRules({ agencies, lookbackDays }, today = new Date()) {
+async function query(conditions, since, extraFields = []) {
+  const docs = [];
+  for (let page = 1; page <= MAX_PAGES; page += 1) {
+    const q = new URLSearchParams({ per_page: '100', page: String(page), order: 'newest', 'conditions[publication_date][gte]': since });
+    for (const [k, v] of conditions) q.append(k, v);
+    for (const f of [...FIELDS, ...extraFields]) q.append('fields[]', f);
+    const res = await fetch(`${API}?${q}`);
+    if (!res.ok) throw new Error(`Federal Register API: ${res.status}`);
+    const body = await res.json();
+    docs.push(...(body.results || []));
+    if (!body.next_page_url) break;
+  }
+  return docs;
+}
+
+const RULE_TYPES = [['conditions[type][]', 'RULE'], ['conditions[type][]', 'PRORULE']];
+
+// The raw Federal Register documents for a watch list, newest first, no repeats.
+export async function fetchDocuments({ watchList = DEFAULT_WATCH_LIST, agencies = [], lookbackDays }, today = new Date()) {
   const since = new Date(today.getTime() - lookbackDays * 86400000).toISOString().slice(0, 10);
-  const q = new URLSearchParams({ per_page: '100', order: 'newest', 'conditions[publication_date][gte]': since });
-  for (const a of agencies) q.append('conditions[agencies][]', a);
-  for (const t of ['RULE', 'PRORULE']) q.append('conditions[type][]', t);
-  for (const f of FIELDS) q.append('fields[]', f);
-  const res = await fetch(`${API}?${q}`);
-  if (!res.ok) throw new Error(`Federal Register API: ${res.status}`);
-  return ((await res.json()).results || []).map(normalizeRule);
+  const list = WATCH_LISTS[watchList] || WATCH_LISTS[DEFAULT_WATCH_LIST];
+  const batches = [];
+  if (list.cfr) {
+    for (const c of list.cfr) {
+      const cond = [['conditions[cfr][title]', String(c.title)], ...RULE_TYPES];
+      if (c.part) cond.push(['conditions[cfr][part]', String(c.part)]);
+      batches.push(query(cond, since));
+    }
+  } else {
+    batches.push(query([...agencies.map((a) => ['conditions[agencies][]', a]), ...RULE_TYPES], since));
+  }
+  if (list.presidential) {
+    batches.push(query([
+      ['conditions[type][]', 'PRESDOCU'],
+      ['conditions[presidential_document_type][]', 'proclamation'],
+      ['conditions[presidential_document_type][]', 'executive_order'],
+      ['conditions[term]', PRESIDENTIAL_TERMS],
+    ], since, ['excerpts']).then((docs) => docs.filter(isImmigrationPresidential)));
+  }
+  const seen = new Map();
+  for (const doc of (await Promise.all(batches)).flat()) {
+    // Coast Guard rules sit in 8 CFR only by accident of numbering; they are not immigration rules.
+    if ((doc.agencies || []).some((a) => a.slug === 'coast-guard')) continue;
+    if (!seen.has(doc.document_number)) seen.set(doc.document_number, doc);
+  }
+  return [...seen.values()].sort((a, b) => String(b.publication_date).localeCompare(String(a.publication_date)));
+}
+
+export function toRules(docs, watchList = DEFAULT_WATCH_LIST) {
+  const withTopics = (WATCH_LISTS[watchList] || WATCH_LISTS[DEFAULT_WATCH_LIST]).topics;
+  return docs.map((d) => {
+    const rule = normalizeRule(d);
+    return withTopics ? { ...rule, topics: topicsFor(rule) } : rule;
+  });
+}
+
+export async function fetchRules(settings, today = new Date()) {
+  return toRules(await fetchDocuments(settings, today), settings.watchList);
 }
 
 export async function ingest(rules) {
