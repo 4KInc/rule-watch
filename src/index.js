@@ -2,6 +2,7 @@ import ResolverModule from '@forge/resolver';
 import {
   assess, sortRows, summarize, keyDate, topicMatches, stageLinks, AGENCIES, STATUS, WATCH_LISTS, TOPICS,
 } from './core/rules.js';
+import { postFindingsFor } from './findings.js';
 import { moodLine } from './core/pulse.js';
 import { runDuePulse, requestPulse, hasRegsKey } from './pulse.js';
 import {
@@ -106,6 +107,13 @@ page.define('getOverview', async () => {
 });
 page.define('syncNow', async () => syncAll());
 page.define('refreshPulse', async ({ payload }) => requestPulse(String(payload.ruleId)));
+// After a work item is linked: post the key findings if there is a comment pulse, else ask for one.
+async function shareFindings(rule) {
+  try {
+    const { posted, proposalId } = await postFindingsFor(rule.id);
+    if (!posted && rule.docket && hasRegsKey()) await requestPulse(proposalId);
+  } catch (e) { console.warn(`key findings for ${rule.id}: ${e.message}`); }
+}
 page.define('createWorkItem', async ({ payload }) => {
   const rule = await getRule(String(payload.ruleId));
   if (!rule) throw new Error('Rule not found. Sync again.');
@@ -114,6 +122,7 @@ page.define('createWorkItem', async ({ payload }) => {
   try { await setRuleProperty(key, [rule.id], { asApp: true }); }
   catch (e) { console.warn(`rule property on ${key} not written: ${e.message}`); }
   await ingest([rule]); // the graph document now points at the work item
+  await shareFindings(rule);
   return { key };
 });
 page.define('linkWorkItem', async ({ payload }) => {
@@ -127,11 +136,12 @@ page.define('linkWorkItem', async ({ payload }) => {
   try { await setRuleProperty(key, [...new Set([...existing, rule.id])], { asApp: true }); }
   catch (e) { console.warn(`rule property on ${key} not written: ${e.message}`); }
   await ingest([rule]);
+  await shareFindings(rule);
   return { key };
 });
 // Get started tab: anyone can read; only Jira admins can change settings.
 const settingsView = async () => ({
-  settings: await getSettings(), agencyOptions: AGENCIES, pulseEnabled: hasRegsKey(),
+  settings: await getSettings(), agencyOptions: AGENCIES, pulseEnabled: hasRegsKey(), topicOptions: TOPICS.map(([name]) => name),
   watchLists: Object.fromEntries(Object.entries(WATCH_LISTS).map(([k, v]) => [k, { label: v.label, description: v.description }])), projects: await projectsForUser(),
   connected: Boolean(await getConnectionId()), sync: await getSync(), isAdmin: await isJiraAdmin(),
 });
@@ -185,7 +195,7 @@ export async function listRulesAction(payload = {}) {
     rules: rows.slice(0, 50).map((r) => ({
       id: r.id, title: r.title, agencies: r.agencies, topics: r.topics, type: r.type, status: r.status, reason: r.reason,
       keyDate: r.keyDate, daysLeft: r.daysLeft, owner: r.owner, workItems: r.workItems.map((w) => w.key), source: r.url,
-      commentsCount: r.commentsCount, commentMood: r.mood, finalizedAs: r.finalizedAs?.id || null, fromProposal: r.fromProposal?.id || null,
+      commentsCount: r.commentsCount, commentMood: r.mood, organizationsThatCommented: (r.pulse?.organizations?.list || []).map((o) => o.name), finalizedAs: r.finalizedAs?.id || null, fromProposal: r.fromProposal?.id || null,
     })),
     statuses: Object.values(STATUS),
     note: 'Status, dates and owners come from Rule Watch and Jira, not from AI. Owner is the assignee of the linked work item; null means nobody owns it yet. Topics mean the words appear in the rule title or summary, not that the rule applies to any client. commentMood is an AI estimate from a sample of public comments on Regulations.gov; always say so.',

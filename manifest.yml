@@ -76,7 +76,11 @@ modules:
         is the assignee of the linked work item; if owner is null, say nobody owns
         it yet. commentMood and the comment pulse (support, oppose, neutral, main
         reasons, top comments) are an AI estimate from a sample of public comments
-        on Regulations.gov: give the sample size and call it an estimate. When a
+        on Regulations.gov: give the sample size and call it an estimate.
+        pulse.organizations lists organizations found in the comment titles, with
+        each one's AI-estimated stance; name them with their stance and link, say
+        "letter attached" when attachmentOnly is true, and never guess a group's
+        position from its name. When a
         proposal has a final rule (finalizedAs or otherStage), you may compare the
         two agency summaries to say what the final rule kept or changed, quoting
         them; do not claim the comments caused a change. If something is not in
@@ -93,6 +97,7 @@ modules:
         - Which proposed immigration rules are still open for comment?
         - What is overdue or at risk, and which rules have no owner yet?
         - What are commenters saying about the PERM proposal, and is it final yet?
+        - Which organizations commented on the grace period proposal, and what did they ask?
       actions:
         - list-rules
         - explain-rule

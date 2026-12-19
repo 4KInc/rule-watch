@@ -48,8 +48,8 @@ export async function projectsForUser() {
   return ((await res.json()).values || []).map((p) => ({ id: p.id, key: p.key, name: p.name }));
 }
 
-async function taskTypeId(projectId) {
-  const res = await ok(await api.asUser().requestJira(route`/rest/api/3/issue/createmeta/${projectId}/issuetypes`), 'Read work types');
+async function taskTypeId(projectId, client = api.asUser()) {
+  const res = await ok(await client.requestJira(route`/rest/api/3/issue/createmeta/${projectId}/issuetypes`), 'Read work types');
   const body = await res.json();
   const types = (body.issueTypes || body.values || []).filter((t) => !t.subtask);
   // Prefer a plain work type: Task, then any standard-level type that is not an Epic.
@@ -60,9 +60,11 @@ async function taskTypeId(projectId) {
 const para = (...content) => ({ type: 'paragraph', content });
 const txt = (text, marks) => (marks ? { type: 'text', text, marks } : { type: 'text', text });
 
-// Creates the compliance work item as the current user, due on the rule's key date.
-export async function createWorkItem({ projectId, rule, due }) {
-  const issuetype = await taskTypeId(projectId);
+// Creates the compliance work item as the current user (or as the app, for auto-create),
+// due on the rule's key date.
+export async function createWorkItem({ projectId, rule, due, auto = false }) {
+  const client = auto ? api.asApp() : api.asUser();
+  const issuetype = await taskTypeId(projectId, client);
   if (!issuetype) throw new Error('This project has no work type you can create.');
   const description = {
     type: 'doc', version: 1,
@@ -72,7 +74,9 @@ export async function createWorkItem({ projectId, rule, due }) {
       para(txt(`Dates as published: ${rule.datesText || 'not stated'}`)),
       para(txt(rule.abstract || '')),
       para(txt('Source: '), txt(rule.url, [{ type: 'link', attrs: { href: rule.url } }])),
-      para(txt('Created by Rule Watch. Decide whether this rule affects our clients or us and what we do about it, then assign an owner.')),
+      para(txt(auto
+        ? 'Created automatically by Rule Watch because this new rule matches a watched topic. Nobody owns it yet: decide whether it affects our clients or us and what we do about it, then assign an owner.'
+        : 'Created by Rule Watch. Decide whether this rule affects our clients or us and what we do about it, then assign an owner.')),
     ],
   };
   const fields = {
@@ -80,10 +84,10 @@ export async function createWorkItem({ projectId, rule, due }) {
     issuetype: { id: issuetype },
     summary: `[${rule.agencies[0] || 'Federal Register'}] ${rule.title}`.slice(0, 250),
     description,
-    labels: ['rule-watch', ...(rule.topics || []).map((t) => `rw-${labelSlug(t)}`)],
+    labels: ['rule-watch', ...(auto ? ['rw-auto'] : []), ...(rule.topics || []).map((t) => `rw-${labelSlug(t)}`)],
   };
   if (due) fields.duedate = due.date;
-  let res = await api.asUser().requestJira(route`/rest/api/3/issue`, {
+  let res = await client.requestJira(route`/rest/api/3/issue`, {
     method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ fields }),
   });
   // Some projects refuse the due date (no "Schedule issues" permission, 403) or labels
@@ -92,7 +96,7 @@ export async function createWorkItem({ projectId, rule, due }) {
     const text = await res.text();
     if (!/duedate|labels/i.test(text)) throw new Error(`Create work item: ${res.status} ${text.slice(0, 300)}`);
     delete fields.duedate; delete fields.labels;
-    res = await api.asUser().requestJira(route`/rest/api/3/issue`, {
+    res = await client.requestJira(route`/rest/api/3/issue`, {
       method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ fields }),
     });
   }
@@ -128,4 +132,29 @@ export async function isJiraAdmin() {
   const res = await api.asUser().requestJira(route`/rest/api/3/mypermissions?permissions=ADMINISTER`);
   if (!res.ok) return false;
   return Boolean((await res.json()).permissions?.ADMINISTER?.havePermission);
+}
+
+// Keeps one Rule Watch comment on a work item, as an internal note (in a service space a plain
+// comment would be shown to the customer). Runs as the app. `prev` is what was stored last
+// time: { id, internal }. A comment from before notes were internal is replaced, not edited.
+const INTERNAL = [{ key: 'sd.public.comment', value: { internal: true } }];
+
+export async function upsertAppComment(issueKey, prev, body) {
+  const old = typeof prev === 'string' ? { id: prev, internal: false } : prev;
+  if (old?.id && old.internal) {
+    const res = await api.asApp().requestJira(route`/rest/api/3/issue/${issueKey}/comment/${old.id}`, {
+      method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ body }),
+    });
+    if (res.ok) return old;
+    if (res.status !== 404) await ok(res, 'Update key findings');
+  }
+  const res = await ok(await api.asApp().requestJira(route`/rest/api/3/issue/${issueKey}/comment`, {
+    method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ body, properties: INTERNAL }),
+  }), 'Add key findings');
+  const { id } = await res.json();
+  if (old?.id && !old.internal) {
+    const del = await api.asApp().requestJira(route`/rest/api/3/issue/${issueKey}/comment/${old.id}`, { method: 'DELETE' });
+    if (!del.ok && del.status !== 404) console.warn(`old public findings comment ${old.id} on ${issueKey} not removed: ${del.status}`);
+  }
+  return { id, internal: true };
 }

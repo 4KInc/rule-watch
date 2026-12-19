@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import {
-  Box, Button, Heading, Inline, Label, SectionMessage, Select, Spinner, Stack, Text, Textfield, Strong, xcss,
+  Box, Button, Checkbox, Heading, Inline, Label, SectionMessage, Select, Spinner, Stack, Text, Textfield, Strong, xcss,
 } from '@forge/react';
 import { invoke } from '@forge/bridge';
 
@@ -12,6 +12,8 @@ export function GetStarted() {
   const [list, setList] = useState(null);
   const [project, setProject] = useState(null);
   const [days, setDays] = useState('365');
+  const [autoOn, setAutoOn] = useState(false);
+  const [autoTopics, setAutoTopics] = useState([]);
   const [msg, setMsg] = useState(null);
   const [busy, setBusy] = useState(false);
 
@@ -23,6 +25,8 @@ export function GetStarted() {
     const p = d.projects.find((x) => x.id === d.settings.projectId);
     setProject(p ? { label: `${p.name} (${p.key})`, value: p.id } : null);
     setDays(String(d.settings.lookbackDays));
+    setAutoOn(Boolean(d.settings.autoCreate?.enabled));
+    setAutoTopics((d.settings.autoCreate?.topics || []).map((t) => ({ label: t, value: t })));
   };
   useEffect(() => { load().catch((e) => setMsg({ error: e.message })); }, []);
   if (!data) return msg?.error ? <SectionMessage appearance="error"><Text>{msg.error}</Text></SectionMessage> : <Spinner label="Loading" />;
@@ -30,9 +34,9 @@ export function GetStarted() {
   const save = async () => {
     setBusy(true); setMsg(null);
     try {
-      await invoke('saveSettings', { watchList: list?.value, agencies: agencies.map((a) => a.value), projectId: project?.value, lookbackDays: Number(days) });
+      await invoke('saveSettings', { watchList: list?.value, agencies: agencies.map((a) => a.value), projectId: project?.value, lookbackDays: Number(days), autoCreate: { enabled: autoOn, topics: autoTopics.map((t) => t.value) } });
       const r = await invoke('syncNow');
-      setMsg({ text: `Saved. Synced ${r.rules} rules${r.graph.connected ? ` and sent ${r.graph.accepted} to Teamwork Graph` : ''}.` });
+      setMsg({ text: `Saved. Synced ${r.rules} rules${r.graph.connected ? ` and sent ${r.graph.accepted} to Teamwork Graph` : ''}.${autoOn ? ' Auto-create is on: rules listed now are left alone; from the next sync, each new rule on a watched topic gets a work item.' : ''}` });
       await load();
     } catch (e) { setMsg({ error: e.message }); }
     setBusy(false);
@@ -60,6 +64,15 @@ export function GetStarted() {
         )}
         <Label labelFor="project">Default project for new work items</Label>
         <Box xcss={WIDE}><Select id="project" options={data.projects.map((p) => ({ label: `${p.name} (${p.key})`, value: p.id }))} value={project} onChange={setProject} placeholder="Pick a project" /></Box>
+        <Checkbox name="autoCreate" label="Create work items automatically for new rules" isChecked={autoOn} onChange={(e) => setAutoOn(e.target.checked)} />
+        {autoOn && (
+          <Stack space="space.100">
+            <Text size="small">Each daily sync opens an unassigned work item in the default project for every new rule on these topics (any topic, if none are picked), labelled rw-auto. Rules already listed are never created in bulk, and at most 10 are created per sync. Each still shows NEEDS OWNER until someone is assigned. If the rule has public comments, Rule Watch adds its key findings as a comment.</Text>
+            <Label labelFor="autoTopics">Topics to auto-create for</Label>
+            <Box xcss={WIDE}><Select id="autoTopics" isMulti options={data.topicOptions.map((t) => ({ label: t, value: t }))} value={autoTopics} onChange={setAutoTopics} placeholder="Any topic" /></Box>
+            {!project && <Text size="small">Pick a default project above: auto-create needs one.</Text>}
+          </Stack>
+        )}
         <Label labelFor="days">Look back (days, 30 to 365)</Label>
         <Box xcss={xcss({ width: '120px' })}><Textfield id="days" key={`d${data.settings.lookbackDays}`} type="number" defaultValue={days} onChange={(e) => setDays(e.target.value)} /></Box>
       </Stack>

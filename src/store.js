@@ -3,7 +3,7 @@
 import { kvs, WhereConditions } from '@forge/kvs';
 import { DEFAULT_AGENCIES, WATCH_LISTS, DEFAULT_WATCH_LIST } from './core/rules.js';
 
-const DEFAULT_SETTINGS = { watchList: DEFAULT_WATCH_LIST, agencies: DEFAULT_AGENCIES, lookbackDays: 365, projectId: null };
+const DEFAULT_SETTINGS = { watchList: DEFAULT_WATCH_LIST, agencies: DEFAULT_AGENCIES, lookbackDays: 365, projectId: null, autoCreate: { enabled: false, topics: [] } };
 
 export async function getSettings() {
   const s = { ...DEFAULT_SETTINGS, ...((await kvs.get('settings')) || {}) };
@@ -16,7 +16,16 @@ export async function saveSettings(s) {
     agencies: Array.isArray(s.agencies) && s.agencies.length ? s.agencies.slice(0, 8) : DEFAULT_AGENCIES,
     lookbackDays: Math.min(365, Math.max(30, Number(s.lookbackDays) || 365)),
     projectId: s.projectId ? String(s.projectId) : null,
+    autoCreate: {
+      enabled: Boolean(s.autoCreate?.enabled),
+      topics: Array.isArray(s.autoCreate?.topics) ? s.autoCreate.topics.map(String).slice(0, 15) : [],
+    },
   };
+  const before = await getSettings();
+  // Turning auto-create on, or changing what is watched, starts from what is listed now:
+  // the next sync remembers the current rules and creates nothing for them.
+  if ((clean.autoCreate.enabled && !before.autoCreate?.enabled) || clean.watchList !== before.watchList
+    || JSON.stringify(clean.agencies) !== JSON.stringify(before.agencies)) await kvs.delete('auto:seen');
   await kvs.set('settings', clean);
   return clean;
 }
@@ -49,6 +58,12 @@ export async function takePulseRequest() {
   await kvs.delete(first.key);
   return first.key.slice('pulsereq:'.length);
 }
+
+export const getAutoSeen = () => kvs.get('auto:seen');
+export const setAutoSeen = (ids) => kvs.set('auto:seen', ids);
+
+export const getFindingId = (issueKey, ruleId) => kvs.get(`finding:${issueKey}:${ruleId}`);
+export const setFindingId = (issueKey, ruleId, id) => kvs.set(`finding:${issueKey}:${ruleId}`, id);
 
 export async function getLinks(ruleId) { return (await kvs.get(`links:${ruleId}`)) || []; }
 export async function addLink(ruleId, issueKey) {

@@ -135,7 +135,7 @@ export function topComments(classified, n = 4) {
   }));
 }
 
-export function summarizePulse({ total, classified, themes, docket, at }) {
+export function summarizePulse({ total, classified, themes, docket, at, organizations = null }) {
   const counts = { ADOPT: 0, CHANGE_OR_WITHDRAW: 0, NEITHER: 0, BLOCKED: 0 };
   for (const c of classified) counts[c.label || 'BLOCKED'] += 1;
   const judged = counts.ADOPT + counts.CHANGE_OR_WITHDRAW + counts.NEITHER;
@@ -152,6 +152,7 @@ export function summarizePulse({ total, classified, themes, docket, at }) {
     campaigns: classified.filter((c) => c.duplicates > 0).length,
     themes: themes || { change: [], adopt: [] },
     themesMissing: !themes,
+    organizations,
     top: topComments(classified),
     // The whole sample, so anyone can check a label against the comment. No names.
     sample: classified.map((c) => ({ id: c.id, label: c.label || 'BLOCKED', why: c.why || null, organization: c.organization || null, excerpt: clip(c.text, 240) })),

@@ -22,12 +22,13 @@ Immigration firms come first. Other firms (employment, securities, banking, comp
 | **Who it is for** | Immigration law firms and in-house immigration teams first. Any other law firm or compliance team through **Pick agencies**: up to 8 of 25 agencies, for example Labor, EEOC and NLRB for employment; SEC, CFTC, CFPB and OCC for securities and banking; FTC and FCC; Commerce, BIS and OFAC for trade; EPA, FDA and HHS |
 | **The question it answers** | "Which new rules bite soon, which visa types do they touch, and who at the firm owns each one?" Not a feed or a newsletter: each rule's status comes from the Jira work that answers it |
 | **What it watches (immigration)** | DHS and USCIS rules (8 CFR), Labor's H-1B wage and PERM rules (20 CFR 655, 656), State Department visa rules (22 CFR 41, 42, 62), and presidential proclamations and orders on entry and visas. Final and proposed rules, one year back |
-| **What the public said** | For each proposal with comments: the count (fact, from Regulations.gov), support / oppose / neutral and the main reasons (AI estimate on a sample of 40, labelled as one), comments to read first, and the final rule it became, if any |
+| **What the public said** | For each proposal with comments: the count (fact, from Regulations.gov), support / oppose / neutral and the main reasons (AI estimate on a sample of 40, labelled as one), which organizations commented and what they asked, comments to read first, and the final rule it became, if any. The same findings are posted to the rule's Jira work item as an internal note |
+| **Work items** | One click per rule, or automatic: with **auto-create** on, each new rule on the topics you pick gets an unassigned work item in your default project. It still shows NEEDS OWNER until someone is assigned |
 | **What a person still decides** | Whether a rule affects a client and what to do. An attorney writes that in the work item; Rule Watch tracks the date, the topics and the owner. It is not legal advice |
 | **Data** | Real documents from the Federal Register API, refreshed daily. No sample data in the app |
 | **Who decides the status** | Plain code, from the rule's published dates and the linked work item. AI explains; it never sets a date or a status |
 | **Who owns a rule** | The assignee of its Jira work item, and nobody else. No work item or no assignee means **NEEDS OWNER** |
-| **Where it runs** | Entirely on Atlassian (Forge). No server of ours; the only outside call is to the public Federal Register API |
+| **Where it runs** | Entirely on Atlassian (Forge). No server of ours. Outside calls go only to two public government APIs, the Federal Register and Regulations.gov; the comment labels come from an Atlassian-hosted model (Forge LLM) |
 
 ## The problem
 
@@ -57,8 +58,8 @@ Take the PERM proposal from the page above, published by the Department of Labor
 2. **Dated.** It is a proposed rule, so its key date is the comment deadline: **2027-01-19**.
 3. **Tagged.** Its title and summary mention labor certification and prevailing wages, so it gets the topics **PERM / green card** and **Wages**. A topic is a word match, not a claim about any client.
 4. **Flagged.** With no work item it shows **NEEDS OWNER**: "No work item yet; comments close in 31 days."
-5. **Owned.** One click on **Create work item** made CLSD-22, due 2027-01-19, labelled `rw-perm-green-card` and `rw-wages`, with the summary and source in the description. Once an attorney is assigned, the owner column shows them; within 30 days of the deadline an open item turns **AT RISK**, and resolving it turns the rule **DONE**.
-6. **Visible where people work.** The work item shows the rule in its own panel:
+5. **Owned.** One click on **Create work item** made CLSD-22 (with auto-create on, a new rule gets its work item at the next daily sync), due 2027-01-19, labelled `rw-perm-green-card` and `rw-wages`, with the summary and source in the description. Once an attorney is assigned, the owner column shows them; within 30 days of the deadline an open item turns **AT RISK**, and resolving it turns the rule **DONE**.
+6. **Visible where people work.** Rule Watch adds the comment findings to the work item as an internal note (see *Key findings on the work item* below), and the work item shows the rule in its own panel:
 
    ![The Federal rule panel on CLSD-22: NEEDS OWNER, comments close 2027-01-19, topics PERM / green card and Wages, with the topic labels on the work item](docs/images/work-item-panel.png)
 
@@ -106,27 +107,33 @@ For each proposal with comments, Rule Watch shows:
 | **Comment count** | The Federal Register's link to the Regulations.gov docket | Fact |
 | **Support / oppose or ask for changes / neutral** | 40 comments read from Regulations.gov, spread across the whole docket, each labelled by an Atlassian-hosted model (Forge LLM) | **AI estimate on a sample**, always shown as one, with the sample size |
 | **Main reasons on each side** | The same model, from the same sample, up to 3 per side | AI summary |
+| **Organizations that commented** | Comment titles across the docket, up to 5,000 ("Comment from American Immigration Council"); a list of about 45 well-known immigration, employer, university and labor groups is shown first. Each one's own comment is read, and its position labelled like any other, or shown as "letter attached" when the text only points to a file | Fact (who commented), AI label (what they asked) |
 | **Comments to read first** | The two strongest letters on each side: organizations first, then letters that stand for many identical copies, then the longest; each with an excerpt and a link | Fact (the comments), ordering by plain rule |
 | **What happened next** | A proposal and its final rule share a Regulation Identifier Number, so Rule Watch can show "finalized as 2026-25225 on 2026-12-11" | Fact |
 
-The model is asked one narrow question per comment: what does it ask the agency to do with this proposal? **Adopt** means it supports the proposal, or asks the agency to go further in the same direction. **Change or withdraw** means it opposes any part, or asks to delay, narrow, exempt or revise it; a comment that backs one part and fights another counts here. **Neither** means it doesn't say what should happen to the proposal. General views on immigration that don't address the proposal count here, so the model never guesses a position from someone's politics. The model runs at temperature 0, so the same comment gets the same answer. It replies with a label and a reason under 12 words, which is stored with the comment ID and an excerpt, so anyone can check a label against the comment. It never sets a rule's date, status or owner. When Atlassian's moderation refuses a comment, it is counted as "not classified", not guessed. Individual commenters are never named.
+The model is asked one narrow question per comment: what does it ask the agency to do with this proposal? **Adopt** means it supports the proposal, or asks the agency to go further in the same direction. **Change or withdraw** means it opposes any part, or asks to delay, narrow, exempt or revise it; a comment that backs one part and fights another counts here. **Neither** means it doesn't say what should happen to the proposal. General views on immigration that don't address the proposal count here, so the model never guesses a position from someone's politics. The model runs at temperature 0, so the same comment gets the same answer. It replies with a label and a reason under 12 words, which is stored with the comment ID and an excerpt, so anyone can check a label against the comment. It never sets a rule's date, status or owner. When Atlassian's moderation refuses a comment, it is counted as "not classified", not guessed. Individual commenters are never named in the pulse. The organizations list uses the name each comment was filed under, so a person who filed under a company name appears as that company; the link lets you check. The model is told never to guess a group's position from its name.
 
 The agent can then answer "what are commenters saying about the PERM proposal, and is it final yet?". For a proposal that became final, it compares the two agency summaries and says what the final rule kept or changed, quoting them; it does not claim the comments caused the change.
 
-**First real run (dev site, 19 Dec 2026):**
+### Key findings on the work item
 
-Every open or recently closed immigration proposal with comments, 40 comments each:
+When a rule has a work item and a pulse, Rule Watch posts one comment on that work item and keeps it up to date: the comment count, the AI estimate with its sample size, the main reasons on each side, the organizations that commented with a link to each letter and what it asked, and whether the proposal became final. In a service space the comment is an **internal note**, so customers never see it. It ends by saying the figures are AI estimates and that Rule Watch never sets the status, date or owner. A final rule's work item gets the findings from the proposal it came from.
+
+On the PERM proposal on 19 Dec 2026 the scan read all 1,146 comment titles and found 7 organizations, among them Dhani Law, Immigration Law of Montana and Phelps Health. Four of the seven ask the Department of Labor to keep nurses on Schedule A; Immigration Law of Montana asks to keep the sheepherder procedure for rural employers. On the grace-period proposal it read 4,690 titles and found 68, including the Catholic Legal Immigration Network, the National Association of Manufacturers, the AFL-CIO, the Society for Human Resource Management and the Economic Policy Institute. All five filed their positions as attached letters, so Rule Watch shows "letter attached" for them, with the link, rather than guessing.
+
+**Results on 19 Dec 2026, dev site, 40 comments each, with the labelling rules above:**
 
 | Proposal | Comments on Regulations.gov | Change or withdraw | Adopt | Neither | What happened next |
 |---|---|---|---|---|---|
-| Grace period ([2026-18631](https://www.federalregister.gov/d/2026-18631)) | 34,301 | 30 | 8 | 2 | Not final yet |
-| H-1B fee ([2026-17324](https://www.federalregister.gov/d/2026-17324)) | 11,707 | 24 | 16 | 0 | Not final yet |
-| OPT fees ([2026-20660](https://www.federalregister.gov/d/2026-20660)) | 8,767 | 31 | 8 | 1 | Not final yet |
-| Wages ([2026-06017](https://www.federalregister.gov/d/2026-06017)) | 1,298 | 21 | 16 | 3 | Finalized as [2026-25225](https://www.federalregister.gov/d/2026-25225), effective 2027-02-09 |
-| PERM ([2026-23370](https://www.federalregister.gov/d/2026-23370)) | 1,146 | 26 | 10 | 4 | Comments open until 2027-01-19 |
-| Premium processing ([2026-25482](https://www.federalregister.gov/d/2026-25482)) | 47 | 33 | 4 | 3 | Comments open until 2027-02-16 |
+| Grace period ([2026-18631](https://www.federalregister.gov/d/2026-18631)) | 34,301 | 30 | 7 | 3 | Not final yet |
+| H-1B fee ([2026-17324](https://www.federalregister.gov/d/2026-17324)) | 11,707 | 24 | 13 | 3 | Not final yet |
+| OPT fees ([2026-20660](https://www.federalregister.gov/d/2026-20660)) | 8,767 | 30 | 10 | 0 | Not final yet |
+| Asylum work permits ([2026-03595](https://www.federalregister.gov/d/2026-03595)) | 7,108 | 37 | 0 | 3 | Not final yet |
+| Naturalization fee ([2026-12542](https://www.federalregister.gov/d/2026-12542)) | 2,248 | 37 | 2 | 1 | Not final yet |
+| Wages ([2026-06017](https://www.federalregister.gov/d/2026-06017)) | 1,298 | 22 | 13 | 5 | Finalized as [2026-25225](https://www.federalregister.gov/d/2026-25225), effective 2027-02-09 |
+| PERM ([2026-23370](https://www.federalregister.gov/d/2026-23370)) | 1,146 | 27 | 9 | 4 | Comments open until 2027-01-19 |
 
-Comment totals are what Regulations.gov had posted that day, so they can differ slightly from the Federal Register's count. Atlassian's moderation refused a batch of 10 comments as "Politics" on two of these dockets; Rule Watch then sent each of those comments alone, and every one was labelled (0 not classified). The summary of reasons for the H-1B fee docket was refused outright, so that card says so instead of showing reasons.
+Comment totals are what Regulations.gov had posted that day, so they can differ slightly from the Federal Register's count. Atlassian's moderation sometimes refuses a batch of 10 comments as "Politics" (it did on 2 of 7 runs here); Rule Watch then sends each of those comments alone, and in these runs every one was labelled (0 not classified). If the summary of reasons is refused, Rule Watch retries it from the per-comment reasons, and says so on the card if that fails too.
 
 ## Architecture
 
@@ -135,9 +142,11 @@ flowchart TD
     FR["Federal Register API<br/>(public, daily)"] -->|"immigration: 8 CFR, 20 CFR 655/656,<br/>22 CFR 41/42/62, proclamations"| SYNC
 
     subgraph Forge["Rule Watch on Forge"]
-        SYNC["Daily sync<br/>(scheduledTrigger)"] --> CORE["Date, status and topic logic<br/>(plain code, 36 tests)"]
+        SYNC["Daily sync<br/>(scheduledTrigger)"] --> CORE["Date, status and topic logic<br/>(plain code, 42 tests)"]
         CORE --> KVS[("Forge KVS<br/>rules, links, settings, pulses")]
         PULSE["Comment pulse job<br/>(scheduledTrigger, every 5 min)"] --> KVS
+        PULSE -->|"Key findings<br/>(internal note)"| JIRA
+        SYNC -->|"auto-create<br/>(opt-in)"| JIRA
         PAGE["Rule Watch page<br/>(jira:globalPage)"]
         PANEL["Federal rule panel<br/>(jira:issuePanel)"]
         ADMIN["Get started / settings<br/>(jira:adminPage)"]
@@ -164,34 +173,36 @@ flowchart TD
 | Atlassian piece | Use in Rule Watch |
 |---|---|
 | `graph:connector` (Teamwork Graph) | Every rule is ingested as a document, so Rovo Search finds it and Rovo Chat can quote its dates |
-| `scheduledTrigger` | Daily sync from the Federal Register; comment pulse every five minutes (one proposal per run: requested ones first, then open comment periods, then the most commented) |
-| `llm` (Forge LLM, Claude Sonnet 5.5) | Labels each sampled comment's stance and summarizes the main reasons. The only place AI writes data in Rule Watch, and it is labelled as an estimate |
+| `scheduledTrigger` | Daily sync from the Federal Register, which also opens work items for new rules when auto-create is on; comment pulse every five minutes (one proposal per run: requested ones first, then open comment periods, then the most commented) |
+| `llm` (Forge LLM, Claude Sonnet 5.5) | Labels each sampled comment's stance and each organization's comment, and summarizes the main reasons. The only place AI writes data in Rule Watch, and it is labelled as an estimate |
 | `jira:globalPage` | The Rule Watch page: every rule, its status, key date, work item and owner, plus a *Get started* tab |
 | `jira:issuePanel` | The rule on its work item |
-| `jira:adminPage` | Connector status, watch list (Immigration or Pick agencies), the agencies to pick, default project and look-back window (only Jira admins can save) |
+| `jira:adminPage` | Connector status, watch list (Immigration or Pick agencies), the agencies to pick, default project, auto-create and its topics, and look-back window (only Jira admins can save) |
 | `rovo:agent` + 2 `action`s | *Regulatory Change Analyst*: answers from `list-rules` and `explain-rule`, both read-only |
 | `rovo:mcp` | The same two actions for outside AI clients. Tested with Claude Code on 18 Dec 2026: the answers matched the page |
+| Jira comments | One Key findings internal note per linked work item, edited in place on each refresh |
 | Forge KVS | Rules, rule-to-work-item links, settings, comment pulses |
 
-Work items are created and read as the signed-in user, so Rule Watch only shows work items that person can see.
+Work items are created and read as the signed-in user, so Rule Watch only shows work items that person can see. The two exceptions run as the app, because no one is signed in: auto-created work items (labelled `rw-auto`, with a line in the description saying so) and the Key findings note.
 
 ## Proof you can check
 
 - **Real data only.** Every rule on the page links to its Federal Register source. The screenshots above are from a live Jira site on 19 Dec 2026.
-- **`npm test`: 36 tests** run against two saved Federal Register API responses:
+- **`npm test`: 42 tests** run against two saved Federal Register API responses:
   - the immigration watch list, one year to 19 Dec 2026 (62 documents). The tests check the PERM comment deadline, the wage rule's effective date, the grace-period, OPT-fee and H-1B-fee topics, that the H-1B proclamation is kept while holiday proclamations are not, and that USCIS rules show as DHS, as the Federal Register files them;
   - 13 CFPB and OCC rules, Sep to Dec 2026, for the Pick agencies list, including the Regulation X case above;
-  - plus the comment pulse logic: how the sample is spread over a docket, parsing the model's answers (malformed answers stay unclassified), the counts and percentages, that individuals are never named, which proposals run first, and that the wage proposal links to its final rule.
+  - plus the comment pulse logic: how the sample is spread over a docket, parsing the model's answers (malformed answers stay unclassified), the counts and percentages, that individuals are never named, which proposals run first, that the wage proposal links to its final rule, which comment titles count as organizations ("SUNRISE MEDICAL" does, "ASHWIN KUMAR Suresh" does not), and that auto-create never opens work items in bulk.
 - **Every comment label can be checked, and the labels repeat.** The stored sample keeps each comment's ID, label, the model's reason and an excerpt, and the `explain-rule` action (agent and MCP) returns all of it. We read every label in three samples (grace period, H-1B fee, premium processing; 120 comments) against the comment text on 19 Dec 2026. That review is why the rules above exist: the first version let the model count comments that attacked the H-1B program in general, without mentioning the proposal, as support. The labelling rules now count those as neither. After that change, two runs of the PERM docket five minutes apart labelled the 35 comments that appeared in both samples identically (35 of 35). The other 5 differed only because the docket's comment pages had shifted between runs.
 - **Same answer everywhere.** The page, the work item panel, the Rovo agent and the MCP tools all read the same stored rules and the same status logic, so they cannot disagree.
 
 ## Try it
 
 1. Install the app with the link above, on a Jira site where you are an organization admin.
-2. Open **Apps → Rule Watch** and press **Sync now**. A year of immigration rules appears at once, even before the connector is connected. Pick a topic such as H-1B to filter. (To watch financial regulators instead, change the watch list on the *Get started* tab.)
-3. Pick a project, press **Create work item** on a rule, assign it, and watch the status change. Open the work item and click **Federal rule** under its title to see the panel. If that button is missing, Jira is not offering app panels in that space (on our free test site they appeared in a Customer Service Management space but not in its default Jira Service Management space); pick a different project for new work items. The Rules page works either way.
-4. Connect the connector for Rovo: admin.atlassian.com → Connectors → Add connector → *Federal Register (Rule Watch)* → name it → Connect.
-5. Ask Rovo, or pick the *Regulatory Change Analyst* agent: "Which H-1B rules have a deadline in the next 90 days, and who owns them?" or "Which proposed immigration rules are still open for comment?"
+2. Open **Apps → Rule Watch** and press **Sync now**. A year of immigration rules appears at once, even before the connector is connected. Pick a topic such as H-1B to filter. (For another practice area, switch the watch list to **Pick agencies** on the *Get started* tab and choose up to 8 agencies.)
+3. Pick a project, press **Create work item** on a rule, assign it, and watch the status change. Its Key findings internal note appears on the work item within a few minutes if the rule has public comments. Open the work item and click **Federal rule** under its title to see the panel. If that button is missing, Jira is not offering app panels in that space (on our free test site they appeared in a Customer Service Management space but not in its default Jira Service Management space); pick a different project for new work items. The Rules page works either way.
+4. Optional: on *Get started*, pick a default project, tick **Create work items automatically for new rules** and choose topics. Rules already listed are left alone; from the next sync, each new rule on those topics gets a work item.
+5. Connect the connector for Rovo: admin.atlassian.com → Connectors → Add connector → *Federal Register (Rule Watch)* → name it → Connect.
+6. Ask Rovo, or pick the *Regulatory Change Analyst* agent: "Which H-1B rules have a deadline in the next 90 days, and who owns them?" or "Which proposed immigration rules are still open for comment?"
 
 ### From an outside AI client (MCP)
 
@@ -212,13 +223,15 @@ forge deploy -e development
 forge install -e development --site <your-site>.atlassian.net --product jira
 ```
 
-Code layout: `src/core/rules.js` (dates and statuses, no I/O), `src/core/pulse.js` (comment sampling, prompts, parsing and counts, no I/O), `src/pulse.js` (Regulations.gov and Forge LLM calls), `src/sync.js` (Federal Register fetch and Teamwork Graph ingest), `src/jira.js` (work items), `src/store.js` (KVS), `src/index.js` (resolvers and actions), `src/frontend/` (UI Kit page, panel, settings).
+Code layout: `src/core/rules.js` (dates and statuses, no I/O), `src/core/pulse.js` (comment sampling, prompts, parsing and counts, no I/O), `src/core/orgs.js`, `src/core/findings.js` and `src/core/auto.js` (organizations, the Key findings note, which rules to auto-create; no I/O), `src/findings.js` and `src/auto.js` (posting them), `src/pulse.js` (Regulations.gov and Forge LLM calls), `src/sync.js` (Federal Register fetch and Teamwork Graph ingest), `src/jira.js` (work items), `src/store.js` (KVS), `src/index.js` (resolvers and actions), `src/frontend/` (UI Kit page, panel, settings).
 
 ## Limits
 
 - Rule Watch tracks dates, topics and ownership; it does not tell you whether a rule affects a client or what it requires, and it is not legal advice. An attorney decides that in the work item. Topics are word matches, so a rule can mention H-1B without changing H-1B practice. Agency filters on the Pick agencies list are coarse: a bank supervised by the OCC sees every OCC rule.
-- The comment pulse is an estimate from 40 comments, not a count of the whole docket; with 40 comments, any percentage can be off by about 15 points either way. It reads the comment text only, not attached files (a comment that is only "see attached" is neutral). Copies of a form letter are counted once, as Regulations.gov posts them. Some comments may be refused by Atlassian's AI moderation and are shown as not classified. It shows what commenters asked for, not whether the agency listened.
-- The AI part costs money: Forge LLM usage is billed to the app developer (a few cents per proposal), and free apps are limited to $1 of usage per hour, so one proposal runs every five minutes.
+- The comment pulse is an estimate from 40 comments, not a count of the whole docket; with 40 comments, any percentage can be off by about 15 points either way. The 40 comments are re-read on each run, so on a busy docket a few of them change as new comments are posted. It reads the comment text only, not attached files (a comment that is only "see attached" is neutral). Copies of a form letter are counted once, as Regulations.gov posts them. Some comments may be refused by Atlassian's AI moderation and are shown as not classified. It shows what commenters asked for, not whether the agency listened.
+- The organizations list comes from comment titles, so it finds only commenters who filed under an organization's name, in up to 5,000 titles per docket (the first 2,500 and the latest 2,500 on very large dockets). Most large groups file their position as an attached letter, which Rule Watch does not read; it shows "letter attached" with the link.
+- Auto-create opens at most 10 work items per sync and never for rules already listed when it was turned on, so turning it on does not flood a project. It runs as the app, so the work items show Rule Watch as reporter.
+- The AI part costs money: Forge LLM usage is billed to the app developer, and free apps have an hourly usage limit, so the job runs one proposal every five minutes. A closed comment period is not re-read once it has a pulse; an open one is refreshed at most once a day unless someone presses Refresh.
 - Only what the Federal Register publishes. USCIS Policy Manual updates, policy alerts, form edition changes, the Visa Bulletin and court orders are not in it, so they are not in Rule Watch.
 - The Federal Register files most USCIS rules under DHS, so they show as DHS. A few non-immigration rules amend 8 CFR (a port of entry, an airport designation) and appear too.
 - Presidential proclamations carry no date in the Federal Register metadata, so they show NO DATE; when one applies is in its text.

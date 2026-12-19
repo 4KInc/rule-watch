@@ -6,7 +6,9 @@ import {
   SAMPLE_SIZE, PAGE_SIZE, BATCH, SYSTEM_PROMPT, pagePlan, spread, stancePrompt, themesPrompt,
   replyText, parseLabels, parseThemes, summarizePulse, pulseTargets,
 } from './core/pulse.js';
+import { findOrganizations, attachmentOnly, positionInLetter } from './core/orgs.js';
 import { getRules, getRule, getPulse, savePulse, addPulseRequest, takePulseRequest } from './store.js';
+import { postFindingsFor } from './findings.js';
 
 const REGS = 'https://api.regulations.gov/v4';
 const MODEL = 'claude-sonnet-5-5';
@@ -48,7 +50,43 @@ async function sampleComments(documentId) {
     const a = (await regs(`/comments/${id}`)).data?.attributes || {};
     return { id, text: a.comment || '', organization: a.organization || null, duplicates: Number(a.duplicateComments) || 0 };
   });
-  return { total, comments: details };
+  return { total, objectId, comments: details };
+}
+
+const ORG_TITLE_PAGES = 10; // 250 titles a page, from each end of the docket
+const ORG_DETAILS = 15;
+
+// Scans comment titles ("Comment from …") for organizations, reads up to 15 of their
+// comments, and labels them like the sample. Titles only: no personal names are kept.
+async function scanOrganizations(rule, objectId, total) {
+  const totalPages = Math.min(20, Math.ceil(total / PAGE_SIZE));
+  const list = (p, sort) => regs('/comments', { 'filter[commentOnId]': objectId, 'page[size]': PAGE_SIZE, 'page[number]': p, sort });
+  const asc = Array.from({ length: Math.min(ORG_TITLE_PAGES, totalPages) }, (_, i) => [i + 1, 'postedDate']);
+  const desc = total > ORG_TITLE_PAGES * PAGE_SIZE
+    ? Array.from({ length: Math.min(ORG_TITLE_PAGES, totalPages) }, (_, i) => [i + 1, '-postedDate']) : [];
+  const pages = await mapLimit([...asc, ...desc], 3, ([p, sort]) => list(p, sort).catch(() => ({ data: [] })));
+  const items = new Map();
+  for (const pg of pages) for (const c of pg.data || []) if (!c.attributes?.withdrawn) items.set(c.id, { id: c.id, title: c.attributes?.title });
+  const found = findOrganizations([...items.values()]);
+  const top = found.slice(0, ORG_DETAILS);
+  const details = await mapLimit(top, 5, async (o) => {
+    const a = (await regs(`/comments/${o.id}`).catch(() => ({}))).data?.attributes || {};
+    return { ...o, text: a.comment || '', attachmentOnly: attachmentOnly(a.comment) };
+  });
+  const readable = details.filter((d) => !d.attachmentOnly);
+  const labels = [];
+  for (let i = 0; i < readable.length; i += BATCH) labels.push(...(await classify(rule, readable.slice(i, i + BATCH))));
+  const byId = Object.fromEntries(readable.map((d, i) => [d.id, labels[i]]));
+  return {
+    scanned: items.size,
+    found: found.length,
+    more: Math.max(0, found.length - top.length),
+    list: details.map((d) => {
+      const label = byId[d.id]?.label || null;
+      const inLetter = positionInLetter({ ...d, label });
+      return { id: d.id, name: d.name, filedAs: d.filedAs, known: d.known, attachmentOnly: inLetter, label: inLetter ? null : label, why: inLetter ? null : byId[d.id]?.why || null };
+    }),
+  };
 }
 
 async function ask(content, maxTokens = 2500) {
@@ -70,7 +108,7 @@ async function classify(rule, batch) {
 export async function runPulse(ruleId) {
   const rule = await getRule(ruleId);
   if (!rule?.docket?.documentId) return null;
-  const { total, comments } = await sampleComments(rule.docket.documentId);
+  const { total, objectId, comments } = await sampleComments(rule.docket.documentId);
   const batches = [];
   for (let i = 0; i < comments.length; i += BATCH) batches.push(comments.slice(i, i + BATCH));
   const labels = (await mapLimit(batches, 2, (b) => classify(rule, b))).flat();
@@ -83,9 +121,13 @@ export async function runPulse(ruleId) {
       try { themes = parseThemes(await ask(themesPrompt(rule, judged, { fromReasons: true }), 1500)); } catch (e2) { console.warn(`themes refused again: ${e2.message}`); }
     }
   }
-  const pulse = summarizePulse({ total, classified, themes, docket: rule.docket, at: new Date().toISOString() });
+  let organizations = null;
+  try { organizations = await scanOrganizations(rule, objectId, total); } catch (e) { console.warn(`organization scan failed: ${e.message}`); }
+  const pulse = summarizePulse({ total, classified, themes, docket: rule.docket, at: new Date().toISOString(), organizations });
   await savePulse(rule.id, pulse);
   console.log('pulse', JSON.stringify({ rule: rule.id, total, sampled: pulse.sampled, counts: pulse.counts }));
+  if (organizations) console.log('pulse orgs', rule.id, JSON.stringify({ scanned: organizations.scanned, found: organizations.found, known: organizations.list.filter((o) => o.known).map((o) => o.name) }));
+  try { await postFindingsFor(rule.id); } catch (e) { console.warn(`key findings not posted: ${e.message}`); }
   console.log('pulse labels', rule.id, classified.map((c) => `${c.id.split('-').pop()}:${(c.label || 'B')[0]}`).join(' '));
   return pulse;
 }

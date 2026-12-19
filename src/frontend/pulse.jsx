@@ -36,6 +36,21 @@ export function PulseCard({ row, compact = false }) {
               {p.themes.adopt.length > 0 && <Text size="small"><Strong>Main support:</Strong> {p.themes.adopt.join(' · ')}</Text>}
             </Stack>
           )}
+          {p.organizations?.list?.length > 0 && (
+            <Stack space="space.050">
+              <Text size="small"><Strong>Organizations that commented</Strong>{p.organizations.scanned < p.totalComments ? ` (found in ${n(p.organizations.scanned)} of ${n(p.totalComments)} comment titles)` : ''}:</Text>
+              {p.organizations.list.slice(0, compact ? 6 : 15).map((o) => (
+                <Inline key={o.id} space="space.075" alignBlock="center" shouldWrap>
+                  {o.attachmentOnly ? <Lozenge>Letter attached</Lozenge> : <Lozenge appearance={LABEL[o.label || 'BLOCKED'][1]}>{LABEL[o.label || 'BLOCKED'][0]}</Lozenge>}
+                  <Link href={`https://www.regulations.gov/comment/${o.id}`} openNewTab>{o.name}</Link>
+                  {o.known && <Lozenge appearance="new">well-known group</Lozenge>}
+                  {!compact && o.why && !o.attachmentOnly && <Text size="small">{o.why}</Text>}
+                </Inline>
+              ))}
+              {(p.organizations.more > 0 || (compact && p.organizations.list.length > 6)) && <Text size="small">…and more organizations; the Key findings comment on the work item lists them.</Text>}
+            </Stack>
+          )}
+          {p.organizations && p.organizations.list.length === 0 && <Text size="small">No organizations found in {n(p.organizations.scanned)} comment titles.</Text>}
           {!compact && p.top.length > 0 && (
             <Stack space="space.050">
               <Text size="small"><Strong>Comments to read first</Strong> (organizations, letters with many identical copies, then the longest):</Text>

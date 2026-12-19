@@ -1,0 +1,53 @@
+// The "Key findings" comment Rule Watch keeps on a rule's work item, as Atlassian Document
+// Format. Pure: built from the stored rule, comment pulse and stage links.
+import { STANCE_LABEL } from './pulse.js';
+
+const t = (text, marks) => (marks ? { type: 'text', text, marks } : { type: 'text', text });
+const link = (text, href) => t(text, [{ type: 'link', attrs: { href } }]);
+const strong = (text) => t(text, [{ type: 'strong' }]);
+const para = (...content) => ({ type: 'paragraph', content: content.filter(Boolean) });
+const heading = (text) => ({ type: 'heading', attrs: { level: 3 }, content: [t(text)] });
+const bullets = (items) => ({ type: 'bulletList', content: items.map((c) => ({ type: 'listItem', content: [para(...c)] })) });
+
+export const FINDINGS_MARK = 'Rule Watch key findings';
+
+export function orgStance(o) {
+  if (o.attachmentOnly) return 'position is in an attached letter';
+  return (STANCE_LABEL[o.label] || 'Not classified').toLowerCase();
+}
+
+export function findingsDoc({ rule, pulse, stage = {}, today }) {
+  const content = [heading(`${FINDINGS_MARK}: public comments`)];
+  const total = pulse.totalComments ?? 0;
+  content.push(para(
+    strong(`${total.toLocaleString('en-US')} public comments`), t(' on Regulations.gov '),
+    pulse.url ? link('(read them)', pulse.url) : null,
+    t(pulse.sampled ? `. AI estimate from ${pulse.sampled}: ${pulse.percent.oppose}% oppose or ask for changes, ${pulse.percent.support}% support, ${pulse.percent.neutral}% neutral or unclear.` : '.'),
+  ));
+  const th = pulse.themes || { change: [], adopt: [] };
+  if (th.change.length) content.push(para(strong('Main objections: '), t(th.change.join(' · '))));
+  if (th.adopt.length) content.push(para(strong('Main support: '), t(th.adopt.join(' · '))));
+
+  const orgs = pulse.organizations;
+  if (orgs?.list?.length) {
+    const scope = orgs.scanned < total ? ` (found in ${orgs.scanned.toLocaleString('en-US')} of ${total.toLocaleString('en-US')} comment titles)` : '';
+    content.push(para(strong(`Organizations that commented${scope}:`)));
+    content.push(bullets(orgs.list.map((o) => [
+      link(o.name, `https://www.regulations.gov/comment/${o.id}`),
+      t(o.known ? ' (well-known group)' : ''),
+      o.filedAs && o.filedAs !== o.name ? t(` (filed as "${o.filedAs}")`) : null,
+      t(`: ${orgStance(o)}`),
+      o.why && !o.attachmentOnly ? t(`. ${o.why}`) : null,
+    ])));
+    if (orgs.more > 0) content.push(para(t(`…and ${orgs.more} more organizations in the scanned titles.`)));
+  } else if (orgs) {
+    content.push(para(t(`No organizations found in ${orgs.scanned.toLocaleString('en-US')} comment titles.`)));
+  }
+
+  if (stage.finalizedAs) content.push(para(strong('What happened next: '), t('finalized as '), link(stage.finalizedAs.id, stage.finalizedAs.url), t(` on ${stage.finalizedAs.publishedOn}.`)));
+  else if (stage.fromProposal) content.push(para(strong('Came from: '), t('proposal '), link(stage.fromProposal.id, stage.fromProposal.url), t(` (${stage.fromProposal.publishedOn}); the comments above were filed on it.`)));
+  else if (rule.type === 'Proposed Rule') content.push(para(strong('What happened next: '), t('not final yet.')));
+
+  content.push(para(t(`Posted by Rule Watch from public Regulations.gov data on ${today}, and updated when the comment pulse refreshes. Stances and reasons are AI estimates: read the linked comments before relying on them. Rule Watch never sets this work item's status, dates or owner from them.`, [{ type: 'em' }])));
+  return { type: 'doc', version: 1, content };
+}
