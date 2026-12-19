@@ -41,7 +41,7 @@ export function GetStarted() {
   return (
     <Stack space="space.200">
       <Heading size="medium">Get started</Heading>
-      <Text>Rule Watch fetches new federal rules from the Federal Register API every day (immigration rules by default, or financial-services rules), shows each with the Jira work item that answers it, and sends the rules to Teamwork Graph so Rovo can search and cite them.</Text>
+      <Text>Rule Watch fetches new federal rules from the Federal Register API every day (immigration rules by default, or rules from agencies you pick, for employment, securities, banking, competition, trade and other practices), shows each with the Jira work item that answers it, and sends the rules to Teamwork Graph so Rovo can search and cite them.</Text>
       <SectionMessage appearance={data.connected ? 'success' : 'warning'} title={data.connected ? 'Connector connected' : 'Step 1: connect the connector'}>
         <Text>{data.connected
           ? `Rules go to Teamwork Graph on every sync.${data.sync ? ` Last sync ${data.sync.at.slice(0, 16).replace('T', ' ')} UTC, ${data.sync.count} rules.` : ''}`
@@ -51,8 +51,8 @@ export function GetStarted() {
       <Stack space="space.100">
         <Label labelFor="list">Watch list</Label>
         <Box xcss={WIDE}><Select id="list" options={Object.entries(data.watchLists).map(([value, v]) => ({ label: v.label, value }))} value={list} onChange={setList} /></Box>
-        {list && <Text size="small">{list.value === 'financial' ? 'Rules from the agencies you pick below.' : `Watches ${data.watchLists[list.value].description}.`}</Text>}
-        {list?.value === 'financial' && (
+        {list && <Text size="small">{list.value === 'agencies' ? 'Rules from the agencies you pick below.' : `Watches ${data.watchLists[list.value].description}.`}</Text>}
+        {list?.value === 'agencies' && (
           <Stack space="space.100">
             <Label labelFor="agencies">Agencies to watch</Label>
             <Box xcss={WIDE}><Select id="agencies" isMulti options={Object.entries(data.agencyOptions).map(([value, label]) => ({ label, value }))} value={agencies} onChange={setAgencies} /></Box>

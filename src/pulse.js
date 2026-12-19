@@ -1,0 +1,112 @@
+// Comment pulse I/O: reads a sample of public comments from Regulations.gov and asks an
+// Atlassian-hosted model (Forge LLM) to estimate each one's stance. Runs in the background
+// (a scheduled trigger every five minutes), never in a page request.
+import { chat } from '@forge/llm';
+import {
+  SAMPLE_SIZE, PAGE_SIZE, BATCH, SYSTEM_PROMPT, pagePlan, spread, stancePrompt, themesPrompt,
+  replyText, parseLabels, parseThemes, summarizePulse, pulseTargets,
+} from './core/pulse.js';
+import { getRules, getRule, getPulse, savePulse, addPulseRequest, takePulseRequest } from './store.js';
+
+const REGS = 'https://api.regulations.gov/v4';
+const MODEL = 'claude-sonnet-5-5';
+
+export const hasRegsKey = () => Boolean(process.env.REGS_API_KEY);
+
+async function regs(path, params = {}) {
+  const q = new URLSearchParams({ ...params, api_key: process.env.REGS_API_KEY });
+  for (let attempt = 0; attempt < 3; attempt += 1) {
+    const res = await fetch(`${REGS}${path}?${q}`);
+    if (res.status === 429) { await new Promise((r) => setTimeout(r, 2000 * (attempt + 1))); continue; }
+    if (!res.ok) throw new Error(`Regulations.gov ${path}: ${res.status}`);
+    return res.json();
+  }
+  throw new Error('Regulations.gov rate limit');
+}
+
+async function mapLimit(items, n, fn) {
+  const out = []; let i = 0;
+  await Promise.all(Array.from({ length: Math.min(n, items.length) }, async () => {
+    while (i < items.length) { const k = i++; out[k] = await fn(items[k]); }
+  }));
+  return out;
+}
+
+async function sampleComments(documentId) {
+  const doc = await regs(`/documents/${documentId}`);
+  const objectId = doc.data?.attributes?.objectId;
+  if (!objectId) throw new Error(`No object id for ${documentId}`);
+  const first = await regs('/comments', { 'filter[commentOnId]': objectId, 'page[size]': PAGE_SIZE, 'page[number]': 1, sort: 'postedDate' });
+  const total = first.meta?.totalElements || 0;
+  const pages = pagePlan(total);
+  const lists = [first, ...(await mapLimit(pages.filter((p) => p !== 1), 2, (p) => regs('/comments', {
+    'filter[commentOnId]': objectId, 'page[size]': PAGE_SIZE, 'page[number]': p, sort: 'postedDate',
+  })))];
+  const ids = lists.flatMap((l) => (l.data || []).filter((c) => !c.attributes?.withdrawn).map((c) => c.id));
+  const picked = spread(ids, SAMPLE_SIZE);
+  const details = await mapLimit(picked, 5, async (id) => {
+    const a = (await regs(`/comments/${id}`)).data?.attributes || {};
+    return { id, text: a.comment || '', organization: a.organization || null, duplicates: Number(a.duplicateComments) || 0 };
+  });
+  return { total, comments: details };
+}
+
+async function ask(content, maxTokens = 2500) {
+  const res = await chat({ model: MODEL, max_completion_tokens: maxTokens, messages: [{ role: 'system', content: SYSTEM_PROMPT }, { role: 'user', content }] });
+  return replyText(res);
+}
+
+// Labels a batch; if the batch is refused (for example by content moderation), tries each
+// comment alone, and leaves any still refused as not classified.
+async function classify(rule, batch) {
+  try { return parseLabels(await ask(stancePrompt(rule, batch)), batch.length); } catch (e) {
+    console.warn(`pulse batch refused: ${e.message}`);
+    return mapLimit(batch, 2, async (c) => {
+      try { return parseLabels(await ask(stancePrompt(rule, [c]), 600), 1)[0]; } catch { return null; }
+    });
+  }
+}
+
+export async function runPulse(ruleId) {
+  const rule = await getRule(ruleId);
+  if (!rule?.docket?.documentId) return null;
+  const { total, comments } = await sampleComments(rule.docket.documentId);
+  const batches = [];
+  for (let i = 0; i < comments.length; i += BATCH) batches.push(comments.slice(i, i + BATCH));
+  const labels = (await mapLimit(batches, 2, (b) => classify(rule, b))).flat();
+  const classified = comments.map((c, i) => ({ ...c, label: labels[i]?.label || null, why: labels[i]?.why || null }));
+  let themes = null;
+  if (classified.some((c) => c.label)) {
+    const judged = classified.filter((c) => c.label);
+    try { themes = parseThemes(await ask(themesPrompt(rule, judged), 1500)); } catch (e) {
+      console.warn(`themes refused: ${e.message}; retrying from the short reasons`);
+      try { themes = parseThemes(await ask(themesPrompt(rule, judged, { fromReasons: true }), 1500)); } catch (e2) { console.warn(`themes refused again: ${e2.message}`); }
+    }
+  }
+  const pulse = summarizePulse({ total, classified, themes, docket: rule.docket, at: new Date().toISOString() });
+  await savePulse(rule.id, pulse);
+  console.log('pulse', JSON.stringify({ rule: rule.id, total, sampled: pulse.sampled, counts: pulse.counts }));
+  return pulse;
+}
+
+// Runs one pulse per call: a rule someone asked for first, otherwise the most useful one
+// that is due (open comment periods first). Called every five minutes by a scheduled trigger.
+export async function runDuePulse() {
+  if (!hasRegsKey()) return { ran: null, reason: 'No Regulations.gov API key set' };
+  let ruleId = await takePulseRequest();
+  if (!ruleId) {
+    const rules = await getRules();
+    const pulses = {};
+    for (const r of rules) if (r.type === 'Proposed Rule' && r.docket) pulses[r.id] = await getPulse(r.id);
+    ruleId = pulseTargets(rules, pulses, new Date().toISOString().slice(0, 10), Date.now(), 1)[0]?.id || null;
+  }
+  if (!ruleId) return { ran: null };
+  const pulse = await runPulse(ruleId);
+  return { ran: ruleId, sampled: pulse?.sampled ?? 0 };
+}
+
+export async function requestPulse(ruleId) {
+  if (!hasRegsKey()) throw new Error('Comment pulse needs a Regulations.gov API key (see Get started).');
+  await addPulseRequest(ruleId);
+  return { queued: true };
+}

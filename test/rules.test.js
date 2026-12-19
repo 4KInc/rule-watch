@@ -38,9 +38,9 @@ test('proposed rules work to the comment deadline', () => {
   assert.equal(assess(proposed, null, TODAY).status, STATUS.PASSED);
 });
 
-test('agencies are mapped to short names, untracked ones dropped', () => {
+test('agencies are mapped to short names', () => {
   const joint = rules.find((r) => r.agencySlugs.length === 4 && r.agencySlugs.includes('consumer-financial-protection-bureau'));
-  assert.deepEqual(joint.agencies, ['OCC', 'Federal Reserve', 'CFPB']);
+  assert.deepEqual(joint.agencies, ['Treasury', 'OCC', 'Federal Reserve', 'CFPB']);
 });
 
 test('status: no work item means it needs an owner', () => {

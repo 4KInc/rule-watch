@@ -5,6 +5,7 @@ import ForgeReconciler, {
 import { invoke } from '@forge/bridge';
 import { statusAppearance, dueText } from './shared.js';
 import { GetStarted } from './getStarted.jsx';
+import { PulseCard } from './pulse.jsx';
 
 const PICKER = xcss({ width: '320px', maxWidth: '100%' });
 const KEYFIELD = xcss({ width: '140px' });
@@ -50,6 +51,10 @@ function Rules() {
     const r = await invoke('createWorkItem', { ruleId: row.id, projectId: project.value });
     return { text: `Created ${r.key}, due on the rule's key date.`, key: r.key };
   });
+  const refreshPulse = (row) => run(`p${row.id}`, async () => {
+    await invoke('refreshPulse', { ruleId: row.fromProposal ? row.fromProposal.id : row.id });
+    return { text: 'Comment pulse requested. A background job picks it up within about five minutes and reads a sample of comments; reload the page to see it.' };
+  });
   const link = () => run('link', async () => {
     const r = await invoke('linkWorkItem', { ruleId: linkRule.value, issueKey: linkKey });
     setLinkKey(''); setLinkReset((x) => x + 1);
@@ -68,6 +73,8 @@ function Rules() {
           <Link href={r.url} openNewTab>{r.title}</Link>
           <Text size="small">{r.agencies.join(', ') || 'Other agency'} · {r.type} · published {r.publishedOn}</Text>
           {r.topics.length > 0 && <Inline space="space.050" shouldWrap>{r.topics.map((t) => <Lozenge key={t}>{t}</Lozenge>)}</Inline>}
+          {r.commentsCount > 0 && <Text size="small">{r.commentsCount.toLocaleString('en-US')} public comments{r.fromProposal ? ' on the proposal' : ''}{r.pulse?.sampled ? ` · ${r.pulse.percent.oppose}% oppose, ${r.pulse.percent.support}% support (AI estimate)` : ''}</Text>}
+          {r.finalizedAs && <Text size="small">Finalized as {r.finalizedAs.id} on {r.finalizedAs.publishedOn}</Text>}
         </Stack>
       ) },
       { key: 'd', content: (
@@ -91,7 +98,7 @@ function Rules() {
     <Stack space="space.200">
       <Text>
         <Strong>{data.watchList.label}</Strong>: new and proposed federal rules from the Federal Register
-        ({data.watchList.key === 'financial' ? data.agencies.join(', ') : data.watchList.description}), each with the Jira work that answers it.
+        ({data.watchList.key === 'agencies' ? data.agencies.join(', ') : data.watchList.description}), each with the Jira work that answers it.
         The status is worked out from the rule's own dates and the linked work item, not by AI. The owner is that work item's assignee.
       </Text>
       <Inline space="space.100" shouldWrap>
@@ -128,6 +135,16 @@ function Rules() {
       {shown.length
         ? <DynamicTable head={head} rows={rows} rowsPerPage={25} />
         : <SectionMessage><Text>No rules yet. Press Sync now to fetch the last year of rules.</Text></SectionMessage>}
+      <Heading size="small">Comment pulse</Heading>
+      <Text size="small">What the public told the agency on Regulations.gov, for each proposal with comments (and each final rule that came from one), and what happened next. The comment count and the comments are facts; support and opposition are an AI estimate on a sample.{data.pulseEnabled ? '' : ' Comment pulse is off until a Regulations.gov API key is set (see Get started).'}</Text>
+      <Stack space="space.300">
+        {data.rows.filter((r) => r.commentsCount > 0 && !(r.fromProposal && data.rows.some((p) => p.id === r.fromProposal.id))).sort((a, b) => (b.pulse ? 1 : 0) - (a.pulse ? 1 : 0) || (b.commentsCount - a.commentsCount)).slice(0, 12).map((r) => (
+          <Stack key={`pulse-${r.id}`} space="space.100">
+            <PulseCard row={r} />
+            {data.pulseEnabled && <Inline><Button spacing="compact" isDisabled={Boolean(busy)} isLoading={busy === `p${r.id}`} onClick={() => refreshPulse(r)}>{r.pulse ? 'Refresh comment pulse' : 'Run comment pulse'}</Button></Inline>}
+          </Stack>
+        ))}
+      </Stack>
       <Heading size="small">Link an existing work item</Heading>
       <Inline space="space.100" alignBlock="end" shouldWrap>
         <Box xcss={PICKER}><Select options={ruleOptions} value={linkRule} onChange={setLinkRule} placeholder="Pick a rule" /></Box>

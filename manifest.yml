@@ -1,4 +1,8 @@
 modules:
+  llm:
+    - key: comment-mood
+      model:
+        - claude
   graph:connector:
     - key: federal-register-connector
       name: Federal Register (Rule Watch)
@@ -19,6 +23,9 @@ modules:
     - key: daily-sync
       function: scheduled-sync
       interval: day
+    - key: comment-pulse
+      function: scheduled-pulse
+      interval: fiveMinute
 
   jira:globalPage:
     - key: rule-watch-page
@@ -67,8 +74,14 @@ modules:
         the rule's title or summary; never say a rule applies to a client or a
         person. For a proposed rule the key date is when comments close. The owner
         is the assignee of the linked work item; if owner is null, say nobody owns
-        it yet. If something is not in the results, say "unknown". Never invent
-        rules, dates, fees, owners or work items, and never give legal advice.
+        it yet. commentMood and the comment pulse (support, oppose, neutral, main
+        reasons, top comments) are an AI estimate from a sample of public comments
+        on Regulations.gov: give the sample size and call it an estimate. When a
+        proposal has a final rule (finalizedAs or otherStage), you may compare the
+        two agency summaries to say what the final rule kept or changed, quoting
+        them; do not claim the comments caused a change. If something is not in
+        the results, say "unknown". Never invent rules, dates, fees, owners, work
+        items or comments, and never give legal advice.
 
         Write in plain English. For each rule: the agency, the title, the type,
         the key date with its kind and days left, the status in capitals, the
@@ -79,7 +92,7 @@ modules:
         - Which H-1B rules have a deadline in the next 90 days, and who owns them?
         - Which proposed immigration rules are still open for comment?
         - What is overdue or at risk, and which rules have no owner yet?
-        - Explain this rule and its deadlines.
+        - What are commenters saying about the PERM proposal, and is it final yet?
       actions:
         - list-rules
         - explain-rule
@@ -146,6 +159,10 @@ modules:
       handler: index.onConnectionChange
     - key: scheduled-sync
       handler: index.scheduledSync
+      timeoutSeconds: 120
+    - key: scheduled-pulse
+      handler: index.scheduledPulse
+      timeoutSeconds: 900
     - key: page-resolver
       handler: index.pageResolver
     - key: admin-resolver
@@ -193,3 +210,4 @@ permissions:
     fetch:
       backend:
         - address: https://www.federalregister.gov
+        - address: https://api.regulations.gov
