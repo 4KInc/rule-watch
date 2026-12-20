@@ -14,7 +14,7 @@ import { runDuePulse, requestPulse, hasRegsKey } from './pulse.js';
 import { runDueImpact, requestImpact } from './impact.js';
 import { impactLine } from './core/impact.js';
 import {
-  getSettings, saveSettings, getRules, getRule, getSync, getLinks, addLink, setConnectionId, getConnectionId, getPulse, getImpact,
+  queuedIds, aiLimitedAt, getSettings, saveSettings, getRules, getRule, getSync, getLinks, addLink, setConnectionId, getConnectionId, getPulse, getImpact,
 } from './store.js';
 import { syncAll, ingest } from './sync.js';
 import {
@@ -84,6 +84,8 @@ const publicRow = (r) => ({
   summary: r.impact?.summary || [],
   whoItAffects: r.impact?.groups ? { overall: r.impact.overall, groups: r.impact.groups, summary: r.impact.summary || [], at: r.impact.at, method: r.impact.method } : null,
   whoItAffectsPending: !r.impact?.groups,
+  readAt: r.impact?.at || null,
+  readRefused: Boolean(r.impact?.refused && r.impact?.reason === 'moderation'),
   // A final rule is scored on its proposal's comments, like its pulse.
   lawsuitRisk: lawsuitRisk({ rule: r.rule, impact: r.impact, pulse: r.pulse, congress: r.congress }),
   congress: r.congress || null,
@@ -133,6 +135,12 @@ page.define('getOverview', async () => {
     watchList: { key: settings.watchList, ...WATCH_LISTS[settings.watchList] },
     pulseEnabled: hasRegsKey(),
     courtEnabled: hasCourtToken(),
+    queued: {
+      impact: await queuedIds('impactreq:'),
+      pulse: await queuedIds('pulsereq:'),
+      court: [...new Set([...(await queuedIds('courtreq:')), ...(await queuedIds('congressreq:'))])],
+    },
+    aiLimited: Date.now() - ((await aiLimitedAt()) || 0) < 60 * 60 * 1000,
     topics: TOPICS.map(([name]) => name),
     today: today(),
   };

@@ -17,6 +17,29 @@ const PICKER = xcss({ width: '320px', maxWidth: '100%' });
 const KEYFIELD = xcss({ width: '140px' });
 const TOPIC = xcss({ width: '220px', maxWidth: '100%' });
 
+const POLL_MS = 30000;
+const GIVE_UP_MS = 90 * 60 * 1000;
+const pulseId = (r) => (r.fromProposal ? r.fromProposal.id : r.id);
+
+// Has the result a person asked for arrived? at: when they asked (ms).
+function arrived(kind, row, at) {
+  if (!row) return true;
+  if (kind === 'impact') return Date.parse(row.readAt || 0) >= at - 60000;
+  if (kind === 'court') return Date.parse(row.court?.checkedAt || 0) >= at - 60000;
+  if (kind === 'pulse') return Date.parse(row.pulse?.at || 0) >= at - 60000;
+  return true;
+}
+
+// A small spinner with what is happening, shown in place of the button until the result arrives.
+function Waiting({ text, aiLimited }) {
+  return (
+    <Inline space="space.075" alignBlock="center" shouldWrap>
+      <Spinner size="small" label="Waiting for the background job" />
+      <Text size="small">{text} The page updates by itself.{aiLimited ? ' The hourly AI limit was reached, so it may wait until the next hour.' : ''}</Text>
+    </Inline>
+  );
+}
+
 function Rules() {
   const [data, setData] = useState(null);
   const [error, setError] = useState(null);
@@ -27,11 +50,18 @@ function Rules() {
   const [linkKey, setLinkKey] = useState('');
   const [linkReset, setLinkReset] = useState(0);
   const [topic, setTopic] = useState(null);
+  const [asked, setAsked] = useState({}); // `${kind}:${ruleId}` -> when the person asked (ms)
 
   const load = async () => {
     try {
       const d = await invoke('getOverview');
       setData(d);
+      const byId = Object.fromEntries(d.rows.map((r) => [r.id, r]));
+      setAsked((prev) => Object.fromEntries(Object.entries(prev).filter(([k, at]) => {
+        const [kind, id] = k.split(':');
+        const row = kind === 'pulse' ? d.rows.find((r) => pulseId(r) === id) : byId[id];
+        return Date.now() - at < GIVE_UP_MS && !arrived(kind, row, at);
+      })));
       if (!project && d.projects.length) {
         const p = d.projects.find((x) => x.id === d.defaultProjectId) || d.projects[0];
         setProject({ label: `${p.name} (${p.key})`, value: p.id });
@@ -39,9 +69,19 @@ function Rules() {
     } catch (e) { setError(e.message); }
   };
   useEffect(() => { load(); }, []);
+  // While anything is waiting for the background job, check again every 30 seconds.
+  useEffect(() => {
+    const q = data?.queued;
+    if (!q || !(q.impact.length || q.pulse.length || q.court.length || Object.keys(asked).length)) return undefined;
+    const t = setTimeout(load, POLL_MS);
+    return () => clearTimeout(t);
+  }, [data, asked]);
 
   if (error) return <SectionMessage appearance="error"><Text>{error}</Text></SectionMessage>;
   if (!data) return <Spinner label="Loading rules" />;
+
+  const waiting = (kind, id) => data.queued[kind].includes(id) || Boolean(asked[`${kind}:${id}`]);
+  const ask = (kind, id) => setAsked((prev) => ({ ...prev, [`${kind}:${id}`]: Date.now() }));
 
   const run = async (label, fn) => {
     setBusy(label); setNotice(null); setError(null);
@@ -58,16 +98,19 @@ function Rules() {
     return { text: `Created ${r.key}, due on the rule's key date.`, key: r.key };
   });
   const refreshPulse = (row) => run(`p${row.id}`, async () => {
-    await invoke('refreshPulse', { ruleId: row.fromProposal ? row.fromProposal.id : row.id });
-    return { text: 'Comment pulse requested. A background job picks it up within about five minutes and reads a sample of comments; reload the page to see it.' };
+    await invoke('refreshPulse', { ruleId: pulseId(row) });
+    ask('pulse', pulseId(row));
+    return { text: 'Comment pulse requested. A background job reads a sample of comments within about five minutes; the page updates by itself.' };
   });
   const refreshImpact = (row) => run(`i${row.id}`, async () => {
     await invoke('refreshImpact', { ruleId: row.id });
-    return { text: 'Reading requested: this rule goes to the front of the queue and is read within about five minutes (later if the hourly AI limit is reached). Reload the page to see it.' };
+    ask('impact', row.id);
+    return { text: 'Reading requested: this rule goes to the front of the queue and is read within about five minutes (later if the hourly AI limit is reached). The page updates by itself.' };
   });
   const refreshCourt = (row) => run(`c${row.id}`, async () => {
     await invoke('refreshCourt', { ruleId: row.id });
-    return { text: 'Check requested. A background job searches CourtListener and GovInfo within about five minutes; reload the page to see it.' };
+    ask('court', row.id);
+    return { text: 'Check requested. A background job searches CourtListener and GovInfo within about five minutes; the page updates by itself.' };
   });
   const link = () => run('link', async () => {
     const r = await invoke('linkWorkItem', { ruleId: linkRule.value, issueKey: linkKey });
@@ -91,7 +134,12 @@ function Rules() {
           <ImpactLine impact={r.whoItAffects} />
           <LawsuitLine risk={r.lawsuitRisk} />
           <CourtLine court={r.court} />
-          {r.whoItAffectsPending && <Inline><Button spacing="compact" appearance="subtle" isDisabled={Boolean(busy)} isLoading={busy === `i${r.id}`} onClick={() => refreshImpact(r)}>Summarize this rule now</Button></Inline>}
+          {r.whoItAffectsPending && (waiting('impact', r.id)
+            ? <Waiting text="Reading this rule: the summary and who it affects appear here in about five minutes." aiLimited={data.aiLimited} />
+            : <Stack space="space.050">
+                {r.readRefused && <Text size="small"><Em>Atlassian's AI content filter declined to read this rule. Rule Watch tries again in a week; open the Federal Register link to read it.</Em></Text>}
+                <Inline><Button spacing="compact" appearance="subtle" isDisabled={Boolean(busy)} isLoading={busy === `i${r.id}`} onClick={() => refreshImpact(r)}>Summarize this rule now</Button></Inline>
+              </Stack>)}
           {r.commentsCount > 0 && <Text size="small">{r.commentsCount.toLocaleString('en-US')} public comments{r.fromProposal ? ' on the proposal' : ''}{r.pulse?.sampled ? ` · ${r.pulse.percent.oppose}% oppose, ${r.pulse.percent.support}% support (AI estimate)` : ''}</Text>}
           {r.finalizedAs && <Text size="small">Finalized as {r.finalizedAs.id} on {r.finalizedAs.publishedOn}</Text>}
         </Stack>
@@ -169,7 +217,9 @@ function Rules() {
             <Text size="small">{r.agencies.join(', ') || 'Other agency'} · {r.type} · {r.keyDate ? `${r.keyDate.kind}: ${r.keyDate.date}` : 'no date stated'} · <Link href={r.url} openNewTab>Federal Register</Link></Text>
             <ImpactCard impact={r.whoItAffects} />
             <LawsuitCard risk={r.lawsuitRisk} />
-            <Inline><Button spacing="compact" isDisabled={Boolean(busy)} isLoading={busy === `i${r.id}`} onClick={() => refreshImpact(r)}>Read the rule again</Button></Inline>
+            {waiting('impact', r.id)
+              ? <Waiting text="Reading this rule again." aiLimited={data.aiLimited} />
+              : <Inline><Button spacing="compact" isDisabled={Boolean(busy)} isLoading={busy === `i${r.id}`} onClick={() => refreshImpact(r)}>Read the rule again</Button></Inline>}
           </Stack>
         ))}
         {!shown.some((r) => r.whoItAffects) && <Text size="small"><Em>No readings yet. A background job reads two rules every five minutes, starting with rules whose dates are still ahead.</Em></Text>}
@@ -181,7 +231,9 @@ function Rules() {
         {data.rows.filter((r) => r.commentsCount > 0 && !(r.fromProposal && data.rows.some((p) => p.id === r.fromProposal.id))).sort((a, b) => (b.pulse ? 1 : 0) - (a.pulse ? 1 : 0) || (b.commentsCount - a.commentsCount)).slice(0, 12).map((r) => (
           <Stack key={`pulse-${r.id}`} space="space.100">
             <PulseCard row={r} />
-            {data.pulseEnabled && <Inline><Button spacing="compact" isDisabled={Boolean(busy)} isLoading={busy === `p${r.id}`} onClick={() => refreshPulse(r)}>{r.pulse ? 'Refresh comment pulse' : 'Run comment pulse'}</Button></Inline>}
+            {data.pulseEnabled && (waiting('pulse', pulseId(r))
+              ? <Waiting text="Reading a sample of public comments." aiLimited={data.aiLimited} />
+              : <Inline><Button spacing="compact" isDisabled={Boolean(busy)} isLoading={busy === `p${r.id}`} onClick={() => refreshPulse(r)}>{r.pulse ? 'Refresh comment pulse' : 'Run comment pulse'}</Button></Inline>)}
           </Stack>
         ))}
       </Stack>
@@ -194,7 +246,9 @@ function Rules() {
             <Text size="small">{r.agencies.join(', ') || 'Other agency'} · {r.type} · published {r.publishedOn} · <Link href={r.url} openNewTab>Federal Register</Link></Text>
             {r.court ? <CourtCard court={r.court} /> : <Text size="small"><Em>Courts not checked yet.</Em></Text>}
             <CongressCard congress={r.congress} />
-            {data.courtEnabled && <Inline><Button spacing="compact" isDisabled={Boolean(busy)} isLoading={busy === `c${r.id}`} onClick={() => refreshCourt(r)}>{r.court ? 'Check courts and Congress again' : 'Check courts and Congress now'}</Button></Inline>}
+            {data.courtEnabled && (waiting('court', r.id)
+              ? <Waiting text="Checking federal courts and Congress: about five minutes." />
+              : <Inline><Button spacing="compact" isDisabled={Boolean(busy)} isLoading={busy === `c${r.id}`} onClick={() => refreshCourt(r)}>{r.court ? 'Check courts and Congress again' : 'Check courts and Congress now'}</Button></Inline>)}
           </Stack>
         ))}
       </Stack>

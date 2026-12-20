@@ -6,7 +6,7 @@ import {
   IMPACT_SYSTEM, IMPACT_VERSION, htmlToText, pickPassages, impactPrompt, parseImpact, summarizeImpact, impactTargets,
 } from './core/impact.js';
 import { replyText, isQuota } from './core/pulse.js';
-import { getRules, getRule, getImpact, saveImpact, addImpactRequest, takeImpactRequest } from './store.js';
+import { getRules, getRule, getImpact, saveImpact, addImpactRequest, takeImpactRequest, markAiLimited } from './store.js';
 import { postFindingsFor } from './findings.js';
 
 const FR = 'https://www.federalregister.gov/api/v1';
@@ -82,7 +82,9 @@ export async function runDueImpact() {
       ran.push({ id, overall: impact?.overall ?? null });
     } catch (e) {
       if (!isQuota(e)) throw e;
-      if (asked.includes(id)) await addImpactRequest(id);
+      // Put back every requested rule not read yet, not only this one.
+      for (const a of asked) if (!ran.some((r) => r.id === a)) await addImpactRequest(a);
+      await markAiLimited();
       return { ran, waiting: 'Forge LLM hourly cap reached' };
     }
   }

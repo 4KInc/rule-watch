@@ -8,7 +8,7 @@ import {
 } from './core/pulse.js';
 import { findOrganizations, attachmentOnly, positionInLetter, knownSearchTerms, knownFromSearch, nameFromTitle } from './core/orgs.js';
 import { isCongressSender } from './core/congress.js';
-import { getRules, getRule, getPulse, savePulse, addPulseRequest, takePulseRequest } from './store.js';
+import { getRules, getRule, getPulse, savePulse, addPulseRequest, takePulseRequest, markAiLimited } from './store.js';
 import { postFindingsFor } from './findings.js';
 
 const REGS = 'https://api.regulations.gov/v4';
@@ -173,6 +173,7 @@ export async function runDuePulse() {
     if (!isQuota(e)) throw e;
     // Nothing is saved; the rule is asked for again and runs once the hourly cap resets.
     await addPulseRequest(ruleId);
+    await markAiLimited();
     return { ran: null, waiting: ruleId, reason: e.message.slice(0, 120) };
   }
 }

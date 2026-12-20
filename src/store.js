@@ -83,3 +83,19 @@ export async function addLink(ruleId, issueKey) {
   await kvs.set(`links:${ruleId}`, keys);
   return keys;
 }
+
+// Rules with a request still waiting for the background job, by kind, so the page can show a spinner.
+export async function queuedIds(prefix) {
+  const out = [];
+  let cursor;
+  do {
+    const page = await kvs.query().where('key', WhereConditions.beginsWith(prefix)).limit(50).cursor(cursor).getMany();
+    out.push(...page.results.map((r) => r.key.slice(prefix.length)));
+    cursor = page.nextCursor;
+  } while (cursor);
+  return out;
+}
+
+// When Forge LLM's hourly limit was last hit, so the page can say readings resume next hour.
+export const markAiLimited = () => kvs.set('ai-limited-at', Date.now());
+export const aiLimitedAt = () => kvs.get('ai-limited-at');
