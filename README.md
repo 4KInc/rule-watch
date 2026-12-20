@@ -145,14 +145,14 @@ On the PERM proposal on 19 Dec 2026 the scan read all 1,146 comment titles and f
 | Proposal | Comments on Regulations.gov | Change or withdraw | Adopt | Neither | What happened next |
 |---|---|---|---|---|---|
 | Grace period ([2026-18631](https://www.federalregister.gov/d/2026-18631)) | 34,301 | 32 | 5 | 3 | Not final yet |
-| H-1B fee ([2026-17324](https://www.federalregister.gov/d/2026-17324)) | 11,707 | 24 | 13 | 3 | Not final yet |
+| H-1B fee ([2026-17324](https://www.federalregister.gov/d/2026-17324)) | 11,707 | 20 | 13 | 7 | Not final yet |
 | OPT fees ([2026-20660](https://www.federalregister.gov/d/2026-20660)) | 8,767 | 33 | 4 | 3 | Not final yet |
 | Asylum work permits ([2026-03595](https://www.federalregister.gov/d/2026-03595)) | 7,108 | 36 | 1 | 3 | Not final yet |
 | Naturalization fee ([2026-12542](https://www.federalregister.gov/d/2026-12542)) | 2,248 | 37 | 2 | 1 | Not final yet |
 | Wages ([2026-06017](https://www.federalregister.gov/d/2026-06017)) | 1,298 | 22 | 13 | 5 | Finalized as [2026-25225](https://www.federalregister.gov/d/2026-25225), effective 2027-02-09 |
 | PERM ([2026-23370](https://www.federalregister.gov/d/2026-23370)) | 1,146 | 27 | 9 | 4 | Comments open until 2027-01-19 |
 
-Before 20 Dec, Rule Watch could reach only the oldest 5,000 comments of a docket. Since then, any docket over 5,000 comments is read from both ends (oldest 5,000 and newest 5,000). The grace-period, OPT and asylum rows have been re-run that way (earlier oldest-only runs read 30 / 7 / 3, 30 / 10 / 0 and 37 / 0 / 3); the H-1B fee row still comes from the oldest-only sample and is being re-run. Two runs on different comments can differ by a few labels, which is why every figure here is called an estimate. Comment totals are what Regulations.gov had posted that day, so they can differ slightly from the Federal Register's count. Atlassian's moderation sometimes refuses a batch of 10 comments as "Politics" (it did on 2 of 7 runs here); Rule Watch then sends each of those comments alone, and in these runs every one was labelled (0 not classified). If the summary of reasons is refused, Rule Watch retries it from the per-comment reasons, and says so on the card if that fails too.
+Before 20 Dec, Rule Watch could reach only the oldest 5,000 comments of a docket. Since then, any docket over 5,000 comments is read from both ends (oldest 5,000 and newest 5,000). The grace-period, H-1B fee, OPT and asylum rows were re-run that way on 20 Dec (earlier oldest-only runs read 30 / 7 / 3, 24 / 13 / 3, 30 / 10 / 0 and 37 / 0 / 3). Two runs on different comments can differ by a few labels, which is why every figure here is called an estimate. Comment totals are what Regulations.gov had posted that day, so they can differ slightly from the Federal Register's count. Atlassian's moderation sometimes refuses a batch of 10 comments as "Politics" (it did on 2 of 7 runs here); Rule Watch then sends each of those comments alone, and in these runs every one was labelled (0 not classified). If the summary of reasons is refused, Rule Watch retries it from the per-comment reasons, and says so on the card if that fails too.
 
 ## Architecture
 
