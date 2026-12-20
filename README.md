@@ -26,12 +26,13 @@ Immigration firms come first. Other firms (employment, securities, banking, comp
 | **Who it affects** | Who each rule affects and how much: up to 5 affected groups (H-1B workers between jobs, H-4 spouses, F-1 students on OPT, employers...), what changes for each, and the agency's own figures quoted from the rule. The groups are an AI reading of the rule's full text; the **severity is not AI**: it comes from a fixed table by effect, and every figure is checked word for word against the rule |
 | **What the public said** | For each proposal with comments: the count (fact, from Regulations.gov), support / oppose / neutral and the main reasons (AI estimate on a sample of 40, labelled as one), which organizations commented and what they asked, comments to read first, and the final rule it became, if any. The same findings are posted to the rule's Jira work item as an internal note |
 | **Lawsuit risk** | Low, Elevated or High from points plain code adds up: how severe the effects are, whether organizations are burdened, well-known organizations commenting and opposing, how many comments oppose, comment volume, and interim final rules. Every point is shown with its reason; it is a signal, not a probability |
+| **Court status** | For final rules: lawsuits found on CourtListener's federal dockets, and the stage their entries show (filed, motion pending, blocked, vacated, dismissed, on appeal). A block or vacatur changes the rule's status to BLOCKED BY COURT or VACATED BY COURT, with the case named |
 | **Work items** | One click per rule, or automatic: with **auto-create** on, each new rule on the topics you pick gets an unassigned work item in your default project. It still shows NEEDS OWNER until someone is assigned |
 | **What a person still decides** | Whether a rule affects a client and what to do. An attorney writes that in the work item; Rule Watch tracks the date, the topics and the owner. It is not legal advice |
 | **Data** | Real documents from the Federal Register API, refreshed daily. No sample data in the app |
 | **Who decides the status** | Plain code, from the rule's published dates and the linked work item. AI explains; it never sets a date or a status |
 | **Who owns a rule** | The assignee of its Jira work item, and nobody else. No work item or no assignee means **NEEDS OWNER** |
-| **Where it runs** | Entirely on Atlassian (Forge). No server of ours. Outside calls go only to two public government APIs, the Federal Register and Regulations.gov; the summaries, who-it-affects reading and comment labels come from an Atlassian-hosted model (Forge LLM) |
+| **Where it runs** | Entirely on Atlassian (Forge). No server of ours. Outside calls go only to two public government APIs, the Federal Register and Regulations.gov, and to CourtListener for public court dockets; the summaries, who-it-affects reading and comment labels come from an Atlassian-hosted model (Forge LLM) |
 
 ## The problem
 
@@ -134,6 +135,16 @@ Firms want to know which rules are likely to end up in court, because a challeng
 High is 8 or more of 16, Elevated 4 to 7. A proposal is scored "if finalized as proposed". On the dev site today, rules scoring High include the grace-period proposal and the asylum work-permit proposal.
 
 It is a signal to look closer, **not a probability**. There is no record of past lawsuits to calibrate a percentage against, so none is shown. It does not check whether a suit has been filed, and it is not legal advice.
+
+## Court status: after a rule is final
+
+Final rules get challenged. A rule a court has blocked or vacated means something very different to a client than one in force. Rule Watch checks federal court dockets on [CourtListener](https://www.courtlistener.com) (the Free Law Project's archive of PACER filings) for lawsuits that cite each final rule's title or Federal Register citation. A case counts only if it was filed on or after the rule's publication and names a federal agency or official as a party.
+
+Each case gets a stage from its docket entries' own text, by fixed rules, not AI: **Lawsuit filed**, **Motion to block it pending**, **Blocked by court order**, **Vacated**, **Case dismissed** or **On appeal**. A motion is never read as a ruling, and "ORDER denying…" never counts as blocked. The entry that set the stage is quoted with its date and number. When a court has blocked or vacated a rule, its status changes to **BLOCKED BY COURT** or **VACATED BY COURT**, with the case named.
+
+On the dev site, the July 2026 rule ending duration of status for F, J and I visa holders shows **VACATED BY COURT**: *Presidents' Alliance on Higher Education and Immigration v. DHS*, D. Mass., No. 1:26-cv-13799, docket entry 73 on 2026-11-16 (summary judgment granted).
+
+Matches are automatic, so the app and the agent say to check the docket. Not every filing is on CourtListener, so "no lawsuit found" does not mean none was filed. Final rules are checked one every 15 minutes, highest lawsuit risk first, and again every three days, within CourtListener's free limits (50 requests an hour, 125 a day). It needs a free CourtListener API token: `forge variables set --encrypt COURTLISTENER_TOKEN`.
 
 ## What the public said: comment pulse
 

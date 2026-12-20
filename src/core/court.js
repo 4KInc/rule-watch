@@ -86,6 +86,20 @@ export function courtSummary({ cases, checkedAt, query }) {
   };
 }
 
+// A court order changes what a rule means today, so it overrides the date-based status. The
+// owner and work items stay; the reason names the case and says the match is automatic.
+export function withCourtStatus(assessment, court) {
+  if (!court || !['VACATED', 'BLOCKED'].includes(court.status)) return assessment;
+  const c = court.cases[0];
+  const when = c.stage.date ? ` on ${c.stage.date}` : '';
+  const what = court.status === 'VACATED' ? `A federal court vacated this rule${when}` : `A federal court blocked this rule${when}`;
+  return {
+    ...assessment,
+    status: court.status === 'VACATED' ? 'VACATED BY COURT' : 'BLOCKED BY COURT',
+    reason: `${what} (${c.caseName}, ${c.court || 'federal court'}). Automatic match from CourtListener; check the docket. Before: ${assessment.reason}`,
+  };
+}
+
 export function courtLine(court) {
   if (!court) return null;
   if (court.status === 'NONE') return `No lawsuit found on CourtListener (checked ${String(court.checkedAt).slice(0, 10)})`;

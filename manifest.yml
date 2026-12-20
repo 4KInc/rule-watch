@@ -139,7 +139,7 @@ modules:
           title: Status
           type: string
           required: false
-          description: One of OVERDUE, AT RISK, NEEDS OWNER, ON TRACK, DONE, IN EFFECT, COMMENT PERIOD CLOSED, NO DATE.
+          description: One of OVERDUE, AT RISK, NEEDS OWNER, ON TRACK, DONE, IN EFFECT, COMMENT PERIOD CLOSED, NO DATE, VACATED BY COURT, BLOCKED BY COURT.
         topic:
           title: Topic
           type: string

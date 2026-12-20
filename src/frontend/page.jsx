@@ -125,6 +125,7 @@ function Rules() {
         <Lozenge appearance="new" isBold>{c['NEEDS OWNER']} need an owner</Lozenge>
         <Lozenge appearance="inprogress" isBold>{c['ON TRACK']} on track</Lozenge>
         <Lozenge appearance="success" isBold>{c['DONE']} done</Lozenge>
+        {(c['VACATED BY COURT'] + c['BLOCKED BY COURT']) > 0 && <Lozenge appearance="removed" isBold>{c['VACATED BY COURT'] + c['BLOCKED BY COURT']} blocked or vacated in court</Lozenge>}
         <Lozenge>{c['IN EFFECT']} in effect</Lozenge>
         <Text size="small">{data.summary.total} rules · {data.sync ? `synced ${data.sync.at.slice(0, 16).replace('T', ' ')} UTC` : 'not synced yet'}</Text>
       </Inline>

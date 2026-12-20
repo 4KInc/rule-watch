@@ -5,6 +5,8 @@ export function statusAppearance(status) {
     'NEEDS OWNER': 'new',
     'ON TRACK': 'inprogress',
     DONE: 'success',
+    'VACATED BY COURT': 'removed',
+    'BLOCKED BY COURT': 'moved',
   }[status] || 'default';
 }
 

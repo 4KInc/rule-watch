@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { citationForms, titlePhrase, searchQuery, acceptDocket, entryStage, caseStage, courtSummary, courtLine, courtTargets } from '../src/core/court.js';
+import { withCourtStatus, citationForms, titlePhrase, searchQuery, acceptDocket, entryStage, caseStage, courtSummary, courtLine, courtTargets } from '../src/core/court.js';
 
 test('search uses the title phrase and both citation forms', () => {
   assert.deepEqual(citationForms('91 FR 41234'), ['91 FR 41234', '91 Fed. Reg. 41234']);
@@ -51,4 +51,14 @@ test('summary and line; targets skip proposals and recent checks', () => {
   const rules = [{ id: 'p', type: 'Proposed Rule' }, { id: 'a', type: 'Rule', publishedOn: '2026-01-01' }, { id: 'b', type: 'Rule', publishedOn: '2026-02-01' }, { id: 'c', type: 'Proclamation', publishedOn: '2026-03-01' }];
   const courts = { c: { checkedAt: '2026-12-19T00:00:00Z' } };
   assert.deepEqual(courtTargets(rules, courts, { a: 9, b: 2 }, now, 3, 5).map((r) => r.id), ['a', 'b']);
+});
+
+test('a vacatur or block overrides the date status and names the case; other stages do not', () => {
+  const base = { status: 'IN EFFECT', reason: 'In force since 2026-09-15; no work item was opened.', owner: null };
+  const court = { status: 'VACATED', cases: [{ caseName: "Presidents' Alliance v. DHS", court: 'D. Mass.', stage: { date: '2026-11-16' } }] };
+  const r = withCourtStatus(base, court);
+  assert.equal(r.status, 'VACATED BY COURT');
+  assert.match(r.reason, /^A federal court vacated this rule on 2026-11-16 \(Presidents' Alliance v\. DHS, D\. Mass\.\)\. Automatic match/);
+  assert.equal(withCourtStatus(base, { ...court, status: 'FILED' }).status, 'IN EFFECT');
+  assert.equal(withCourtStatus(base, null), base);
 });

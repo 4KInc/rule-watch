@@ -5,7 +5,7 @@ import {
 import { postFindingsFor } from './findings.js';
 import { moodLine, plainText } from './core/pulse.js';
 import { lawsuitRisk, lawsuitLine } from './core/lawsuit.js';
-import { courtLine } from './core/court.js';
+import { courtLine, withCourtStatus } from './core/court.js';
 import { runDueCourt, requestCourt, hasCourtToken, getCourt } from './court.js';
 import { runDuePulse, requestPulse, hasRegsKey } from './pulse.js';
 import { runDueImpact, requestImpact } from './impact.js';
@@ -48,7 +48,7 @@ async function buildRows() {
     const stage = stages[rule.id] || {};
     // A final rule shows the pulse of the proposal it came from.
     const pulse = pulses[rule.id] || (stage.fromProposal ? pulses[stage.fromProposal.id] : null) || null;
-    return { rule, work: items, hiddenLinks: links[rule.id].length - items.length, stage, pulse, impact: impacts[rule.id] || null, court: courts[rule.id] || null, ...assess(rule, lead, t) };
+    return { rule, work: items, hiddenLinks: links[rule.id].length - items.length, stage, pulse, impact: impacts[rule.id] || null, court: courts[rule.id] || null, ...withCourtStatus(assess(rule, lead, t), courts[rule.id]) };
   }));
 }
 

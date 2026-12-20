@@ -121,9 +121,11 @@ export const STATUS = {
   PASSED: 'COMMENT PERIOD CLOSED',
   IN_EFFECT: 'IN EFFECT',
   NO_DATE: 'NO DATE',
+  VACATED: 'VACATED BY COURT',
+  BLOCKED: 'BLOCKED BY COURT',
 };
 // Most urgent first; the overview sorts by this.
-export const STATUS_ORDER = [STATUS.OVERDUE, STATUS.AT_RISK, STATUS.NEEDS_OWNER, STATUS.ON_TRACK, STATUS.NO_DATE, STATUS.IN_EFFECT, STATUS.PASSED, STATUS.DONE];
+export const STATUS_ORDER = [STATUS.OVERDUE, STATUS.AT_RISK, STATUS.BLOCKED, STATUS.VACATED, STATUS.NEEDS_OWNER, STATUS.ON_TRACK, STATUS.NO_DATE, STATUS.IN_EFFECT, STATUS.PASSED, STATUS.DONE];
 export const AT_RISK_DAYS = 30;
 
 const MONTHS = ['january', 'february', 'march', 'april', 'may', 'june', 'july', 'august', 'september', 'october', 'november', 'december'];
