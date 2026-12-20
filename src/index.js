@@ -7,6 +7,8 @@ import { moodLine, plainText } from './core/pulse.js';
 import { lawsuitRisk, lawsuitLine } from './core/lawsuit.js';
 import { courtLine, withCourtStatus } from './core/court.js';
 import { attachRulePdf, attachDuePdfs } from './attach.js';
+import { runDueCongress, requestCongress, getCongress } from './congress.js';
+import { congressSummary, congressLine } from './core/congress.js';
 import { runDueCourt, requestCourt, hasCourtToken, getCourt } from './court.js';
 import { runDuePulse, requestPulse, hasRegsKey } from './pulse.js';
 import { runDueImpact, requestImpact } from './impact.js';
@@ -28,13 +30,15 @@ async function buildRows() {
   const rules = await getRules();
   // Read links and pulses in parallel: one storage read per rule adds up on a page load.
   const proposals = rules.filter((r) => r.type === 'Proposed Rule' && r.docket);
-  const [linkLists, pulseList, impactList, courtList] = await Promise.all([
+  const [linkLists, pulseList, impactList, courtList, congressList] = await Promise.all([
     Promise.all(rules.map((r) => getLinks(r.id))),
     Promise.all(proposals.map((r) => getPulse(r.id))),
     Promise.all(rules.map((r) => getImpact(r.id))),
     Promise.all(rules.map((r) => (r.type === 'Proposed Rule' ? null : getCourt(r.id)))),
+    Promise.all(rules.map((r) => (r.type === 'Proposed Rule' ? null : getCongress(r.id)))),
   ]);
   const courts = Object.fromEntries(rules.map((r, i) => [r.id, courtList[i]]));
+  const congressRecords = Object.fromEntries(rules.map((r, i) => [r.id, congressList[i]]));
   const impacts = Object.fromEntries(rules.map((r, i) => [r.id, impactList[i]]));
   const links = Object.fromEntries(rules.map((r, i) => [r.id, linkLists[i]]));
   const pulses = Object.fromEntries(proposals.map((r, i) => [r.id, pulseList[i]]));
@@ -49,7 +53,7 @@ async function buildRows() {
     const stage = stages[rule.id] || {};
     // A final rule shows the pulse of the proposal it came from.
     const pulse = pulses[rule.id] || (stage.fromProposal ? pulses[stage.fromProposal.id] : null) || null;
-    return { rule, work: items, hiddenLinks: links[rule.id].length - items.length, stage, pulse, impact: impacts[rule.id] || null, court: courts[rule.id] || null, ...withCourtStatus(assess(rule, lead, t), courts[rule.id]) };
+    return { rule, work: items, hiddenLinks: links[rule.id].length - items.length, stage, pulse, impact: impacts[rule.id] || null, court: courts[rule.id] || null, congress: congressSummary({ rule, record: congressRecords[rule.id], commenters: (pulse?.organizations?.congress || []).map((m) => m.name) }), ...withCourtStatus(assess(rule, lead, t), courts[rule.id]) };
   }));
 }
 
@@ -81,7 +85,8 @@ const publicRow = (r) => ({
   whoItAffects: r.impact?.groups ? { overall: r.impact.overall, groups: r.impact.groups, summary: r.impact.summary || [], at: r.impact.at, method: r.impact.method } : null,
   whoItAffectsPending: !r.impact?.groups,
   // A final rule is scored on its proposal's comments, like its pulse.
-  lawsuitRisk: lawsuitRisk({ rule: r.rule, impact: r.impact, pulse: r.pulse }),
+  lawsuitRisk: lawsuitRisk({ rule: r.rule, impact: r.impact, pulse: r.pulse, congress: r.congress }),
+  congress: r.congress || null,
   court: r.court || null,
 });
 
@@ -104,6 +109,7 @@ export async function scheduledPulse() {
   console.log('pulse run', JSON.stringify(await runDuePulse()));
   try { console.log('blast radius run', JSON.stringify(await runDueImpact())); } catch (e) { console.warn(`blast radius run failed: ${e.message}`); }
   try { console.log('court run', JSON.stringify(await runDueCourt())); } catch (e) { console.warn(`court run failed: ${e.message}`); }
+  try { const c = await runDueCongress(); if (c.ran || c.waiting) console.log('congress run', JSON.stringify(c)); } catch (e) { console.warn(`congress run failed: ${e.message}`); }
   try {
     const rules = Object.fromEntries((await getRules()).map((r) => [r.id, r]));
     const ran = await attachDuePdfs(rules);
@@ -134,7 +140,7 @@ page.define('getOverview', async () => {
 page.define('syncNow', async () => syncAll());
 page.define('refreshPulse', async ({ payload }) => requestPulse(String(payload.ruleId)));
 page.define('refreshImpact', async ({ payload }) => requestImpact(String(payload.ruleId)));
-page.define('refreshCourt', async ({ payload }) => requestCourt(String(payload.ruleId)));
+page.define('refreshCourt', async ({ payload }) => { await requestCongress(String(payload.ruleId)); return requestCourt(String(payload.ruleId)); });
 // After a work item is linked: post the key findings if there is a comment pulse, else ask for one.
 async function shareFindings(rule, issueKey) {
   // The official PDF goes on the work item now; if this fails, the five-minute job retries it.
@@ -207,7 +213,10 @@ panel.define('getPanel', async ({ context }) => {
     const stage = stages[id] || {};
     const pulse = (await getPulse(id)) || (stage.fromProposal ? await getPulse(stage.fromProposal.id) : null);
     const impact = await getImpact(id);
-    out.push({ ...publicRow({ rule, work: work ? [work] : [], stage, pulse, impact, ...assess(rule, work, t) }) });
+    const final = rule.type !== 'Proposed Rule';
+    const court = final ? await getCourt(id) : null;
+    const congress = congressSummary({ rule, record: final ? await getCongress(id) : null, commenters: (pulse?.organizations?.congress || []).map((m) => m.name) });
+    out.push({ ...publicRow({ rule, work: work ? [work] : [], stage, pulse, impact, court, congress, ...withCourtStatus(assess(rule, work, t), court) }) });
   }
   return { issueKey: key, rules: out };
 });
@@ -230,10 +239,10 @@ export async function listRulesAction(payload = {}) {
     rules: rows.slice(0, 50).map((r) => ({
       id: r.id, title: r.title, agencies: r.agencies, topics: r.topics, type: r.type, status: r.status, reason: r.reason,
       keyDate: r.keyDate, daysLeft: r.daysLeft, owner: r.owner, workItems: r.workItems.map((w) => w.key), source: r.url,
-      commentsCount: r.commentsCount, commentMood: r.mood, summary: r.summary.join(' ') || null, whoItAffects: impactLine(r.whoItAffects), lawsuitRisk: lawsuitLine(r.lawsuitRisk), courtStatus: courtLine(r.court), organizationsThatCommented: (r.pulse?.organizations?.list || []).map((o) => o.name), finalizedAs: r.finalizedAs?.id || null, fromProposal: r.fromProposal?.id || null,
+      commentsCount: r.commentsCount, commentMood: r.mood, summary: r.summary.join(' ') || null, whoItAffects: impactLine(r.whoItAffects), lawsuitRisk: lawsuitLine(r.lawsuitRisk), courtStatus: courtLine(r.court), congress: congressLine(r.congress), organizationsThatCommented: (r.pulse?.organizations?.list || []).map((o) => o.name), finalizedAs: r.finalizedAs?.id || null, fromProposal: r.fromProposal?.id || null,
     })),
     statuses: Object.values(STATUS),
-    note: 'Status, dates and owners come from Rule Watch and Jira, not from AI. Owner is the assignee of the linked work item; null means nobody owns it yet. Topics mean the words appear in the rule title or summary, not that the rule applies to any client. commentMood is an AI estimate from a sample of public comments on Regulations.gov; always say so. whoItAffects is an AI reading of the rule text: who it affects and how much; severity comes from a fixed table by effect (loses status = Severe, new fee or cost = High, longer process = Moderate, clarification = Low, gains = Benefit); say so. summary is an AI summary of the rule text (up to 3 sentences); call it a summary and link the Federal Register source. lawsuitRisk is a level (Low, Elevated, High) with its reasons in words, from the same signs on every rule (how much is at stake, organizations burdened, who commented and objected, comment volume, interim final rule): a prompt to look closer, never a probability or a prediction; give the level and the reasons in plain words, without scores, and say it does not check whether a suit has been filed and is not legal advice. courtStatus is for final rules: lawsuits found on CourtListener (federal dockets) that cite the rule, and the stage the docket entries show (Lawsuit filed, Motion to block it pending, Blocked by court order, Vacated, Case dismissed, On appeal), set by fixed text rules, not AI; it is an automatic match, so say to check the docket, and that no lawsuit found does not mean none was filed.',
+    note: 'Status, dates and owners come from Rule Watch and Jira, not from AI. Owner is the assignee of the linked work item; null means nobody owns it yet. Topics mean the words appear in the rule title or summary, not that the rule applies to any client. commentMood is an AI estimate from a sample of public comments on Regulations.gov; always say so. whoItAffects is an AI reading of the rule text: who it affects and how much; severity comes from a fixed table by effect (loses status = Severe, new fee or cost = High, longer process = Moderate, clarification = Low, gains = Benefit); say so. summary is an AI summary of the rule text (up to 3 sentences); call it a summary and link the Federal Register source. lawsuitRisk is a level (Low, Elevated, High) with its reasons in words, from the same signs on every rule (how much is at stake, organizations burdened, who commented and objected, comment volume, interim final rule): a prompt to look closer, never a probability or a prediction; give the level and the reasons in plain words, without scores, and say it does not check whether a suit has been filed and is not legal advice. congress says whether Congress is involved, from public records, not AI: disapproval resolutions under the Congressional Review Act that name the rule (with their latest step), members of Congress who filed comments, or a law the rule carries out; say an introduced resolution may not pass. courtStatus is for final rules: lawsuits found on CourtListener (federal dockets) that cite the rule, and the stage the docket entries show (Lawsuit filed, Motion to block it pending, Blocked by court order, Vacated, Case dismissed, On appeal), set by fixed text rules, not AI; it is an automatic match, so say to check the docket, and that no lawsuit found does not mean none was filed.',
   });
 }
 

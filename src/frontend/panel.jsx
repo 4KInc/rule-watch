@@ -6,6 +6,7 @@ import { PulseCard } from './pulse.jsx';
 import { ImpactCard } from './impact.jsx';
 import { LawsuitCard } from './lawsuit.jsx';
 import { CourtCard } from './court.jsx';
+import { CongressCard } from './congress.jsx';
 
 function Panel() {
   const [data, setData] = useState(null);
@@ -28,6 +29,7 @@ function Panel() {
           <ImpactCard impact={r.whoItAffects} />
           <LawsuitCard risk={r.lawsuitRisk} />
           <CourtCard court={r.court} />
+          <CongressCard congress={r.congress} />
           {(r.commentsCount > 0 || r.finalizedAs || r.fromProposal) && <PulseCard row={r} compact />}
         </Stack>
       ))}

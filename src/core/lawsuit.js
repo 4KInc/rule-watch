@@ -36,8 +36,9 @@ const list = (xs) => some(xs) || (xs.length <= 2 ? xs.join(' and ') : `${xs.slic
 
 // Each sign carries a weight that sets the level; people see the reasons in words, strongest
 // first, and the weights only through the level. The weights are in the README.
-export function lawsuitRisk({ rule, impact = null, pulse = null }) {
-  if (!impact?.groups?.length && !pulse?.sampled && !isInterimFinal(rule)) return null;
+export function lawsuitRisk({ rule, impact = null, pulse = null, congress = null }) {
+  const resolutions = congress?.resolutions || [];
+  if (!impact?.groups?.length && !pulse?.sampled && !isInterimFinal(rule) && !resolutions.length) return null;
   const factors = [];
   const add = (points, text) => { if (points > 0) factors.push({ points, text }); };
 
@@ -67,6 +68,10 @@ export function lawsuitRisk({ rule, impact = null, pulse = null }) {
   const n = Number(total).toLocaleString('en-US');
   add(total >= 10000 ? 2 : total >= 1000 ? 1 : 0, total >= 10000 ? `An unusually large public response: ${n} comments.` : `More public attention than most rules: ${n} comments.`);
 
+  if (resolutions.length) add(2, `Congress is moving to overturn it (${list(resolutions.map((r) => r.label))}). Opponents in Congress and in court often press the same objections.`);
+  const members = pulse?.organizations?.congress || [];
+  if (members.length) add(1, `Members of Congress filed comments: ${list(members.map((m) => m.name))}.`);
+
   if (isInterimFinal(rule)) add(2, 'It took effect as an interim final rule, before public comment. Skipping comment is a common ground for a challenge.');
 
   factors.sort((a, b) => b.points - a.points);
@@ -82,7 +87,7 @@ export function lawsuitRisk({ rule, impact = null, pulse = null }) {
     factors,
     missing,
     scope: rule?.type === 'Proposed Rule' ? 'if finalized as proposed' : null,
-    method: `How this is rated: Rule Watch looks for the same signs on every rule, from what it already holds: how much is at stake, whether it burdens organizations, who commented and who objected, and whether comment was skipped. Stronger signs weigh more, and High needs several strong signs together. It is a prompt to look closer, not a prediction; it does not check whether a suit has been filed, and it is not legal advice.${missing.length ? ` Not counted yet: ${list(missing)}.` : ''}`,
+    method: `How this is rated: Rule Watch looks for the same signs on every rule, from what it already holds: how much is at stake, whether it burdens organizations, who commented and who objected, whether Congress is moving against it, and whether comment was skipped. Stronger signs weigh more, and High needs several strong signs together. It is a prompt to look closer, not a prediction; it does not check whether a suit has been filed, and it is not legal advice.${missing.length ? ` Not counted yet: ${list(missing)}.` : ''}`,
   };
 }
 

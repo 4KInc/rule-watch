@@ -6,7 +6,8 @@ import {
   SAMPLE_SIZE, PAGE_SIZE, BATCH, SYSTEM_PROMPT, pagePlan, spread, stancePrompt, themesPrompt, ASC,
   replyText, parseLabels, parseThemes, summarizePulse, pulseTargets, isQuota,
 } from './core/pulse.js';
-import { findOrganizations, attachmentOnly, positionInLetter, knownSearchTerms, knownFromSearch } from './core/orgs.js';
+import { findOrganizations, attachmentOnly, positionInLetter, knownSearchTerms, knownFromSearch, nameFromTitle } from './core/orgs.js';
+import { isCongressSender } from './core/congress.js';
 import { getRules, getRule, getPulse, savePulse, addPulseRequest, takePulseRequest } from './store.js';
 import { postFindingsFor } from './findings.js';
 
@@ -76,6 +77,14 @@ async function scanOrganizations(rule, objectId, total) {
     searched = hits.length;
     for (const it of knownFromSearch(hits.flatMap((h) => (h.data || []).filter((c) => !c.attributes?.withdrawn).map((c) => ({ id: c.id, title: c.attributes?.title }))))) items.set(it.id, it);
   }
+  // Members of Congress file letters too; on a big docket, look them up by word as well,
+  // keeping only comments whose sender is a member or congressional office.
+  if (total > items.size) {
+    const hits = await mapLimit(['Senator', 'Representative', 'Congress'], 3, (q) => regs('/comments', { 'filter[commentOnId]': objectId, 'filter[searchTerm]': q, 'page[size]': 25 })
+      .catch((e) => { if (isQuota(e)) throw e; return { data: [] }; }));
+    for (const h of hits) for (const c of h.data || []) if (!c.attributes?.withdrawn && isCongressSender(nameFromTitle(c.attributes?.title))) items.set(c.id, { id: c.id, title: c.attributes?.title });
+  }
+  const congress = [...new Map([...items.values()].map((it) => [nameFromTitle(it.title), it]).filter(([n]) => isCongressSender(n))).entries()].map(([name, it]) => ({ id: it.id, name }));
   const found = findOrganizations([...items.values()]);
   const top = found.slice(0, ORG_DETAILS);
   const details = await mapLimit(top, 5, async (o) => {
@@ -91,6 +100,7 @@ async function scanOrganizations(rule, objectId, total) {
     searchedKnown: searched,
     found: found.length,
     more: Math.max(0, found.length - top.length),
+    congress,
     list: details.map((d) => {
       const label = byId[d.id]?.label || null;
       const inLetter = positionInLetter({ ...d, label });

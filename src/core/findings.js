@@ -33,7 +33,7 @@ function impactSection(impact) {
   return out;
 }
 
-export function findingsDoc({ rule, pulse = null, impact = null, court = null, stage = {}, today }) {
+export function findingsDoc({ rule, pulse = null, impact = null, court = null, congress = null, stage = {}, today }) {
   const content = [heading(FINDINGS_MARK)];
   if (impact?.groups?.length) content.push(...impactSection(impact));
   if (pulse) content.push(...pulseSection({ rule, pulse, stage }));
@@ -46,7 +46,12 @@ export function findingsDoc({ rule, pulse = null, impact = null, court = null, s
     ])));
     content.push(para(t(court.method, [{ type: 'em' }])));
   }
-  const risk = lawsuitRisk({ rule, impact, pulse });
+  if (congress?.involved) {
+    content.push(heading('Congress involved'));
+    content.push(bullets(congress.reasons.map((r) => [t(r.text), r.url ? t(' ') : null, r.url ? link('(Congress.gov)', r.url) : null])));
+    content.push(para(t(congress.method, [{ type: 'em' }])));
+  }
+  const risk = lawsuitRisk({ rule, impact, pulse, congress });
   if (risk) {
     content.push(heading(`Lawsuit risk: ${lawsuitHeading(risk)}`));
     content.push(para(t(risk.summary)));

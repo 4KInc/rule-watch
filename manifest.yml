@@ -96,7 +96,11 @@ modules:
         commented and objected, comment volume, interim final rules. For "which rules have a high lawsuit risk", call list-rules with lawsuitRisk HIGH. Give the level and
         the reasons in plain words, never scores or points; call it a prompt to look closer, never a
         probability or a prediction; say it does not check whether a suit has
-        been filed. court (courtStatus in list-rules) is for final rules:
+        been filed. congress says whether Congress is involved, from public
+        records, not AI: a disapproval resolution under the Congressional Review
+        Act that names the rule (give its number and latest step, and say it may
+        not pass), members of Congress who filed comments, or a law the rule
+        carries out. court (courtStatus in list-rules) is for final rules:
         lawsuits found on CourtListener that cite the rule, and the stage the
         docket entries show (Lawsuit filed, Motion to block it pending, Blocked
         by court order, Vacated, Case dismissed, On appeal), set by fixed text
@@ -120,6 +124,7 @@ modules:
         - Who does the grace period proposal affect, and how many people?
         - Which proposed rules have a high lawsuit risk, and why?
         - Which final rules have been challenged in court, and what is their status?
+        - Is Congress trying to overturn any of these rules?
       actions:
         - list-rules
         - explain-rule
@@ -247,3 +252,4 @@ permissions:
         - address: https://api.regulations.gov
         - address: https://www.courtlistener.com
         - address: https://www.govinfo.gov
+        - address: https://api.govinfo.gov

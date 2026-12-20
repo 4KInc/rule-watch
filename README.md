@@ -26,6 +26,7 @@ Immigration firms come first. Other firms (employment, securities, banking, comp
 | **Who it affects** | Who each rule affects and how much: up to 5 affected groups (H-1B workers between jobs, H-4 spouses, F-1 students on OPT, employers...), what changes for each, and the agency's own figures quoted from the rule. The groups are an AI reading of the rule's full text; the **severity is not AI**: it comes from a fixed table by effect, and every figure is checked word for word against the rule |
 | **What the public said** | For each proposal with comments: the count (fact, from Regulations.gov), support / oppose / neutral and the main reasons (AI estimate on a sample of 40, labelled as one), which organizations commented and what they asked, comments to read first, and the final rule it became, if any. The same findings are posted to the rule's Jira work item as an internal note |
 | **Lawsuit risk** | Low, Elevated or High from points plain code adds up: how severe the effects are, whether organizations are burdened, well-known organizations commenting and opposing, how many comments oppose, comment volume, and interim final rules. Every point is shown with its reason; it is a signal, not a probability |
+| **Congress** | A **Congress involved** tag, from public records, not AI: Congressional Review Act disapproval resolutions that name the rule (from GovInfo, with their latest step and a Congress.gov link), members of Congress who filed comments, and a law the rule carries out |
 | **Rule PDF on the work item** | The rule's official Federal Register PDF, as printed (from govinfo.gov), is attached to each linked work item, so the team reads the rule where they work |
 | **Court status** | For final rules: lawsuits found on CourtListener's federal dockets, and the stage their entries show (filed, motion pending, blocked, vacated, dismissed, on appeal). A block or vacatur changes the rule's status to BLOCKED BY COURT or VACATED BY COURT, with the case named |
 | **Work items** | One click per rule, or automatic: with **auto-create** on, each new rule on the topics you pick gets an unassigned work item in your default project. It still shows NEEDS OWNER until someone is assigned |
@@ -33,7 +34,7 @@ Immigration firms come first. Other firms (employment, securities, banking, comp
 | **Data** | Real documents from the Federal Register API, refreshed daily. No sample data in the app |
 | **Who decides the status** | Plain code, from the rule's published dates and the linked work item. AI explains; it never sets a date or a status |
 | **Who owns a rule** | The assignee of its Jira work item, and nobody else. No work item or no assignee means **NEEDS OWNER** |
-| **Where it runs** | Entirely on Atlassian (Forge). No server of ours. Outside calls go only to two public government APIs, the Federal Register and Regulations.gov, to CourtListener for public court dockets, and to govinfo.gov for each rule's official PDF; the summaries, who-it-affects reading and comment labels come from an Atlassian-hosted model (Forge LLM) |
+| **Where it runs** | Entirely on Atlassian (Forge). No server of ours. Outside calls go only to two public government APIs, the Federal Register and Regulations.gov, to CourtListener for public court dockets, and to govinfo.gov for each rule's official PDF and its disapproval-resolution search; the summaries, who-it-affects reading and comment labels come from an Atlassian-hosted model (Forge LLM) |
 
 ## The problem
 
@@ -136,6 +137,16 @@ Firms want to know which rules are likely to end up in court, because a challeng
 High is 8 or more of 16, Elevated 4 to 7. A proposal is scored "if finalized as proposed". On the dev site today, rules scoring High include the grace-period proposal and the asylum work-permit proposal.
 
 It is a signal to look closer, **not a probability**. There is no record of past lawsuits to calibrate a percentage against, so none is shown. It does not check whether a suit has been filed, and it is not legal advice.
+
+## Congress
+
+Lawyers also want to know whether Congress is involved. Rule Watch tags a rule **Congress involved**, or **Congress moving to overturn** when a disapproval resolution names it, and says why in words:
+
+- **Disapproval resolutions** under the Congressional Review Act, found on GovInfo for each final rule. A resolution counts only if its title quotes the rule's title, and its latest step (introduced, reported, placed on the calendar, passed a chamber, passed both) comes from the bill versions GovInfo holds. On the dev site, the duration-of-status rule shows S.J.Res. 213 (placed on the Senate calendar 2026-09-17) and H.J.Res. 215.
+- **Members of Congress who filed comments**, from the senders of comments on Regulations.gov.
+- **A law the rule carries out**, named in the rule's own title or summary, such as the HR-1 reconciliation bill.
+
+A resolution counts toward lawsuit risk, since the same objections often go to court. An introduced resolution may not pass, and the app says so. GovInfo uses the same api.data.gov key as Regulations.gov.
 
 ## Court status: after a rule is final
 

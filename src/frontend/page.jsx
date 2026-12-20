@@ -9,6 +9,7 @@ import { PulseCard } from './pulse.jsx';
 import { ImpactCard, ImpactLine } from './impact.jsx';
 import { LawsuitCard, LawsuitLine } from './lawsuit.jsx';
 import { CourtCard, CourtLine } from './court.jsx';
+import { CongressCard, CongressTag } from './congress.jsx';
 
 const SEVERITY_ORDER = ['SEVERE', 'HIGH', 'MODERATE', 'LOW', 'BENEFIT'];
 
@@ -66,7 +67,7 @@ function Rules() {
   });
   const refreshCourt = (row) => run(`c${row.id}`, async () => {
     await invoke('refreshCourt', { ruleId: row.id });
-    return { text: 'Court check requested. A background job searches CourtListener within about five minutes; reload the page to see it.' };
+    return { text: 'Check requested. A background job searches CourtListener and GovInfo within about five minutes; reload the page to see it.' };
   });
   const link = () => run('link', async () => {
     const r = await invoke('linkWorkItem', { ruleId: linkRule.value, issueKey: linkKey });
@@ -85,7 +86,7 @@ function Rules() {
         <Stack space="space.050">
           <Link href={r.url} openNewTab>{r.title}</Link>
           <Text size="small">{r.agencies.join(', ') || 'Other agency'} · {r.type} · published {r.publishedOn}</Text>
-          {r.topics.length > 0 && <Inline space="space.050" shouldWrap>{r.topics.map((t) => <Lozenge key={t}>{t}</Lozenge>)}</Inline>}
+          {(r.topics.length > 0 || r.congress?.involved) && <Inline space="space.050" shouldWrap>{r.topics.map((t) => <Lozenge key={t}>{t}</Lozenge>)}<CongressTag congress={r.congress} /></Inline>}
           {r.summary.length > 0 && <Text size="small"><Em>AI summary:</Em> {r.summary[0]}</Text>}
           <ImpactLine impact={r.whoItAffects} />
           <LawsuitLine risk={r.lawsuitRisk} />
@@ -184,15 +185,16 @@ function Rules() {
           </Stack>
         ))}
       </Stack>
-      <Heading size="small">Court status</Heading>
-      <Text size="small">After a rule is final: lawsuits against it in federal court, found on CourtListener (federal dockets from PACER), and how far each has got, from lawsuit filed to blocked by a court order or vacated. The stage comes from the docket entries' own text by fixed rules, not AI, and the entry is quoted. Matches are automatic, so open the docket to confirm.{data.courtEnabled ? ' Final rules are checked one every 15 minutes, highest lawsuit risk first, and again every three days.' : ' Court status is off until a CourtListener API token is set (see the README).'}</Text>
+      <Heading size="small">Court status and Congress</Heading>
+      <Text size="small">After a rule is final: lawsuits against it in federal court, found on CourtListener (federal dockets from PACER), and how far each has got, from lawsuit filed to blocked by a court order or vacated. The stage comes from the docket entries' own text by fixed rules, not AI, and the entry is quoted. Matches are automatic, so open the docket to confirm.{data.courtEnabled ? ' Final rules are checked one every 15 minutes, highest lawsuit risk first, and again every three days.' : ' Court status is off until a CourtListener API token is set (see the README).'} Congress: disapproval resolutions under the Congressional Review Act that name the rule (from GovInfo, with their latest step), members of Congress who filed comments, and a law the rule carries out. From public records, not AI.</Text>
       <Stack space="space.300">
-        {data.rows.filter((r) => r.type !== 'Proposed Rule' && (r.court || r.lawsuitRisk?.level !== 'LOW') && r.lawsuitRisk).sort((a, b) => (b.court && b.court.status !== 'NONE' ? 1 : 0) - (a.court && a.court.status !== 'NONE' ? 1 : 0) || (b.lawsuitRisk?.points ?? 0) - (a.lawsuitRisk?.points ?? 0)).slice(0, 10).map((r) => (
+        {data.rows.filter((r) => r.type !== 'Proposed Rule' && ((r.court || r.lawsuitRisk?.level !== 'LOW') && r.lawsuitRisk || r.congress?.involved)).sort((a, b) => (b.court && b.court.status !== 'NONE' ? 1 : 0) - (a.court && a.court.status !== 'NONE' ? 1 : 0) || (b.lawsuitRisk?.points ?? 0) - (a.lawsuitRisk?.points ?? 0)).slice(0, 10).map((r) => (
           <Stack key={`court-${r.id}`} space="space.100">
             <Heading size="xsmall">{r.title}</Heading>
             <Text size="small">{r.agencies.join(', ') || 'Other agency'} · {r.type} · published {r.publishedOn} · <Link href={r.url} openNewTab>Federal Register</Link></Text>
-            {r.court ? <CourtCard court={r.court} /> : <Text size="small"><Em>Not checked yet.</Em></Text>}
-            {data.courtEnabled && <Inline><Button spacing="compact" isDisabled={Boolean(busy)} isLoading={busy === `c${r.id}`} onClick={() => refreshCourt(r)}>{r.court ? 'Check courts again' : 'Check courts now'}</Button></Inline>}
+            {r.court ? <CourtCard court={r.court} /> : <Text size="small"><Em>Courts not checked yet.</Em></Text>}
+            <CongressCard congress={r.congress} />
+            {data.courtEnabled && <Inline><Button spacing="compact" isDisabled={Boolean(busy)} isLoading={busy === `c${r.id}`} onClick={() => refreshCourt(r)}>{r.court ? 'Check courts and Congress again' : 'Check courts and Congress now'}</Button></Inline>}
           </Stack>
         ))}
       </Stack>
