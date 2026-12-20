@@ -119,9 +119,9 @@ The reading shows on the Rules page (the most severe first, filtered by topic), 
 
 ## Lawsuit risk
 
-Firms want to know which rules are likely to end up in court, because a challenged rule can be delayed or blocked. Rule Watch gives each read rule a level, **Low**, **Elevated** or **High**, from points that plain code adds up from facts it already holds. Every point is listed with its reason, on the Rules page, the work item panel, the Key findings note and in Rovo.
+Firms want to know which rules are likely to end up in court, because a challenged rule can be delayed or blocked. Rule Watch gives each read rule a level, **Low**, **Elevated** or **High**, with its reasons in plain words, strongest first: for example "Well-known organizations oppose it or ask for changes: … Objections raised in comments are what a later court challenge usually builds on." The reasons show on the Rules page, the work item panel, the Key findings note and in Rovo. Behind the level, plain code weighs the same signs on every rule:
 
-| Factor | Points |
+| Sign | Weight |
 |---|---|
 | Who it affects is rated Severe / High / Moderate (fixed table by effect) | 3 / 2 / 1 |
 | 3 or more groups rated severe or high | 1 |

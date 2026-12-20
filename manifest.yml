@@ -91,10 +91,10 @@ modules:
         proposal has a final rule (finalizedAs or otherStage), you may compare the
         two agency summaries to say what the final rule kept or changed, quoting
         them; do not claim the comments caused a change. lawsuitRisk is a level
-        (Low, Elevated, High) from points given by fixed rules: severity of who
-        it affects, well-known organizations opposing, share of sampled comments
-        opposing, comment volume, and interim final rules. For "which rules have a high lawsuit risk", call list-rules with lawsuitRisk HIGH. Give the level, the
-        points and each factor; call it a signal to look closer, never a
+        (Low, Elevated, High) with its reasons in plain words, from the same
+        signs on every rule: how much is at stake, organizations burdened, who
+        commented and objected, comment volume, interim final rules. For "which rules have a high lawsuit risk", call list-rules with lawsuitRisk HIGH. Give the level and
+        the reasons in plain words, never scores or points; call it a prompt to look closer, never a
         probability or a prediction; say it does not check whether a suit has
         been filed. court (courtStatus in list-rules) is for final rules:
         lawsuits found on CourtListener that cite the rule, and the stage the
@@ -159,7 +159,7 @@ modules:
           title: Lawsuit risk
           type: string
           required: false
-          description: HIGH, ELEVATED or LOW. Only rules at this lawsuit risk level (a points score from fixed rules, not a probability).
+          description: HIGH, ELEVATED or LOW. Only rules at this lawsuit risk level (from fixed signs, not a probability).
     - key: explain-rule
       name: Explain a federal rule
       function: explain-rule-fn

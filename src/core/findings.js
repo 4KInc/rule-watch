@@ -2,7 +2,7 @@
 // Format. Pure: built from the stored rule, comment pulse and stage links.
 import { STANCE_LABEL } from './pulse.js';
 import { EFFECTS, SEVERITY_LABEL } from './impact.js';
-import { lawsuitRisk } from './lawsuit.js';
+import { lawsuitRisk, lawsuitHeading } from './lawsuit.js';
 
 const t = (text, marks) => (marks ? { type: 'text', text, marks } : { type: 'text', text });
 const link = (text, href) => t(text, [{ type: 'link', attrs: { href } }]);
@@ -48,8 +48,9 @@ export function findingsDoc({ rule, pulse = null, impact = null, court = null, s
   }
   const risk = lawsuitRisk({ rule, impact, pulse });
   if (risk) {
-    content.push(heading(`Lawsuit risk: ${risk.label} (${risk.points} of ${risk.max} points${risk.scope ? `, ${risk.scope}` : ''})`));
-    if (risk.factors.length) content.push(bullets(risk.factors.map((f) => [t(`+${f.points} ${f.text}`)])));
+    content.push(heading(`Lawsuit risk: ${lawsuitHeading(risk)}`));
+    content.push(para(t(risk.summary)));
+    if (risk.factors.length) content.push(bullets(risk.factors.map((f) => [t(f.text)])));
     content.push(para(t(risk.method, [{ type: 'em' }])));
   }
   else if (stage.finalizedAs) content.push(para(strong('What happened next: '), t('finalized as '), link(stage.finalizedAs.id, stage.finalizedAs.url), t(` on ${stage.finalizedAs.publishedOn}.`)));

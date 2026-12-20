@@ -14,22 +14,22 @@ export function LawsuitLine({ risk }) {
     <Inline space="space.050" alignBlock="center" shouldWrap>
       <Text size="small">Lawsuit risk</Text>
       <LawsuitLozenge risk={risk} />
-      <Text size="small">{risk.points} of {risk.max} points{risk.scope ? `, ${risk.scope}` : ''}</Text>
+      <Text size="small">{risk.scope || ''}</Text>
     </Inline>
   );
 }
 
-// The score with every point and its reason, so it can be checked.
+// The level with every reason in words, strongest first, so it can be checked.
 export function LawsuitCard({ risk }) {
   if (!risk) return null;
   return (
     <Stack space="space.050">
       <Inline space="space.100" alignBlock="center" shouldWrap>
         <Strong>Lawsuit risk</Strong><LawsuitLozenge risk={risk} />
-        <Text size="small">{risk.points} of {risk.max} points{risk.scope ? `, ${risk.scope}` : ''}</Text>
+        {risk.scope && <Text size="small">{risk.scope}</Text>}
       </Inline>
-      {risk.factors.map((f) => <Text key={f.text} size="small">+{f.points} {f.text}</Text>)}
-      {!risk.factors.length && <Text size="small">No risk factors found.</Text>}
+      <Text size="small">{risk.summary}</Text>
+      {risk.factors.map((f) => <Text key={f.text} size="small">• {f.text}</Text>)}
       <Text size="small"><Em>{risk.method}</Em></Text>
     </Stack>
   );
