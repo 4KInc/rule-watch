@@ -6,6 +6,7 @@ import { postFindingsFor } from './findings.js';
 import { moodLine, plainText } from './core/pulse.js';
 import { lawsuitRisk, lawsuitLine } from './core/lawsuit.js';
 import { courtLine, withCourtStatus } from './core/court.js';
+import { attachRulePdf, attachDuePdfs } from './attach.js';
 import { runDueCourt, requestCourt, hasCourtToken, getCourt } from './court.js';
 import { runDuePulse, requestPulse, hasRegsKey } from './pulse.js';
 import { runDueImpact, requestImpact } from './impact.js';
@@ -103,6 +104,11 @@ export async function scheduledPulse() {
   console.log('pulse run', JSON.stringify(await runDuePulse()));
   try { console.log('blast radius run', JSON.stringify(await runDueImpact())); } catch (e) { console.warn(`blast radius run failed: ${e.message}`); }
   try { console.log('court run', JSON.stringify(await runDueCourt())); } catch (e) { console.warn(`court run failed: ${e.message}`); }
+  try {
+    const rules = Object.fromEntries((await getRules()).map((r) => [r.id, r]));
+    const ran = await attachDuePdfs(rules);
+    if (ran.length) console.log('pdf run', JSON.stringify(ran));
+  } catch (e) { console.warn(`pdf run failed: ${e.message}`); }
 }
 
 // ---- Rule Watch page (Apps menu) ----
@@ -130,7 +136,10 @@ page.define('refreshPulse', async ({ payload }) => requestPulse(String(payload.r
 page.define('refreshImpact', async ({ payload }) => requestImpact(String(payload.ruleId)));
 page.define('refreshCourt', async ({ payload }) => requestCourt(String(payload.ruleId)));
 // After a work item is linked: post the key findings if there is a comment pulse, else ask for one.
-async function shareFindings(rule) {
+async function shareFindings(rule, issueKey) {
+  // The official PDF goes on the work item now; if this fails, the five-minute job retries it.
+  try { console.log('pdf', JSON.stringify(await attachRulePdf(issueKey, rule))); }
+  catch (e) { console.warn(`pdf for ${issueKey}: ${e.message}`); }
   try {
     const { posted, proposalId } = await postFindingsFor(rule.id);
     if (!posted && rule.docket && hasRegsKey()) await requestPulse(proposalId);
@@ -145,7 +154,7 @@ page.define('createWorkItem', async ({ payload }) => {
   try { await setRuleProperty(key, [rule.id], { asApp: true }); }
   catch (e) { console.warn(`rule property on ${key} not written: ${e.message}`); }
   await ingest([rule]); // the graph document now points at the work item
-  await shareFindings(rule);
+  await shareFindings(rule, key);
   return { key };
 });
 page.define('linkWorkItem', async ({ payload }) => {
@@ -159,7 +168,7 @@ page.define('linkWorkItem', async ({ payload }) => {
   try { await setRuleProperty(key, [...new Set([...existing, rule.id])], { asApp: true }); }
   catch (e) { console.warn(`rule property on ${key} not written: ${e.message}`); }
   await ingest([rule]);
-  await shareFindings(rule);
+  await shareFindings(rule, key);
   return { key };
 });
 // Get started tab: anyone can read; only Jira admins can change settings.

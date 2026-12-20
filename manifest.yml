@@ -246,3 +246,4 @@ permissions:
         - address: https://www.federalregister.gov
         - address: https://api.regulations.gov
         - address: https://www.courtlistener.com
+        - address: https://www.govinfo.gov

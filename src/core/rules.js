@@ -193,6 +193,7 @@ export function normalizeRule(doc) {
     datesText: String(doc.dates || '').trim(),
     action: String(doc.action || '').trim(),
     citation: String(doc.citation || '').trim(),
+    pdfUrl: doc.pdf_url || null,
     rins: (doc.regulation_id_numbers || []).map(String),
     docket: doc.regulations_dot_gov_info?.document_id ? {
       docketId: doc.regulations_dot_gov_info.docket_id || null,
