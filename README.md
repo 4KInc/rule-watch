@@ -30,7 +30,7 @@ Immigration firms come first. Other firms (employment, securities, banking, comp
 | **Data** | Real documents from the Federal Register API, refreshed daily. No sample data in the app |
 | **Who decides the status** | Plain code, from the rule's published dates and the linked work item. AI explains; it never sets a date or a status |
 | **Who owns a rule** | The assignee of its Jira work item, and nobody else. No work item or no assignee means **NEEDS OWNER** |
-| **Where it runs** | Entirely on Atlassian (Forge). No server of ours. Outside calls go only to two public government APIs, the Federal Register and Regulations.gov; the comment labels come from an Atlassian-hosted model (Forge LLM) |
+| **Where it runs** | Entirely on Atlassian (Forge). No server of ours. Outside calls go only to two public government APIs, the Federal Register and Regulations.gov; the summaries, blast radius and comment labels come from an Atlassian-hosted model (Forge LLM) |
 
 ## The problem
 
@@ -59,13 +59,14 @@ Take the PERM proposal from the page above, published by the Department of Labor
 1. **Fetched.** The daily sync finds it because it amends 20 CFR 656, the PERM rules. It comes with its agency, type, dates, summary and source link.
 2. **Dated.** It is a proposed rule, so its key date is the comment deadline: **2027-01-19**.
 3. **Tagged.** Its title and summary mention labor certification and prevailing wages, so it gets the topics **PERM / green card** and **Wages**. A topic is a word match, not a claim about any client.
-4. **Flagged.** With no work item it shows **NEEDS OWNER**: "No work item yet; comments close in 31 days."
-5. **Owned.** One click on **Create work item** made CLSD-22 (with auto-create on, a new rule gets its work item at the next daily sync), due 2027-01-19, labelled `rw-perm-green-card` and `rw-wages`, with the summary and source in the description. Once an attorney is assigned, the owner column shows them; within 30 days of the deadline an open item turns **AT RISK**, and resolving it turns the rule **DONE**.
-6. **Visible where people work.** Rule Watch adds the comment findings to the work item as an internal note (see *Key findings on the work item* below), and the work item shows the rule in its own panel:
+4. **Read.** A background job reads its full text: a three-sentence AI summary (employers lose the Schedule A exemption, must run stronger recruitment and show a longer look-back at layoffs) and its blast radius, **Moderate**: employers filing PERM, Schedule A employers and the workers they sponsor face a longer process.
+5. **Flagged.** With no work item it shows **NEEDS OWNER**: "No work item yet; comments close in 31 days."
+6. **Owned.** One click on **Create work item** made CLSD-22 (with auto-create on, a new rule gets its work item at the next daily sync), due 2027-01-19, labelled `rw-perm-green-card` and `rw-wages`, with the summary and source in the description. Once an attorney is assigned, the owner column shows them; within 30 days of the deadline an open item turns **AT RISK**, and resolving it turns the rule **DONE**.
+7. **Visible where people work.** Rule Watch adds the comment findings to the work item as an internal note (see *Key findings on the work item* below), and the work item shows the rule in its own panel:
 
    ![The Federal rule panel on CLSD-22: NEEDS OWNER, comments close 2027-01-19, topics PERM / green card and Wages, with the topic labels on the work item](docs/images/work-item-panel.png)
 
-7. **Askable.** The *Regulatory Change Analyst* Rovo agent, and any MCP client, answer "Which H-1B rules have a deadline in the next 90 days, and who owns them?" from the same data, with the same statuses, topics and owners as the page.
+8. **Askable.** The *Regulatory Change Analyst* Rovo agent, and any MCP client, answer "Which H-1B rules have a deadline in the next 90 days, and who owns them?" from the same data, with the same statuses, topics and owners as the page.
 
 ## How the key date and status are worked out
 
@@ -108,7 +109,7 @@ A firm's first question about a new rule is what it does, who it hurts, and how 
 | **Affected groups and what changes for them** | The rule's full text, read by an Atlassian-hosted model (Forge LLM). Long rules are cut to the summary plus the sentences that name people and give figures | AI reading, labelled as one |
 | **Effect** | The model picks one of five fixed effects per group | AI choice from a fixed list |
 | **Severity** | A fixed table from the effect: **loses status, work permit or right to stay = Severe**; **new fee or cost = High**; **longer process, more paperwork or a lost exemption = Moderate**; **clarification = Low**; **gains a benefit = Benefit**. The rule's rating is its worst group's | Plain code, not AI |
-| **Figures** ("approximately 5,178 … workers") | Copied from the rule. Rule Watch checks each one word for word against the full text and drops any it cannot find, and the card says how many were dropped | Fact (quoted), checked by code |
+| **Figures** ("approximately 5,178 … workers") | Copied from the rule. Rule Watch checks each one word for word against the full text and drops any it cannot find; a figure shown as a cost must also be a dollar amount the group pays, so a salary or a distance is dropped. The card says how many were dropped | Fact (quoted), checked by code |
 
 The blast radius shows on the Rules page (the hardest-hitting first, filtered by topic), on the work item panel, in the Key findings note, and to the Rovo agent and MCP clients. A background job reads two rules every five minutes: rules whose dates are still ahead first, then the most commented. It is a reading of what the rule says, not legal advice: whether a client is in an affected group is for an attorney.
 
