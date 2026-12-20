@@ -7,8 +7,8 @@ modules:
     - key: federal-register-connector
       name: Federal Register (Rule Watch)
       icons:
-        light: https://raw.githubusercontent.com/4KInc/rule-watch/main/assets/rule-watch-icon.png
-        dark: https://raw.githubusercontent.com/4KInc/rule-watch/main/assets/rule-watch-icon.png
+        light: https://raw.githubusercontent.com/4KInc/rule-watch/main/assets/rule-watch-icon-v2.png
+        dark: https://raw.githubusercontent.com/4KInc/rule-watch/main/assets/rule-watch-icon-v2.png
       objectTypes:
         - atlassian:document
       capabilities:
@@ -47,7 +47,7 @@ modules:
   jira:issuePanel:
     - key: rule-watch-panel
       title: Federal rule
-      icon: https://raw.githubusercontent.com/4KInc/rule-watch/main/assets/icon.svg
+      icon: https://raw.githubusercontent.com/4KInc/rule-watch/main/assets/rule-watch-icon-v2.png
       resource: panel
       resolver:
         function: panel-resolver

@@ -295,7 +295,7 @@ export const labelSlug = (s) => String(s).toLowerCase().replace(/[^a-z0-9]+/g, '
 
 // The rule as a Teamwork Graph document, so Rovo Search and Chat can find and cite it.
 // Shown next to each rule in Rovo Search and on the connector.
-export const ICON_URL = 'https://raw.githubusercontent.com/4KInc/rule-watch/main/assets/rule-watch-icon.png';
+export const ICON_URL = 'https://raw.githubusercontent.com/4KInc/rule-watch/main/assets/rule-watch-icon-v2.png';
 
 export function toGraphDocument(rule, linkedKeys = [], now = new Date()) {
   const due = keyDate(rule);

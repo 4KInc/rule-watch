@@ -1,4 +1,4 @@
-<p align="center"><img src="assets/icon.svg" width="72" alt="Rule Watch icon"></p>
+<p align="center"><img src="assets/icon.png" width="72" alt="Rule Watch icon"></p>
 
 # Rule Watch
 
