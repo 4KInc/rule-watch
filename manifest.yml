@@ -93,7 +93,7 @@ modules:
         them; do not claim the comments caused a change. lawsuitRisk is a level
         (Low, Elevated, High) from points given by fixed rules: severity of who
         it affects, well-known organizations opposing, share of sampled comments
-        opposing, comment volume, and interim final rules. Give the level, the
+        opposing, comment volume, and interim final rules. For "which rules have a high lawsuit risk", call list-rules with lawsuitRisk HIGH. Give the level, the
         points and each factor; call it a signal to look closer, never a
         probability or a prediction; say it does not check whether a suit has
         been filed. If something is not in
@@ -123,9 +123,10 @@ modules:
       function: list-rules-fn
       actionVerb: GET
       description: >
-        Lists the federal rules Rule Watch tracks, most urgent first, with each
-        rule's key date, days left, status, topics, linked work items and owner.
-        Filters by status, topic, agency and days ahead. Read-only.
+        Lists tracked federal rules, most urgent first: key date, status, topics,
+        owner, AI summary, who it affects, comment mood, organizations that
+        commented and lawsuit risk. Filters by status, topic, agency, days ahead
+        and lawsuit risk. Read-only.
       inputs:
         status:
           title: Status
@@ -147,14 +148,20 @@ modules:
           type: integer
           required: false
           description: Only rules whose key date is between today and this many days ahead.
+        lawsuitRisk:
+          title: Lawsuit risk
+          type: string
+          required: false
+          description: HIGH, ELEVATED or LOW. Only rules at this lawsuit risk level (a points score from fixed rules, not a probability).
     - key: explain-rule
       name: Explain a federal rule
       function: explain-rule-fn
       actionVerb: GET
       description: >
-        Returns one rule's dates as published, its summary, key date, status,
-        linked work items and owner. Give a Federal Register document number or a
-        linked work item key. Read-only.
+        One rule in full: dates, status, owner, AI summary, who it affects with
+        quoted figures, comment pulse with organizations and their stances,
+        lawsuit risk with every factor, and linked proposal or final rule.
+        Give a document number or work item. Read-only.
       inputs:
         ruleId:
           title: Document number

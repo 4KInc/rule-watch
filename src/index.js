@@ -204,6 +204,8 @@ export async function listRulesAction(payload = {}) {
   if (status) rows = rows.filter((r) => r.status === status);
   if (payload.agency) rows = rows.filter((r) => r.agencies.some((a) => a.toLowerCase() === String(payload.agency).toLowerCase()));
   if (payload.topic) rows = rows.filter((r) => r.topics.some((t) => topicMatches(t, payload.topic)));
+  const risk = String(payload.lawsuitRisk || '').toUpperCase().trim();
+  if (risk) rows = rows.filter((r) => r.lawsuitRisk?.level === risk);
   if (payload.withinDays != null) rows = rows.filter((r) => r.daysLeft != null && r.daysLeft >= 0 && r.daysLeft <= Number(payload.withinDays));
   return actionText({
     today: today(),
