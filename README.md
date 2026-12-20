@@ -22,6 +22,7 @@ Immigration firms come first. Other firms (employment, securities, banking, comp
 | **Who it is for** | Immigration law firms and in-house immigration teams first. Any other law firm or compliance team through **Pick agencies**: up to 8 of 25 agencies, for example Labor, EEOC and NLRB for employment; SEC, CFTC, CFPB and OCC for securities and banking; FTC and FCC; Commerce, BIS and OFAC for trade; EPA, FDA and HHS |
 | **The question it answers** | "Which new rules bite soon, which visa types do they touch, and who at the firm owns each one?" Not a feed or a newsletter: each rule's status comes from the Jira work that answers it |
 | **What it watches (immigration)** | DHS and USCIS rules (8 CFR), Labor's H-1B wage and PERM rules (20 CFR 655, 656), State Department visa rules (22 CFR 41, 42, 62), and presidential proclamations and orders on entry and visas. Final and proposed rules, one year back |
+| **Summary** | Rules run to dozens of pages. Each one gets a plain-English summary of up to 3 sentences: what it does and what changes in practice. AI-written from the rule's full text and labelled as such, with the Federal Register link beside it |
 | **Blast radius** | Who each rule hits and how badly: up to 5 affected groups (H-1B workers between jobs, H-4 spouses, F-1 students on OPT, employers...), what changes for each, and the agency's own figures quoted from the rule. The groups are an AI reading of the rule's full text; the **severity is not AI**: it comes from a fixed table by effect, and every figure is checked word for word against the rule |
 | **What the public said** | For each proposal with comments: the count (fact, from Regulations.gov), support / oppose / neutral and the main reasons (AI estimate on a sample of 40, labelled as one), which organizations commented and what they asked, comments to read first, and the final rule it became, if any. The same findings are posted to the rule's Jira work item as an internal note |
 | **Work items** | One click per rule, or automatic: with **auto-create** on, each new rule on the topics you pick gets an unassigned work item in your default project. It still shows NEEDS OWNER until someone is assigned |
@@ -97,12 +98,13 @@ When more than one could apply, the first match wins: DONE, then NO DATE, then a
 
 Archived work items are ignored, so archiving a work item puts the rule back to "No work item yet".
 
-## Who it hits: blast radius
+## Who it hits: summary and blast radius
 
-A firm's first question about a new rule is who it hurts, and how badly. Rule Watch reads each rule's full text from the Federal Register (most of these rules include the agency's own impact analysis, with population counts and cost tables) and lists up to five affected groups, most affected first.
+A firm's first question about a new rule is what it does, who it hurts, and how badly. Rules run to dozens of pages, so the same reading also writes a short plain-English summary (up to 3 sentences: what the rule does and what changes in practice; no dates, which Rule Watch shows from the Federal Register itself). The summary's first sentence shows under each rule on the Rules page, so the list can be read at a glance. Rule Watch reads each rule's full text from the Federal Register (most of these rules include the agency's own impact analysis, with population counts and cost tables) and lists up to five affected groups, most affected first.
 
 | | Where it comes from | Fact or AI |
 |---|---|---|
+| **Summary** | The same reading, up to 3 sentences | AI summary, labelled as one |
 | **Affected groups and what changes for them** | The rule's full text, read by an Atlassian-hosted model (Forge LLM). Long rules are cut to the summary plus the sentences that name people and give figures | AI reading, labelled as one |
 | **Effect** | The model picks one of five fixed effects per group | AI choice from a fixed list |
 | **Severity** | A fixed table from the effect: **loses status, work permit or right to stay = Severe**; **new fee or cost = High**; **longer process, more paperwork or a lost exemption = Moderate**; **clarification = Low**; **gains a benefit = Benefit**. The rule's rating is its worst group's | Plain code, not AI |
@@ -156,7 +158,7 @@ flowchart TD
     FR["Federal Register API<br/>(public, daily)"] -->|"immigration: 8 CFR, 20 CFR 655/656,<br/>22 CFR 41/42/62, proclamations"| SYNC
 
     subgraph Forge["Rule Watch on Forge"]
-        SYNC["Daily sync<br/>(scheduledTrigger)"] --> CORE["Date, status and topic logic<br/>(plain code, 48 tests)"]
+        SYNC["Daily sync<br/>(scheduledTrigger)"] --> CORE["Date, status and topic logic<br/>(plain code, 50 tests)"]
         CORE --> KVS[("Forge KVS<br/>rules, links, settings, pulses")]
         PULSE["Blast radius + comment pulse job<br/>(scheduledTrigger, every 5 min)"] --> KVS
         PULSE -->|"Key findings<br/>(internal note)"| JIRA
@@ -203,7 +205,7 @@ Work items are created and read as the signed-in user, so Rule Watch only shows 
 ## Proof you can check
 
 - **Real data only.** Every rule on the page links to its Federal Register source. The screenshots above are from a live Jira site on 19 Dec 2026.
-- **`npm test`: 48 tests** run against two saved Federal Register API responses:
+- **`npm test`: 50 tests** run against two saved Federal Register API responses:
   - the immigration watch list, one year to 19 Dec 2026 (62 documents). The tests check the PERM comment deadline, the wage rule's effective date, the grace-period, OPT-fee and H-1B-fee topics, that the H-1B proclamation is kept while holiday proclamations are not, and that USCIS rules show as DHS, as the Federal Register files them;
   - 13 CFPB and OCC rules, Sep to Dec 2026, for the Pick agencies list, including the Regulation X case above;
   - plus the comment pulse logic: how the sample is spread over a docket, parsing the model's answers (malformed answers stay unclassified), the counts and percentages, that individuals are never named, which proposals run first, that the wage proposal links to its final rule, which comment titles count as organizations ("SUNRISE MEDICAL" does, "ASHWIN KUMAR Suresh" does not), that auto-create never opens work items in bulk, and the blast radius against the grace-period rule's real full text: severity from the fixed table, a real figure kept, a made-up figure dropped, and the order rules are read in.

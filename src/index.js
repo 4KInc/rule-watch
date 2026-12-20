@@ -71,7 +71,8 @@ const publicRow = (r) => ({
   fromProposal: r.stage?.fromProposal || null,
   mood: moodLine(r.pulse),
   pulse: r.pulse ? { ...r.pulse, sample: undefined } : null,
-  blastRadius: r.impact?.groups ? { overall: r.impact.overall, groups: r.impact.groups, at: r.impact.at, method: r.impact.method } : null,
+  summary: r.impact?.summary || [],
+  blastRadius: r.impact?.groups ? { overall: r.impact.overall, groups: r.impact.groups, summary: r.impact.summary || [], at: r.impact.at, method: r.impact.method } : null,
   blastRadiusPending: !r.impact,
 });
 
@@ -207,10 +208,10 @@ export async function listRulesAction(payload = {}) {
     rules: rows.slice(0, 50).map((r) => ({
       id: r.id, title: r.title, agencies: r.agencies, topics: r.topics, type: r.type, status: r.status, reason: r.reason,
       keyDate: r.keyDate, daysLeft: r.daysLeft, owner: r.owner, workItems: r.workItems.map((w) => w.key), source: r.url,
-      commentsCount: r.commentsCount, commentMood: r.mood, blastRadius: impactLine(r.blastRadius), organizationsThatCommented: (r.pulse?.organizations?.list || []).map((o) => o.name), finalizedAs: r.finalizedAs?.id || null, fromProposal: r.fromProposal?.id || null,
+      commentsCount: r.commentsCount, commentMood: r.mood, summary: r.summary.join(' ') || null, blastRadius: impactLine(r.blastRadius), organizationsThatCommented: (r.pulse?.organizations?.list || []).map((o) => o.name), finalizedAs: r.finalizedAs?.id || null, fromProposal: r.fromProposal?.id || null,
     })),
     statuses: Object.values(STATUS),
-    note: 'Status, dates and owners come from Rule Watch and Jira, not from AI. Owner is the assignee of the linked work item; null means nobody owns it yet. Topics mean the words appear in the rule title or summary, not that the rule applies to any client. commentMood is an AI estimate from a sample of public comments on Regulations.gov; always say so. blastRadius is an AI reading of the rule text: who it affects; severity comes from a fixed table by effect (loses status = Severe, new fee or cost = High, longer process = Moderate, clarification = Low, gains = Benefit); say so.',
+    note: 'Status, dates and owners come from Rule Watch and Jira, not from AI. Owner is the assignee of the linked work item; null means nobody owns it yet. Topics mean the words appear in the rule title or summary, not that the rule applies to any client. commentMood is an AI estimate from a sample of public comments on Regulations.gov; always say so. blastRadius is an AI reading of the rule text: who it affects; severity comes from a fixed table by effect (loses status = Severe, new fee or cost = High, longer process = Moderate, clarification = Low, gains = Benefit); say so. summary is an AI summary of the rule text (up to 3 sentences); call it a summary and link the Federal Register source.',
   });
 }
 

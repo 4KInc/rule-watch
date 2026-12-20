@@ -27,7 +27,7 @@ test('long rules are cut to the summary plus sentences with people and figures',
   assert.ok(p.startsWith('Department of Homeland Security'));
 });
 
-const REPLY = JSON.stringify({ groups: [
+const REPLY = JSON.stringify({ summary: ['Ends the up-to-60-day grace period for workers whose job ends.', 'They must leave or change status at once.', 3], groups: [
   { group: 'Workers whose employer withdrew their petition', visaTypes: ['H-1B', 'L-1', 'O-1', 'TN'], effect: 'LOSES_STATUS', what: 'No 60 days to find a new job or change status before leaving',
     number: 'approximately 5,178 E-1, E-2, E-3, H-1B, H-1B1, L-1, O-1 or TN nonimmigrant workers', cost: null },
   { group: 'Employers filing a change of employer petition', visaTypes: [], effect: 'MORE_PROCESS', what: 'Less time to hire workers already in the US',
@@ -38,6 +38,7 @@ const REPLY = JSON.stringify({ groups: [
 test('severity comes from the effect by a fixed table; figures not in the text are dropped', () => {
   const r = parseImpact(`Here you go: ${REPLY}`, TEXT);
   assert.equal(r.groups.length, 2);
+  assert.deepEqual(r.summary, ['Ends the up-to-60-day grace period for workers whose job ends.', 'They must leave or change status at once.']);
   assert.equal(r.groups[0].severity, 'SEVERE');
   assert.equal(r.groups[1].severity, 'MODERATE');
   assert.equal(r.overall, 'SEVERE');
@@ -56,6 +57,7 @@ test('the stored result says how it was made, and the one-line summary labels it
   assert.match(impactLine(impact), /^Severe: Workers whose employer withdrew their petition \(severe\)/);
   const doc = JSON.stringify(findingsDoc({ rule: RULE, impact, today: '2026-12-19' }));
   assert.match(doc, /Blast radius: Severe/);
+  assert.match(doc, /Summary \(AI\)/);
   assert.match(doc, /approximately 5,178/);
   assert.doesNotMatch(doc, /9,999/);
 });

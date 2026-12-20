@@ -1,4 +1,5 @@
-// Blast radius: who a rule affects and how badly. Pure logic, no I/O.
+// Blast radius: a short summary of a rule, who it affects and how badly. Pure logic, no I/O.
+// The summary is AI-written from the rule text and always labelled as an AI summary.
 //
 // What is fact and what is AI:
 // - The groups and what changes for each are read from the rule's own text by an
@@ -19,7 +20,7 @@ export const SEVERITIES = ['SEVERE', 'HIGH', 'MODERATE', 'LOW', 'BENEFIT'];
 export const SEVERITY_LABEL = { SEVERE: 'Severe', HIGH: 'High', MODERATE: 'Moderate', LOW: 'Low', BENEFIT: 'Benefit' };
 export const MAX_GROUPS = 5;
 export const PASSAGE_CHARS = 30000; // keeps one reading to a few cents; free apps get $1 of AI an hour
-export const IMPACT_VERSION = 4;
+export const IMPACT_VERSION = 5;
 
 const ENTITIES = { amp: '&', lt: '<', gt: '>', quot: '"', '#39': "'", apos: "'", nbsp: ' ', mdash: '—', ndash: '–', rsquo: '’', lsquo: '‘', rdquo: '”', ldquo: '“', hellip: '…', sect: '§', para: '¶' };
 
@@ -87,7 +88,9 @@ export function impactPrompt(rule, passages) {
     `Type: ${rule.type}. Agency: ${(rule.agencies || []).join(', ') || 'unknown'}. Published ${rule.publishedOn}.`,
     rule.abstract ? `Summary: ${rule.abstract}` : '',
     '',
-    `List up to ${MAX_GROUPS} groups this rule affects, most affected first. A group can be a visa category (for example H-1B workers who lose their jobs, H-4 spouses, F-1 students on OPT), employers, schools, or another set of people the rule names. Never list the government or the issuing agency itself as a group.`,
+    'First, summarize the rule for a busy immigration attorney in up to 3 short plain-English sentences (under 30 words each): what the rule does, and what changes in practice compared with today. Do not state dates (they are shown separately), and do not say whether the rule is good or bad.',
+    '',
+    `Then list up to ${MAX_GROUPS} groups this rule affects, most affected first. A group can be a visa category (for example H-1B workers who lose their jobs, H-4 spouses, F-1 students on OPT), employers, schools, or another set of people the rule names. Never list the government or the issuing agency itself as a group.`,
     'For each group pick exactly one effect, from what the rule does to that group:',
     '- LOSES_STATUS: the group can lose lawful status, a work permit or the right to stay in the US, or must leave the US sooner. Only these count.',
     '- NEW_COST: the group must pay a new or higher fee or bear a new cost.',
@@ -96,7 +99,7 @@ export function impactPrompt(rule, passages) {
     '- GAINS: the group gains a benefit, relief or more time.',
     'For "number", copy a short phrase (under 200 characters) word for word from the rule text that states how many in this group are affected. For "cost", copy a short phrase that states a dollar amount this group must pay because of the rule (a fee, or the agency\'s estimate of their cost); wages, salaries, compensation, distances and hours are not costs. Copy exactly, including the figure. If the text gives no such figure, use null. Never calculate, round or estimate a figure yourself.',
     'Reply with JSON only, in this shape:',
-    '{"groups":[{"group":"short name, under 60 characters","visaTypes":["H-1B"],"effect":"LOSES_STATUS","what":"what changes for them, under 20 words","number":"phrase copied from the text, or null","cost":"phrase copied from the text, or null"}]}',
+    '{"summary":["sentence","sentence"],"groups":[{"group":"short name, under 60 characters","visaTypes":["H-1B"],"effect":"LOSES_STATUS","what":"what changes for them, under 20 words","number":"phrase copied from the text, or null","cost":"phrase copied from the text, or null"}]}',
     '',
     'Rule text (long rules are cut to the summary and the sentences that give figures; " … " marks a cut):',
     passages,
@@ -153,7 +156,8 @@ export function parseImpact(reply, fullText) {
     });
     if (groups.length === MAX_GROUPS) break;
   }
-  return { groups, overall: worstSeverity(groups), droppedFigures: dropped };
+  const summary = (Array.isArray(data.summary) ? data.summary : [data.summary]).filter((x) => typeof x === 'string' && x.trim()).map((x) => clip(x, 240)).slice(0, 3);
+  return { summary, groups, overall: worstSeverity(groups), droppedFigures: dropped };
 }
 
 export function summarizeImpact({ parsed, rule, at, textChars, passageChars }) {
@@ -161,6 +165,7 @@ export function summarizeImpact({ parsed, rule, at, textChars, passageChars }) {
     v: IMPACT_VERSION,
     at,
     ruleId: rule.id,
+    summary: parsed.summary || [],
     overall: parsed.overall,
     groups: parsed.groups,
     droppedFigures: parsed.droppedFigures,

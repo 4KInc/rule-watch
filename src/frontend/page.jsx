@@ -80,6 +80,7 @@ function Rules() {
           <Link href={r.url} openNewTab>{r.title}</Link>
           <Text size="small">{r.agencies.join(', ') || 'Other agency'} · {r.type} · published {r.publishedOn}</Text>
           {r.topics.length > 0 && <Inline space="space.050" shouldWrap>{r.topics.map((t) => <Lozenge key={t}>{t}</Lozenge>)}</Inline>}
+          {r.summary.length > 0 && <Text size="small"><Em>AI summary:</Em> {r.summary[0]}</Text>}
           <ImpactLine impact={r.blastRadius} />
           {r.commentsCount > 0 && <Text size="small">{r.commentsCount.toLocaleString('en-US')} public comments{r.fromProposal ? ' on the proposal' : ''}{r.pulse?.sampled ? ` · ${r.pulse.percent.oppose}% oppose, ${r.pulse.percent.support}% support (AI estimate)` : ''}</Text>}
           {r.finalizedAs && <Text size="small">Finalized as {r.finalizedAs.id} on {r.finalizedAs.publishedOn}</Text>}
@@ -143,8 +144,8 @@ function Rules() {
       {shown.length
         ? <DynamicTable head={head} rows={rows} rowsPerPage={25} />
         : <SectionMessage><Text>No rules yet. Press Sync now to fetch the last year of rules.</Text></SectionMessage>}
-      <Heading size="small">Blast radius</Heading>
-      <Text size="small">Who each rule affects and how badly{topic ? `, for ${topic.value}` : ''}. The groups and what changes for them are an AI reading of the rule's own text. The severity is not: it comes from a fixed table by effect (loses status, work permit or right to stay = Severe; new fee or cost = High; longer process or more paperwork = Moderate; clarification = Low; gains a benefit = Benefit). Every number and cost is quoted from the rule, and Rule Watch checks it word for word against the text. The 10 hardest-hitting are shown; every rule's blast radius is on its work item panel and in Rovo.</Text>
+      <Heading size="small">Summary and blast radius</Heading>
+      <Text size="small">A short AI summary of each rule, then who it affects and how badly{topic ? `, for ${topic.value}` : ''}. The summary and the groups and what changes for them are an AI reading of the rule's own text, written in plain English so a long rule can be taken in at a glance; open the Federal Register link for the rule itself. The severity is not AI: it comes from a fixed table by effect (loses status, work permit or right to stay = Severe; new fee or cost = High; longer process or more paperwork = Moderate; clarification = Low; gains a benefit = Benefit). Every number and cost is quoted from the rule, and Rule Watch checks it word for word against the text. The 10 hardest-hitting are shown; every rule's blast radius is on its work item panel and in Rovo.</Text>
       <Stack space="space.300">
         {shown.filter((r) => r.blastRadius).sort((a, b) => SEVERITY_ORDER.indexOf(a.blastRadius.overall) - SEVERITY_ORDER.indexOf(b.blastRadius.overall) || (b.daysLeft ?? -9999) - (a.daysLeft ?? -9999)).slice(0, 10).map((r) => (
           <Stack key={`impact-${r.id}`} space="space.100">

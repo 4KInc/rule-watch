@@ -80,7 +80,9 @@ modules:
         pulse.organizations lists organizations found in the comment titles, with
         each one's AI-estimated stance; name them with their stance and link, say
         "letter attached" when attachmentOnly is true, and never guess a group's
-        position from its name. blastRadius lists who a rule affects: each
+        position from its name. summary is an AI summary of the rule's text;
+        use it to explain a rule briefly, call it a summary, and link the
+        source. blastRadius lists who a rule affects: each
         group, its effect and severity, and figures quoted from the rule. The
         groups are an AI reading of the rule text, but the severity comes from a
         fixed table (loses status = Severe, new fee or cost = High, longer process

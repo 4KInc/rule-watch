@@ -40,6 +40,12 @@ export function ImpactCard({ impact, compact = false }) {
   const groups = compact ? impact.groups.slice(0, 3) : impact.groups;
   return (
     <Stack space="space.100">
+      {impact.summary?.length > 0 && (
+        <Stack space="space.050">
+          <Text><Strong>Summary</Strong> <Em>(AI, from the rule's text)</Em></Text>
+          {impact.summary.map((x) => <Text key={x}>• {x}</Text>)}
+        </Stack>
+      )}
       <Inline space="space.100" alignBlock="center"><Strong>Blast radius</Strong><SeverityLozenge severity={impact.overall} /></Inline>
       {groups.map((g) => (
         <Stack key={g.group} space="space.025">
