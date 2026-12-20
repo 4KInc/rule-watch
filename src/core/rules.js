@@ -294,6 +294,9 @@ export function summarize(rows) {
 export const labelSlug = (s) => String(s).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 
 // The rule as a Teamwork Graph document, so Rovo Search and Chat can find and cite it.
+// Shown next to each rule in Rovo Search and on the connector.
+export const ICON_URL = 'https://raw.githubusercontent.com/4KInc/rule-watch/main/assets/rule-watch-icon.png';
+
 export function toGraphDocument(rule, linkedKeys = [], now = new Date()) {
   const due = keyDate(rule);
   const text = [
@@ -323,7 +326,7 @@ export function toGraphDocument(rule, linkedKeys = [], now = new Date()) {
     lastUpdatedAt: iso,
     permissions: [{ accessControls: [{ principals: [{ type: 'ATLASSIAN_WORKSPACE' }] }] }],
     'atlassian:document': {
-      type: { category: 'ARTICLE', mimeType: 'text/html' },
+      type: { category: 'ARTICLE', mimeType: 'text/html', iconUrl: ICON_URL },
       content: { mimeType: 'text/plain', text },
       labels: ['federal-register', 'rule-watch', ...[...rule.agencies, ...(rule.topics || [])].map(labelSlug)],
     },
