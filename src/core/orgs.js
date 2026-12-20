@@ -64,6 +64,22 @@ export function nameFromTitle(title) {
   return name;
 }
 
+// What to type into Regulations.gov's search to find a well-known group's own comment. The
+// title scan reaches at most 5,000 titles, and large groups often file in the middle of a big
+// docket, so each well-known group is also looked up by name.
+const SEARCH_AS = {
+  'BSA | The Software Alliance': 'Software Alliance',
+  'NAFSA: Association of International Educators': 'NAFSA',
+  "Presidents' Alliance on Higher Education and Immigration": 'Presidents Alliance',
+  'IEEE-USA': 'IEEE-USA',
+};
+export const knownSearchTerms = () => KNOWN_ORGS.map(([name]) => SEARCH_AS[name] || name);
+
+// From search results, only comments filed under a well-known group's own name.
+export function knownFromSearch(items) {
+  return items.filter((it) => knownOrg(nameFromTitle(it.title)));
+}
+
 export function knownOrg(name) {
   const hit = KNOWN_ORGS.find(([, re]) => re.test(String(name || '')));
   return hit ? hit[0] : null;

@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { nameFromTitle, isOrganization, knownOrg, findOrganizations, attachmentOnly, positionInLetter } from '../src/core/orgs.js';
+import { nameFromTitle, isOrganization, knownOrg, findOrganizations, attachmentOnly, positionInLetter, knownSearchTerms, knownFromSearch } from '../src/core/orgs.js';
 import { autoCreateTargets } from '../src/core/auto.js';
 import { findingsDoc } from '../src/core/findings.js';
 
@@ -82,4 +82,21 @@ test('key findings name organizations, mark AI estimates, and say what happened 
   assert.ok(text.includes('position is in an attached letter'));
   assert.ok(text.includes('finalized as '));
   assert.ok(text.includes('AI estimates'));
+});
+
+test('well-known groups are looked up by name, and only their own filings are kept', () => {
+  const terms = knownSearchTerms();
+  assert.ok(terms.includes('U.S. Chamber of Commerce'));
+  assert.ok(terms.includes('American Immigration Lawyers Association'));
+  assert.ok(terms.includes('Software Alliance'));
+  // Real titles from the grace-period docket's search results (20 Dec 2026).
+  const kept = knownFromSearch([
+    { id: 'a', title: 'Comment Submitted by The American Immigration Lawyers Association and The American Immigration Council' },
+    { id: 'b', title: 'Comment Submitted by lynn everitt' },
+    { id: 'c', title: 'Comment Submitted by U.S. Chamber of Commerce' },
+    { id: 'd', title: 'Comment Submitted by B Chambers' },
+    { id: 'e', title: 'Comment Submitted by Anonymous' },
+  ]).map((x) => x.id);
+  assert.deepEqual(kept, ['a', 'c']);
+  assert.equal(findOrganizations([{ id: 'c', title: 'Comment Submitted by U.S. Chamber of Commerce' }])[0].name, 'U.S. Chamber of Commerce');
 });

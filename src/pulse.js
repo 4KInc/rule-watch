@@ -6,7 +6,7 @@ import {
   SAMPLE_SIZE, PAGE_SIZE, BATCH, SYSTEM_PROMPT, pagePlan, spread, stancePrompt, themesPrompt, ASC,
   replyText, parseLabels, parseThemes, summarizePulse, pulseTargets, isQuota,
 } from './core/pulse.js';
-import { findOrganizations, attachmentOnly, positionInLetter } from './core/orgs.js';
+import { findOrganizations, attachmentOnly, positionInLetter, knownSearchTerms, knownFromSearch } from './core/orgs.js';
 import { getRules, getRule, getPulse, savePulse, addPulseRequest, takePulseRequest } from './store.js';
 import { postFindingsFor } from './findings.js';
 
@@ -67,6 +67,15 @@ async function scanOrganizations(rule, objectId, total) {
   const pages = await mapLimit([...asc, ...desc], 3, ([p, sort]) => list(p, sort).catch(() => ({ data: [] })));
   const items = new Map();
   for (const pg of pages) for (const c of pg.data || []) if (!c.attributes?.withdrawn) items.set(c.id, { id: c.id, title: c.attributes?.title });
+  // The title pages cover the whole docket only up to 5,000 comments. On a bigger one, look up
+  // each well-known group by name (one request each), keeping only comments filed under it.
+  let searched = 0;
+  if (total > items.size) {
+    const hits = await mapLimit(knownSearchTerms(), 3, (q) => regs('/comments', { 'filter[commentOnId]': objectId, 'filter[searchTerm]': q, 'page[size]': 25 })
+      .catch((e) => { if (isQuota(e)) throw e; return { data: [] }; }));
+    searched = hits.length;
+    for (const it of knownFromSearch(hits.flatMap((h) => (h.data || []).filter((c) => !c.attributes?.withdrawn).map((c) => ({ id: c.id, title: c.attributes?.title }))))) items.set(it.id, it);
+  }
   const found = findOrganizations([...items.values()]);
   const top = found.slice(0, ORG_DETAILS);
   const details = await mapLimit(top, 5, async (o) => {
@@ -79,6 +88,7 @@ async function scanOrganizations(rule, objectId, total) {
   const byId = Object.fromEntries(readable.map((d, i) => [d.id, labels[i]]));
   return {
     scanned: items.size,
+    searchedKnown: searched,
     found: found.length,
     more: Math.max(0, found.length - top.length),
     list: details.map((d) => {
