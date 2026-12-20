@@ -3,7 +3,7 @@ import {
   assess, sortRows, summarize, keyDate, topicMatches, stageLinks, AGENCIES, STATUS, WATCH_LISTS, TOPICS,
 } from './core/rules.js';
 import { postFindingsFor } from './findings.js';
-import { moodLine } from './core/pulse.js';
+import { moodLine, plainText } from './core/pulse.js';
 import { runDuePulse, requestPulse, hasRegsKey } from './pulse.js';
 import { runDueImpact, requestImpact } from './impact.js';
 import { impactLine } from './core/impact.js';
@@ -70,7 +70,7 @@ const publicRow = (r) => ({
   finalizedAs: r.stage?.finalizedAs || null,
   fromProposal: r.stage?.fromProposal || null,
   mood: moodLine(r.pulse),
-  pulse: r.pulse ? { ...r.pulse, sample: undefined } : null,
+  pulse: r.pulse ? { ...r.pulse, sample: undefined, top: (r.pulse.top || []).map((c) => ({ ...c, excerpt: plainText(c.excerpt) })) } : null,
   summary: r.impact?.summary || [],
   whoItAffects: r.impact?.groups ? { overall: r.impact.overall, groups: r.impact.groups, summary: r.impact.summary || [], at: r.impact.at, method: r.impact.method } : null,
   whoItAffectsPending: !r.impact?.groups,

@@ -110,3 +110,7 @@ test('the reasons summary can be built from the short reasons alone', () => {
   assert.ok(p.includes('Too little time to find work'));
   assert.ok(!p.includes('long letter text here'));
 });
+
+test('comment text decodes entities, including ones encoded twice', () => {
+  assert.equal(plainText('20 CFR &amp;sect;&amp;sect; 656.3 &sect; 1 &#8212; caf&eacute; &#x2019;'), '20 CFR §§ 656.3 § 1 — café ’');
+});

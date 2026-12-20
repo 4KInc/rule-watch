@@ -52,12 +52,14 @@ export function spread(items, n) {
   return Array.from({ length: n }, (_, i) => items[Math.floor((i * items.length) / n)]);
 }
 
-const ENTITIES = { amp: '&', lt: '<', gt: '>', quot: '"', '#39': "'", apos: "'", nbsp: ' ', mdash: '—', ndash: '–', rsquo: '’', lsquo: '‘', rdquo: '”', ldquo: '“', hellip: '…' };
+const ENTITIES = { amp: '&', lt: '<', gt: '>', quot: '"', '#39': "'", apos: "'", nbsp: ' ', mdash: '—', ndash: '–', rsquo: '’', lsquo: '‘', rdquo: '”', ldquo: '“', hellip: '…', sect: '§', para: '¶', copy: '©', reg: '®', trade: '™', bull: '•', middot: '·', deg: '°', eacute: 'é', egrave: 'è', aacute: 'á', oacute: 'ó', iacute: 'í', uacute: 'ú', ntilde: 'ñ', ccedil: 'ç', euro: '€', pound: '£', cent: '¢' };
+const decode = (t) => t.replace(/&(#?\w+);/g, (m, e) => ENTITIES[e] ?? (/^#\d+$/.test(e) ? String.fromCodePoint(Number(e.slice(1))) : /^#x[0-9a-f]+$/i.test(e) ? String.fromCodePoint(parseInt(e.slice(2), 16)) : m));
 // Regulations.gov comment text is HTML; show it as plain text.
 export function plainText(s) {
   return String(s || '')
     .replace(/<br\s*\/?>/gi, ' ').replace(/<[^>]*>/g, ' ')
-    .replace(/&(#?\w+);/g, (m, e) => ENTITIES[e] ?? (/^#\d+$/.test(e) ? String.fromCharCode(Number(e.slice(1))) : m));
+    // Twice, because some comments arrive encoded twice ("&amp;sect;").
+    .replace(/[\s\S]*/, (t) => decode(decode(t)));
 }
 const clip = (s, n) => {
   const t = plainText(s).replace(/\s+/g, ' ').trim();
