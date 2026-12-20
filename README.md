@@ -119,6 +119,8 @@ The reading shows on the Rules page (the most severe first, filtered by topic), 
 
 Most of these rules start as proposals, and anyone can comment on them on Regulations.gov. The grace-period proposal drew **34,302** comments and the H-1B fee proposal **11,707**. A firm wants to know what that crowd said, before it advises clients or files its own comment letter. Reading thousands of comments isn't practical; counting them is.
 
+![The comment pulse card for the PERM proposal: 1,146 public comments, 55% oppose or ask for changes, 30% support, 15% neutral (AI estimate from 40 comments), the main objections and support, and seven organizations that commented, most asking to keep Schedule A for nurses](docs/images/comment-pulse.png)
+
 For each proposal with comments, Rule Watch shows:
 
 | | Where it comes from | Fact or estimate |
@@ -126,11 +128,15 @@ For each proposal with comments, Rule Watch shows:
 | **Comment count** | The Federal Register's link to the Regulations.gov docket | Fact |
 | **Support / oppose or ask for changes / neutral** | 40 comments read from Regulations.gov, spread across the docket (a docket over 10,000 comments is read from both ends: half from the oldest 5,000 and half from the newest 5,000, because Regulations.gov lists at most 5,000 in each order), each labelled by an Atlassian-hosted model (Forge LLM) | **AI estimate on a sample**, always shown as one, with the sample size |
 | **Main reasons on each side** | The same model, from the same sample, up to 3 per side | AI summary |
-| **Organizations that commented** | Comment titles across the docket, up to 5,000 ("Comment from American Immigration Council"); on a bigger docket, each of about 45 well-known immigration, business, university, labor and advocacy groups (AILA, the U.S. Chamber of Commerce, the National Association of Manufacturers, SHRM, NAFSA, the AFL-CIO...) is also looked up by name, because large groups often file in the middle of the docket. Well-known groups are shown first. Each one's own comment is read, and its position labelled like any other, or shown as "letter attached" when the text only points to a file | Fact (who commented), AI label (what they asked) |
+| **Organizations that commented** | Comment titles ("Comment from American Immigration Council"). On a docket over 5,000, about 45 well-known groups (AILA, the U.S. Chamber of Commerce, SHRM, NAFSA, the AFL-CIO...) are also looked up by name. Well-known groups first; each one's own comment is read and labelled, or shown as "letter attached" | Fact (who commented), AI label (what they asked) |
 | **Comments to read first** | The two strongest letters on each side: organizations first, then letters that stand for many identical copies, then the longest; each with an excerpt and a link | Fact (the comments), ordering by plain rule |
 | **What happened next** | A proposal and its final rule share a Regulation Identifier Number, so Rule Watch can show "finalized as 2026-25225 on 2026-12-11" | Fact |
 
-The model is asked one narrow question per comment: what does it ask the agency to do with this proposal? **Adopt** means it supports the proposal, or asks the agency to go further in the same direction. **Change or withdraw** means it opposes any part, or asks to delay, narrow, exempt or revise it; a comment that backs one part and fights another counts here. **Neither** means it doesn't say what should happen to the proposal. General views on immigration that don't address the proposal count here, so the model never guesses a position from someone's politics. The model runs at temperature 0, so the same comment gets the same answer. It replies with a label and a reason under 12 words, which is stored with the comment ID and an excerpt, so anyone can check a label against the comment. It never sets a rule's date, status or owner. When Atlassian's moderation refuses a comment, it is counted as "not classified", not guessed. Individual commenters are never named in the pulse. The organizations list uses the name each comment was filed under, so a person who filed under a company name appears as that company; the link lets you check. The model is told never to guess a group's position from its name.
+How the labels work:
+- **One narrow question per comment:** what does it ask the agency to do? **Adopt** (support, or go further), **Change or withdraw** (oppose any part, delay, narrow, exempt), or **Neither** (doesn't say). General views on immigration count as Neither, so a position is never guessed from someone's politics or a group's name.
+- **Checkable:** temperature 0, and each label is stored with a reason under 12 words, the comment ID and an excerpt.
+- **Never decides anything:** it never sets a rule's date, status or owner. A comment Atlassian's moderation refuses is counted as "not classified", not guessed.
+- **Privacy:** individual commenters are never named. Organizations appear under the name the comment was filed under, with a link.
 
 The agent can then answer "what are commenters saying about the PERM proposal, and is it final yet?". For a proposal that became final, it compares the two agency summaries and says what the final rule kept or changed, quoting them; it does not claim the comments caused the change.
 
@@ -226,8 +232,13 @@ Work items are created and read as the signed-in user, so Rule Watch only shows 
    **On a new install, the AI parts fill in over about 2 to 3 hours.** Dates, statuses, topics and owners appear at once. Summaries, who each rule affects and comment results are read in the background, two rules every five minutes, within Forge's $1 an hour AI limit for free apps: rules with dates ahead and the most-commented proposals first. To see one straight away, press **Summarize this rule now** under a rule (for example the PERM proposal) and reload after about five minutes; for comments, press **Run comment pulse** on its card.
 3. Pick a project, press **Create work item** on a rule, assign it, and watch the status change. Its Key findings internal note appears on the work item within a few minutes if the rule has public comments. Open the work item and click **Federal rule** under its title to see the panel. If that button is missing, Jira is not offering app panels in that space (on our free test site they appeared in a Customer Service Management space but not in its default Jira Service Management space); pick a different project for new work items. The Rules page works either way.
 4. Optional: on *Get started*, pick a default project, tick **Create work items automatically for new rules** and choose topics. Rules already listed are left alone; from the next sync, each new rule on those topics gets a work item.
+
+   ![The Get started tab: Connector connected (last sync 61 rules), the Immigration watch list, the default project for new work items, and auto-create turned on for the EB-5 topic](docs/images/get-started.png)
+
 5. Connect the connector for Rovo: admin.atlassian.com → Connectors → Add connector → *Federal Register (Rule Watch)* → name it → Connect.
 6. Ask Rovo, or pick the *Regulatory Change Analyst* agent: "Which H-1B rules have a deadline in the next 90 days, and who owns them?" or "Which proposed immigration rules are still open for comment?"
+
+   ![Rovo Search filtered to the Federal Register (Rule Watch) source, 73 rules sent through the Teamwork Graph connector, with the Regulatory Change Analyst agent beside it answering the H-1B question: one rule, the wage rule effective 9 February 2027, NEEDS OWNER, with its summary](docs/images/rovo-search-and-agent.png)
 
 ### From an outside AI client (MCP)
 
