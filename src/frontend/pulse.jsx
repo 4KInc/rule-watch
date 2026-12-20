@@ -1,5 +1,27 @@
 import React from 'react';
-import { Inline, Link, Lozenge, Stack, Strong, Text, Em, Heading } from '@forge/react';
+import { Box, Inline, Link, Lozenge, Stack, Strong, Text, Em, xcss } from '@forge/react';
+
+const BAR = xcss({ width: '100%', maxWidth: '520px', height: '10px', borderRadius: 'border.radius', overflow: 'hidden' });
+const SEGMENT = {
+  oppose: 'color.background.danger.bold',
+  support: 'color.background.success.bold',
+  neutral: 'color.background.neutral.pressed',
+};
+
+// Support and opposition as one bar, so the balance reads at a glance.
+export function MoodBar({ percent }) {
+  const parts = ['oppose', 'support', 'neutral'].filter((k) => percent[k] > 0);
+  return (
+    <Stack space="space.075">
+      <Box xcss={BAR}>
+        <Inline space="space.0">
+          {parts.map((k) => <Box key={k} xcss={xcss({ width: `${percent[k]}%`, height: '10px', backgroundColor: SEGMENT[k] })} />)}
+        </Inline>
+      </Box>
+      <Text size="small"><Strong>{percent.oppose}% oppose or ask for changes</Strong>, {percent.support}% support, {percent.neutral}% neutral</Text>
+    </Stack>
+  );
+}
 
 const LABEL = {
   ADOPT: ['Support', 'success'],
@@ -14,7 +36,6 @@ export function PulseCard({ row, compact = false }) {
   const n = (x) => Number(x || 0).toLocaleString('en-US');
   return (
     <Stack space="space.100">
-      {!compact && <Heading size="xsmall">{row.title}</Heading>}
       <Text>
         <Strong>{n(p ? p.totalComments : row.commentsCount)} public comments</Strong>
         {row.fromProposal ? ' on the proposal' : ''}
@@ -23,11 +44,7 @@ export function PulseCard({ row, compact = false }) {
       </Text>
       {p && p.sampled > 0 && (
         <Stack space="space.100">
-          <Inline space="space.100" shouldWrap>
-            <Lozenge appearance="removed" isBold>{p.percent.oppose}% oppose or ask for changes</Lozenge>
-            <Lozenge appearance="success" isBold>{p.percent.support}% support</Lozenge>
-            <Lozenge isBold>{p.percent.neutral}% neutral</Lozenge>
-          </Inline>
+          <MoodBar percent={p.percent} />
           <Text size="small"><Em>AI estimate from {p.sampled} of {n(p.totalComments)} comments, spread across the docket{p.counts.BLOCKED ? `; ${p.counts.BLOCKED} could not be classified` : ''}. Updated {p.at.slice(0, 10)}.</Em></Text>
           {p.themesMissing && <Text size="small">Main reasons not available: Atlassian's AI moderation declined to summarize this docket. The counts above are unaffected.</Text>}
           {(p.themes.change.length > 0 || p.themes.adopt.length > 0) && (
