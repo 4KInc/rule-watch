@@ -189,6 +189,7 @@ export function normalizeRule(doc) {
     commentsCloseOn: isoOrNull(doc.comments_close_on),
     complianceOn: parseComplianceDate(doc.dates),
     datesText: String(doc.dates || '').trim(),
+    action: String(doc.action || '').trim(),
     rins: (doc.regulation_id_numbers || []).map(String),
     docket: doc.regulations_dot_gov_info?.document_id ? {
       docketId: doc.regulations_dot_gov_info.docket_id || null,

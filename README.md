@@ -25,6 +25,7 @@ Immigration firms come first. Other firms (employment, securities, banking, comp
 | **Summary** | Rules run to dozens of pages. Each one gets a plain-English summary of up to 3 sentences: what it does and what changes in practice. AI-written from the rule's full text and labelled as such, with the Federal Register link beside it |
 | **Who it affects** | Who each rule affects and how much: up to 5 affected groups (H-1B workers between jobs, H-4 spouses, F-1 students on OPT, employers...), what changes for each, and the agency's own figures quoted from the rule. The groups are an AI reading of the rule's full text; the **severity is not AI**: it comes from a fixed table by effect, and every figure is checked word for word against the rule |
 | **What the public said** | For each proposal with comments: the count (fact, from Regulations.gov), support / oppose / neutral and the main reasons (AI estimate on a sample of 40, labelled as one), which organizations commented and what they asked, comments to read first, and the final rule it became, if any. The same findings are posted to the rule's Jira work item as an internal note |
+| **Lawsuit risk** | Low, Elevated or High from points plain code adds up: how severe the effects are, whether organizations are burdened, well-known organizations commenting and opposing, how many comments oppose, comment volume, and interim final rules. Every point is shown with its reason; it is a signal, not a probability |
 | **Work items** | One click per rule, or automatic: with **auto-create** on, each new rule on the topics you pick gets an unassigned work item in your default project. It still shows NEEDS OWNER until someone is assigned |
 | **What a person still decides** | Whether a rule affects a client and what to do. An attorney writes that in the work item; Rule Watch tracks the date, the topics and the owner. It is not legal advice |
 | **Data** | Real documents from the Federal Register API, refreshed daily. No sample data in the app |
@@ -114,6 +115,25 @@ A firm's first question about a new rule is what it does, who it affects, and ho
 | **Figures** ("approximately 5,178 … workers") | Copied from the rule. Rule Watch checks each one word for word against the full text and drops any it cannot find; a figure shown as a cost must also be a dollar amount the group pays, so a salary or a distance is dropped. The card says how many were dropped | Fact (quoted), checked by code |
 
 The reading shows on the Rules page (the most severe first, filtered by topic), on the work item panel, in the Key findings note, and to the Rovo agent and MCP clients. A background job reads two rules every five minutes: rules whose dates are still ahead first, then the most commented. It is a reading of what the rule says, not legal advice: whether a client is in an affected group is for an attorney.
+
+## Lawsuit risk
+
+Firms want to know which rules are likely to end up in court, because a challenged rule can be delayed or blocked. Rule Watch gives each read rule a level, **Low**, **Elevated** or **High**, from points that plain code adds up from facts it already holds. Every point is listed with its reason, on the Rules page, the work item panel, the Key findings note and in Rovo.
+
+| Factor | Points |
+|---|---|
+| Who it affects is rated Severe / High / Moderate (fixed table by effect) | 3 / 2 / 1 |
+| 3 or more groups rated severe or high | 1 |
+| Burdens organizations, not only individuals (employers, schools, sponsors...) | 1 |
+| Well-known organizations commented, whatever their position: 5 or more / 1 to 4 | 2 / 1 |
+| Well-known organizations oppose or ask for changes: 3 or more / 1 to 2 (or 3+ other organizations oppose: 1) | 3 / 2 |
+| Share of sampled comments opposing: 60% or more / 40% or more | 2 / 1 |
+| Public comments: 10,000 or more / 1,000 or more | 2 / 1 |
+| Issued as an interim final rule, before public comment | 2 |
+
+High is 8 or more of 16, Elevated 4 to 7. A proposal is scored "if finalized as proposed". On the dev site today, rules scoring High include the grace-period proposal and the asylum work-permit proposal.
+
+It is a signal to look closer, **not a probability**. There is no record of past lawsuits to calibrate a percentage against, so none is shown. It does not check whether a suit has been filed, and it is not legal advice.
 
 ## What the public said: comment pulse
 

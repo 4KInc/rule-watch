@@ -7,6 +7,7 @@ import { statusAppearance, dueText } from './shared.js';
 import { GetStarted } from './getStarted.jsx';
 import { PulseCard } from './pulse.jsx';
 import { ImpactCard, ImpactLine } from './impact.jsx';
+import { LawsuitCard, LawsuitLine } from './lawsuit.jsx';
 
 const SEVERITY_ORDER = ['SEVERE', 'HIGH', 'MODERATE', 'LOW', 'BENEFIT'];
 
@@ -82,6 +83,7 @@ function Rules() {
           {r.topics.length > 0 && <Inline space="space.050" shouldWrap>{r.topics.map((t) => <Lozenge key={t}>{t}</Lozenge>)}</Inline>}
           {r.summary.length > 0 && <Text size="small"><Em>AI summary:</Em> {r.summary[0]}</Text>}
           <ImpactLine impact={r.whoItAffects} />
+          <LawsuitLine risk={r.lawsuitRisk} />
           {r.whoItAffectsPending && <Inline><Button spacing="compact" appearance="subtle" isDisabled={Boolean(busy)} isLoading={busy === `i${r.id}`} onClick={() => refreshImpact(r)}>Summarize this rule now</Button></Inline>}
           {r.commentsCount > 0 && <Text size="small">{r.commentsCount.toLocaleString('en-US')} public comments{r.fromProposal ? ' on the proposal' : ''}{r.pulse?.sampled ? ` · ${r.pulse.percent.oppose}% oppose, ${r.pulse.percent.support}% support (AI estimate)` : ''}</Text>}
           {r.finalizedAs && <Text size="small">Finalized as {r.finalizedAs.id} on {r.finalizedAs.publishedOn}</Text>}
@@ -151,13 +153,14 @@ function Rules() {
         ? <DynamicTable head={head} rows={rows} rowsPerPage={25} />
         : <SectionMessage><Text>No rules yet. Press Sync now to fetch the last year of rules.</Text></SectionMessage>}
       <Heading size="small">Summary and who it affects</Heading>
-      <Text size="small">A short AI summary of each rule, then who it affects and how much{topic ? `, for ${topic.value}` : ''}. The summary and the groups and what changes for them are an AI reading of the rule's own text, written in plain English so a long rule can be taken in at a glance; open the Federal Register link for the rule itself. The severity is not AI: it comes from a fixed table by effect (loses status, work permit or right to stay = Severe; new fee or cost = High; longer process or more paperwork = Moderate; clarification = Low; gains a benefit = Benefit). Every number and cost is quoted from the rule, and Rule Watch checks it word for word against the text. The 10 most severe are shown; every rule's reading is on its work item panel and in Rovo.</Text>
+      <Text size="small">A short AI summary of each rule, then who it affects and how much{topic ? `, for ${topic.value}` : ''}. The summary and the groups and what changes for them are an AI reading of the rule's own text, written in plain English so a long rule can be taken in at a glance; open the Federal Register link for the rule itself. The severity is not AI: it comes from a fixed table by effect (loses status, work permit or right to stay = Severe; new fee or cost = High; longer process or more paperwork = Moderate; clarification = Low; gains a benefit = Benefit). Every number and cost is quoted from the rule, and Rule Watch checks it word for word against the text. The 10 most severe are shown, each with a lawsuit risk level: points from fixed rules, with every point's reason listed. It is a signal to look closer, not a probability. Every rule's reading is on its work item panel and in Rovo.</Text>
       <Stack space="space.300">
         {shown.filter((r) => r.whoItAffects).sort((a, b) => SEVERITY_ORDER.indexOf(a.whoItAffects.overall) - SEVERITY_ORDER.indexOf(b.whoItAffects.overall) || (b.daysLeft ?? -9999) - (a.daysLeft ?? -9999)).slice(0, 10).map((r) => (
           <Stack key={`impact-${r.id}`} space="space.100">
             <Heading size="xsmall">{r.title}</Heading>
             <Text size="small">{r.agencies.join(', ') || 'Other agency'} · {r.type} · {r.keyDate ? `${r.keyDate.kind}: ${r.keyDate.date}` : 'no date stated'} · <Link href={r.url} openNewTab>Federal Register</Link></Text>
             <ImpactCard impact={r.whoItAffects} />
+            <LawsuitCard risk={r.lawsuitRisk} />
             <Inline><Button spacing="compact" isDisabled={Boolean(busy)} isLoading={busy === `i${r.id}`} onClick={() => refreshImpact(r)}>Read the rule again</Button></Inline>
           </Stack>
         ))}

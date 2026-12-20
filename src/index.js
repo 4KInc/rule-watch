@@ -4,6 +4,7 @@ import {
 } from './core/rules.js';
 import { postFindingsFor } from './findings.js';
 import { moodLine, plainText } from './core/pulse.js';
+import { lawsuitRisk, lawsuitLine } from './core/lawsuit.js';
 import { runDuePulse, requestPulse, hasRegsKey } from './pulse.js';
 import { runDueImpact, requestImpact } from './impact.js';
 import { impactLine } from './core/impact.js';
@@ -74,6 +75,8 @@ const publicRow = (r) => ({
   summary: r.impact?.summary || [],
   whoItAffects: r.impact?.groups ? { overall: r.impact.overall, groups: r.impact.groups, summary: r.impact.summary || [], at: r.impact.at, method: r.impact.method } : null,
   whoItAffectsPending: !r.impact?.groups,
+  // A final rule is scored on its proposal's comments, like its pulse.
+  lawsuitRisk: lawsuitRisk({ rule: r.rule, impact: r.impact, pulse: r.pulse }),
 });
 
 // ---- Teamwork Graph connector ----
@@ -208,10 +211,10 @@ export async function listRulesAction(payload = {}) {
     rules: rows.slice(0, 50).map((r) => ({
       id: r.id, title: r.title, agencies: r.agencies, topics: r.topics, type: r.type, status: r.status, reason: r.reason,
       keyDate: r.keyDate, daysLeft: r.daysLeft, owner: r.owner, workItems: r.workItems.map((w) => w.key), source: r.url,
-      commentsCount: r.commentsCount, commentMood: r.mood, summary: r.summary.join(' ') || null, whoItAffects: impactLine(r.whoItAffects), organizationsThatCommented: (r.pulse?.organizations?.list || []).map((o) => o.name), finalizedAs: r.finalizedAs?.id || null, fromProposal: r.fromProposal?.id || null,
+      commentsCount: r.commentsCount, commentMood: r.mood, summary: r.summary.join(' ') || null, whoItAffects: impactLine(r.whoItAffects), lawsuitRisk: lawsuitLine(r.lawsuitRisk), organizationsThatCommented: (r.pulse?.organizations?.list || []).map((o) => o.name), finalizedAs: r.finalizedAs?.id || null, fromProposal: r.fromProposal?.id || null,
     })),
     statuses: Object.values(STATUS),
-    note: 'Status, dates and owners come from Rule Watch and Jira, not from AI. Owner is the assignee of the linked work item; null means nobody owns it yet. Topics mean the words appear in the rule title or summary, not that the rule applies to any client. commentMood is an AI estimate from a sample of public comments on Regulations.gov; always say so. whoItAffects is an AI reading of the rule text: who it affects and how much; severity comes from a fixed table by effect (loses status = Severe, new fee or cost = High, longer process = Moderate, clarification = Low, gains = Benefit); say so. summary is an AI summary of the rule text (up to 3 sentences); call it a summary and link the Federal Register source.',
+    note: 'Status, dates and owners come from Rule Watch and Jira, not from AI. Owner is the assignee of the linked work item; null means nobody owns it yet. Topics mean the words appear in the rule title or summary, not that the rule applies to any client. commentMood is an AI estimate from a sample of public comments on Regulations.gov; always say so. whoItAffects is an AI reading of the rule text: who it affects and how much; severity comes from a fixed table by effect (loses status = Severe, new fee or cost = High, longer process = Moderate, clarification = Low, gains = Benefit); say so. summary is an AI summary of the rule text (up to 3 sentences); call it a summary and link the Federal Register source. lawsuitRisk is a points score from fixed rules (severity, organizations opposing, share of comments opposing, comment volume, interim final rule): a signal to look closer, never a probability or a prediction; say it does not check whether a suit has been filed and is not legal advice, and give the factors.',
   });
 }
 

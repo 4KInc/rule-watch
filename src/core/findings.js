@@ -2,6 +2,7 @@
 // Format. Pure: built from the stored rule, comment pulse and stage links.
 import { STANCE_LABEL } from './pulse.js';
 import { EFFECTS, SEVERITY_LABEL } from './impact.js';
+import { lawsuitRisk } from './lawsuit.js';
 
 const t = (text, marks) => (marks ? { type: 'text', text, marks } : { type: 'text', text });
 const link = (text, href) => t(text, [{ type: 'link', attrs: { href } }]);
@@ -36,6 +37,12 @@ export function findingsDoc({ rule, pulse = null, impact = null, stage = {}, tod
   const content = [heading(FINDINGS_MARK)];
   if (impact?.groups?.length) content.push(...impactSection(impact));
   if (pulse) content.push(...pulseSection({ rule, pulse, stage }));
+  const risk = lawsuitRisk({ rule, impact, pulse });
+  if (risk) {
+    content.push(heading(`Lawsuit risk: ${risk.label} (${risk.points} of ${risk.max} points${risk.scope ? `, ${risk.scope}` : ''})`));
+    if (risk.factors.length) content.push(bullets(risk.factors.map((f) => [t(`+${f.points} ${f.text}`)])));
+    content.push(para(t(risk.method, [{ type: 'em' }])));
+  }
   else if (stage.finalizedAs) content.push(para(strong('What happened next: '), t('finalized as '), link(stage.finalizedAs.id, stage.finalizedAs.url), t(` on ${stage.finalizedAs.publishedOn}.`)));
   content.push(para(t(`Posted by Rule Watch from the Federal Register${pulse ? ' and public Regulations.gov data' : ''} on ${today}, and updated when ${pulse ? 'the comment pulse or the rule reading refreshes' : 'the rule reading refreshes'}. Groups and effects are AI readings of the rule, and stances and reasons are AI estimates: check the rule and the linked comments before relying on them. Rule Watch never sets this work item's status, dates or owner from them, and none of this is legal advice.`, [{ type: 'em' }])));
   return { type: 'doc', version: 1, content };

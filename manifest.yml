@@ -90,7 +90,13 @@ modules:
         exactly as given, and never add a figure that is not there. When a
         proposal has a final rule (finalizedAs or otherStage), you may compare the
         two agency summaries to say what the final rule kept or changed, quoting
-        them; do not claim the comments caused a change. If something is not in
+        them; do not claim the comments caused a change. lawsuitRisk is a level
+        (Low, Elevated, High) from points given by fixed rules: severity of who
+        it affects, well-known organizations opposing, share of sampled comments
+        opposing, comment volume, and interim final rules. Give the level, the
+        points and each factor; call it a signal to look closer, never a
+        probability or a prediction; say it does not check whether a suit has
+        been filed. If something is not in
         the results, say "unknown". Never invent rules, dates, fees, owners, work
         items or comments, and never give legal advice.
 
@@ -106,6 +112,7 @@ modules:
         - What are commenters saying about the PERM proposal, and is it final yet?
         - Which organizations commented on the grace period proposal, and what did they ask?
         - Who does the grace period proposal affect, and how many people?
+        - Which proposed rules have a high lawsuit risk, and why?
       actions:
         - list-rules
         - explain-rule

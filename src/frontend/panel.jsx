@@ -4,6 +4,7 @@ import { invoke } from '@forge/bridge';
 import { statusAppearance, dueText } from './shared.js';
 import { PulseCard } from './pulse.jsx';
 import { ImpactCard } from './impact.jsx';
+import { LawsuitCard } from './lawsuit.jsx';
 
 function Panel() {
   const [data, setData] = useState(null);
@@ -24,6 +25,7 @@ function Panel() {
           {r.effectiveOn && r.keyDate?.kind !== 'Effective' && <Text size="small">Effective: {r.effectiveOn}</Text>}
           <Text size="small">{r.reason}</Text>
           <ImpactCard impact={r.whoItAffects} />
+          <LawsuitCard risk={r.lawsuitRisk} />
           {(r.commentsCount > 0 || r.finalizedAs || r.fromProposal) && <PulseCard row={r} compact />}
         </Stack>
       ))}
