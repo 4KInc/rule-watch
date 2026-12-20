@@ -56,7 +56,7 @@ test('the stored result says how it was made, and the one-line summary labels it
   assert.match(impact.method, /1 figure the AI gave could not be found/);
   assert.match(impactLine(impact), /^Severe: Workers whose employer withdrew their petition \(severe\)/);
   const doc = JSON.stringify(findingsDoc({ rule: RULE, impact, today: '2026-12-19' }));
-  assert.match(doc, /Blast radius: Severe/);
+  assert.match(doc, /Who it affects: Severe/);
   assert.match(doc, /Summary \(AI\)/);
   assert.match(doc, /approximately 5,178/);
   assert.doesNotMatch(doc, /9,999/);
@@ -78,9 +78,10 @@ test('every rule is read once, those with dates ahead first; failed ones retry a
   assert.deepEqual(impactTargets(rules, impacts, '2026-12-19', now + 8 * 86400000, 6).map((r) => r.id), ['open', 'soon', 'busy', 'failed', 'refused', 'old']);
 });
 
-test('hitting the hourly AI cap is told apart from a refusal', async () => {
+test('hitting an hourly limit (AI cap, Regulations.gov) is told apart from a refusal', async () => {
   const { isQuota } = await import('../src/core/pulse.js');
   assert.equal(isQuota(new Error('Forge LLM usage quota exceeded. Apps that are not paid apps …')), true);
+  assert.equal(isQuota(new Error('Regulations.gov rate limit reached (429); waiting for the next hour')), true);
   assert.equal(isQuota(new Error('Forge LLM model prompt disallowed: Politics')), false);
 });
 

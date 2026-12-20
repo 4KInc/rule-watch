@@ -3,7 +3,7 @@
 // (a scheduled trigger every five minutes), never in a page request.
 import { chat } from '@forge/llm';
 import {
-  SAMPLE_SIZE, PAGE_SIZE, BATCH, SYSTEM_PROMPT, pagePlan, spread, stancePrompt, themesPrompt,
+  SAMPLE_SIZE, PAGE_SIZE, BATCH, SYSTEM_PROMPT, pagePlan, spread, stancePrompt, themesPrompt, ASC,
   replyText, parseLabels, parseThemes, summarizePulse, pulseTargets, isQuota,
 } from './core/pulse.js';
 import { findOrganizations, attachmentOnly, positionInLetter } from './core/orgs.js';
@@ -19,11 +19,11 @@ async function regs(path, params = {}) {
   const q = new URLSearchParams({ ...params, api_key: process.env.REGS_API_KEY });
   for (let attempt = 0; attempt < 3; attempt += 1) {
     const res = await fetch(`${REGS}${path}?${q}`);
-    if (res.status === 429) { await new Promise((r) => setTimeout(r, 2000 * (attempt + 1))); continue; }
+    if (res.status === 429) { await new Promise((r) => setTimeout(r, 3000 * (attempt + 1))); continue; }
     if (!res.ok) throw new Error(`Regulations.gov ${path}: ${res.status}`);
     return res.json();
   }
-  throw new Error('Regulations.gov rate limit');
+  throw new Error('Regulations.gov rate limit reached (429); waiting for the next hour');
 }
 
 async function mapLimit(items, n, fn) {
@@ -38,13 +38,13 @@ async function sampleComments(documentId) {
   const doc = await regs(`/documents/${documentId}`);
   const objectId = doc.data?.attributes?.objectId;
   if (!objectId) throw new Error(`No object id for ${documentId}`);
-  const first = await regs('/comments', { 'filter[commentOnId]': objectId, 'page[size]': PAGE_SIZE, 'page[number]': 1, sort: 'postedDate' });
+  const first = await regs('/comments', { 'filter[commentOnId]': objectId, 'page[size]': PAGE_SIZE, 'page[number]': 1, sort: ASC });
   const total = first.meta?.totalElements || 0;
-  const pages = pagePlan(total);
-  const lists = [first, ...(await mapLimit(pages.filter((p) => p !== 1), 2, (p) => regs('/comments', {
-    'filter[commentOnId]': objectId, 'page[size]': PAGE_SIZE, 'page[number]': p, sort: 'postedDate',
+  const plan = pagePlan(total).filter((x) => !(x.page === 1 && x.sort === ASC));
+  const lists = [first, ...(await mapLimit(plan, 2, (x) => regs('/comments', {
+    'filter[commentOnId]': objectId, 'page[size]': PAGE_SIZE, 'page[number]': x.page, sort: x.sort,
   })))];
-  const ids = lists.flatMap((l) => (l.data || []).filter((c) => !c.attributes?.withdrawn).map((c) => c.id));
+  const ids = [...new Set(lists.flatMap((l) => (l.data || []).filter((c) => !c.attributes?.withdrawn).map((c) => c.id)))];
   const picked = spread(ids, SAMPLE_SIZE);
   const details = await mapLimit(picked, 5, async (id) => {
     const a = (await regs(`/comments/${id}`)).data?.attributes || {};
@@ -153,7 +153,7 @@ export async function runDuePulse() {
     if (!isQuota(e)) throw e;
     // Nothing is saved; the rule is asked for again and runs once the hourly cap resets.
     await addPulseRequest(ruleId);
-    return { ran: null, waiting: ruleId, reason: 'Forge LLM hourly cap reached' };
+    return { ran: null, waiting: ruleId, reason: e.message.slice(0, 120) };
   }
 }
 

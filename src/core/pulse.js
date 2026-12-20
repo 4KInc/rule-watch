@@ -9,9 +9,10 @@
 
 export const SAMPLE_SIZE = 40;
 
-// Forge LLM's hourly spending cap for free apps. Hitting it is not a refusal: the work waits
-// for the next hour instead of being stored as unclassified.
-export const isQuota = (e) => /quota/i.test(String(e?.message || e));
+// Hourly limits: Forge LLM's spending cap for free apps, and Regulations.gov's request limit
+// (about 1,000 an hour per API key, shared by every install that uses the key). Hitting one is
+// not a refusal: the work waits instead of being stored as unclassified.
+export const isQuota = (e) => /quota|rate limit/i.test(String(e?.message || e));
 export const PAGE_SIZE = 250;
 export const MAX_PAGE = 20; // Regulations.gov serves at most 20 pages of a list
 export const BATCH = 10;
@@ -24,12 +25,25 @@ export const STANCE_LABEL = {
   BLOCKED: 'Not classified',
 };
 
-// Which list pages to read so the sample spreads over the whole docket, not only the newest.
+// Which list pages to read. Regulations.gov serves at most 20 pages (5,000 comments) of a list
+// in each order, so a small docket is spread over evenly, and a large one is read from both
+// ends: half the pages oldest first, half newest first.
+export const ASC = 'postedDate';
+export const DESC = '-postedDate';
 export function pagePlan(total, maxPages = 3) {
-  const pages = Math.min(Math.ceil(total / PAGE_SIZE), MAX_PAGE);
+  const all = Math.ceil(total / PAGE_SIZE);
+  const pages = Math.min(all, MAX_PAGE);
   if (pages <= 0) return [];
-  if (pages <= maxPages) return Array.from({ length: pages }, (_, i) => i + 1);
-  return [...new Set(Array.from({ length: maxPages }, (_, i) => 1 + Math.round((i * (pages - 1)) / (maxPages - 1))))];
+  const even = (n, k) => (n <= k ? Array.from({ length: n }, (_, i) => i + 1) : [...new Set(Array.from({ length: k }, (_, i) => 1 + Math.round((i * (n - 1)) / (k - 1))))]);
+  if (all <= MAX_PAGE) return even(pages, maxPages).map((page) => ({ page, sort: ASC }));
+  return [...even(pages, 2).map((page) => ({ page, sort: ASC })), ...even(pages, 2).map((page) => ({ page, sort: DESC }))];
+}
+
+// How far the sample can reach, in words, for the method line.
+export function coverageText(total) {
+  if (total <= PAGE_SIZE * MAX_PAGE * 2) return 'spread across the docket';
+  const n = (PAGE_SIZE * MAX_PAGE).toLocaleString('en-US');
+  return `half from the oldest ${n} and half from the newest ${n} (Regulations.gov lists at most ${n} in each order, so the middle of the docket is not sampled)`;
 }
 
 // Evenly spaced picks from a list, keeping order.
@@ -160,7 +174,7 @@ export function summarizePulse({ total, classified, themes, docket, at, organiza
     top: topComments(classified),
     // The whole sample, so anyone can check a label against the comment. No names.
     sample: classified.map((c) => ({ id: c.id, label: c.label || 'BLOCKED', why: c.why || null, organization: c.organization || null, excerpt: clip(c.text, 240) })),
-    method: `AI estimate from ${classified.length} of ${Number(total).toLocaleString('en-US')} comments, spread across the docket. Counts are not weighted by identical copies.`,
+    method: `AI estimate from ${classified.length} of ${Number(total).toLocaleString('en-US')} comments, ${coverageText(total)}. Counts are not weighted by identical copies.`,
   };
 }
 

@@ -72,8 +72,8 @@ const publicRow = (r) => ({
   mood: moodLine(r.pulse),
   pulse: r.pulse ? { ...r.pulse, sample: undefined } : null,
   summary: r.impact?.summary || [],
-  blastRadius: r.impact?.groups ? { overall: r.impact.overall, groups: r.impact.groups, summary: r.impact.summary || [], at: r.impact.at, method: r.impact.method } : null,
-  blastRadiusPending: !r.impact,
+  whoItAffects: r.impact?.groups ? { overall: r.impact.overall, groups: r.impact.groups, summary: r.impact.summary || [], at: r.impact.at, method: r.impact.method } : null,
+  whoItAffectsPending: !r.impact?.groups,
 });
 
 // ---- Teamwork Graph connector ----
@@ -89,7 +89,7 @@ export async function scheduledSync() {
   await syncAll();
 }
 
-// One five-minute job (Forge allows one): one comment pulse, then the blast radius of up to two rules.
+// One five-minute job (Forge allows one): one comment pulse, then the summary and who-it-affects reading of up to two rules.
 // The pulse goes first, so a Refresh someone pressed is not starved by the hourly AI cap.
 export async function scheduledPulse() {
   console.log('pulse run', JSON.stringify(await runDuePulse()));
@@ -208,10 +208,10 @@ export async function listRulesAction(payload = {}) {
     rules: rows.slice(0, 50).map((r) => ({
       id: r.id, title: r.title, agencies: r.agencies, topics: r.topics, type: r.type, status: r.status, reason: r.reason,
       keyDate: r.keyDate, daysLeft: r.daysLeft, owner: r.owner, workItems: r.workItems.map((w) => w.key), source: r.url,
-      commentsCount: r.commentsCount, commentMood: r.mood, summary: r.summary.join(' ') || null, blastRadius: impactLine(r.blastRadius), organizationsThatCommented: (r.pulse?.organizations?.list || []).map((o) => o.name), finalizedAs: r.finalizedAs?.id || null, fromProposal: r.fromProposal?.id || null,
+      commentsCount: r.commentsCount, commentMood: r.mood, summary: r.summary.join(' ') || null, whoItAffects: impactLine(r.whoItAffects), organizationsThatCommented: (r.pulse?.organizations?.list || []).map((o) => o.name), finalizedAs: r.finalizedAs?.id || null, fromProposal: r.fromProposal?.id || null,
     })),
     statuses: Object.values(STATUS),
-    note: 'Status, dates and owners come from Rule Watch and Jira, not from AI. Owner is the assignee of the linked work item; null means nobody owns it yet. Topics mean the words appear in the rule title or summary, not that the rule applies to any client. commentMood is an AI estimate from a sample of public comments on Regulations.gov; always say so. blastRadius is an AI reading of the rule text: who it affects; severity comes from a fixed table by effect (loses status = Severe, new fee or cost = High, longer process = Moderate, clarification = Low, gains = Benefit); say so. summary is an AI summary of the rule text (up to 3 sentences); call it a summary and link the Federal Register source.',
+    note: 'Status, dates and owners come from Rule Watch and Jira, not from AI. Owner is the assignee of the linked work item; null means nobody owns it yet. Topics mean the words appear in the rule title or summary, not that the rule applies to any client. commentMood is an AI estimate from a sample of public comments on Regulations.gov; always say so. whoItAffects is an AI reading of the rule text: who it affects and how much; severity comes from a fixed table by effect (loses status = Severe, new fee or cost = High, longer process = Moderate, clarification = Low, gains = Benefit); say so. summary is an AI summary of the rule text (up to 3 sentences); call it a summary and link the Federal Register source.',
   });
 }
 
@@ -237,7 +237,7 @@ export async function explainRuleAction(payload = {}) {
     otherStage: otherRule ? { id: otherRule.id, type: otherRule.type, title: otherRule.title, publishedOn: otherRule.publishedOn, abstract: otherRule.abstract, url: otherRule.url } : null,
     commentPulseNote: r.pulse ? r.pulse.method : 'No comment pulse yet for this rule.',
     commentSample: row.pulse?.sample || [],
-    blastRadiusNote: row.impact?.groups ? 'AI reading of the rule text. Severity comes from a fixed table by effect, not from the AI. Every number and cost is quoted from the rule and was checked against its text.' : 'No blast radius yet for this rule; a background job reads each rule within a few hours.',
+    whoItAffectsNote: row.impact?.groups ? 'AI reading of the rule text. Severity comes from a fixed table by effect, not from the AI. Every number and cost is quoted from the rule and was checked against its text.' : 'Not read yet; a background job reads each rule within a few hours of the first sync.',
   });
 }
 

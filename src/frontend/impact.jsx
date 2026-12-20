@@ -26,7 +26,7 @@ export function ImpactLine({ impact }) {
   if (!impact?.groups?.length) return null;
   return (
     <Inline space="space.050" alignBlock="center" shouldWrap>
-      <Text size="small">Blast radius</Text>
+      <Text size="small">Who it affects</Text>
       <SeverityLozenge severity={impact.overall} />
       <Text size="small">{impact.groups.slice(0, 3).map((g) => g.group).join(' · ')}</Text>
     </Inline>
@@ -46,7 +46,7 @@ export function ImpactCard({ impact, compact = false }) {
           {impact.summary.map((x) => <Text key={x}>• {x}</Text>)}
         </Stack>
       )}
-      <Inline space="space.100" alignBlock="center"><Strong>Blast radius</Strong><SeverityLozenge severity={impact.overall} /></Inline>
+      <Inline space="space.100" alignBlock="center"><Strong>Who it affects</Strong><SeverityLozenge severity={impact.overall} /></Inline>
       {groups.map((g) => (
         <Stack key={g.group} space="space.025">
           <Inline space="space.075" alignBlock="center" shouldWrap>

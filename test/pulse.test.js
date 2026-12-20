@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { stageLinks } from '../src/core/rules.js';
 import {
-  plainText, pagePlan, spread, parseLabels, parseThemes, replyText, summarizePulse, topComments, moodLine, pulseTargets, stancePrompt, themesPrompt, STANCE,
+  plainText, pagePlan, coverageText, spread, parseLabels, parseThemes, replyText, summarizePulse, topComments, moodLine, pulseTargets, stancePrompt, themesPrompt, STANCE,
 } from '../src/core/pulse.js';
 import { toRules } from '../src/sync.js';
 
@@ -25,10 +25,12 @@ test('the wage proposal and its final rule are linked by RIN', () => {
   assert.equal(links['2026-23370'], undefined, 'PERM proposal is not final yet');
 });
 
-test('the sample spreads over the docket', () => {
+test('the sample spreads over a small docket, and reads a large one from both ends', () => {
   assert.deepEqual(pagePlan(0), []);
-  assert.deepEqual(pagePlan(1240), [1, 3, 5]);
-  assert.deepEqual(pagePlan(34302), [1, 11, 20]);
+  assert.deepEqual(pagePlan(1240).map((x) => `${x.page}${x.sort}`), ['1postedDate', '3postedDate', '5postedDate']);
+  assert.deepEqual(pagePlan(34302).map((x) => `${x.page}${x.sort}`), ['1postedDate', '20postedDate', '1-postedDate', '20-postedDate']);
+  assert.equal(coverageText(1240), 'spread across the docket');
+  assert.match(coverageText(34302), /oldest 5,000 and half from the newest 5,000/);
   assert.deepEqual(spread([1, 2, 3, 4, 5, 6, 7, 8], 4), [1, 3, 5, 7]);
 });
 

@@ -60,7 +60,7 @@ function Rules() {
   });
   const refreshImpact = (row) => run(`i${row.id}`, async () => {
     await invoke('refreshImpact', { ruleId: row.id });
-    return { text: 'Blast radius requested. A background job reads the rule within about five minutes; reload the page to see it.' };
+    return { text: 'Reading requested: this rule goes to the front of the queue and is read within about five minutes (later if the hourly AI limit is reached). Reload the page to see it.' };
   });
   const link = () => run('link', async () => {
     const r = await invoke('linkWorkItem', { ruleId: linkRule.value, issueKey: linkKey });
@@ -81,7 +81,8 @@ function Rules() {
           <Text size="small">{r.agencies.join(', ') || 'Other agency'} · {r.type} · published {r.publishedOn}</Text>
           {r.topics.length > 0 && <Inline space="space.050" shouldWrap>{r.topics.map((t) => <Lozenge key={t}>{t}</Lozenge>)}</Inline>}
           {r.summary.length > 0 && <Text size="small"><Em>AI summary:</Em> {r.summary[0]}</Text>}
-          <ImpactLine impact={r.blastRadius} />
+          <ImpactLine impact={r.whoItAffects} />
+          {r.whoItAffectsPending && <Inline><Button spacing="compact" appearance="subtle" isDisabled={Boolean(busy)} isLoading={busy === `i${r.id}`} onClick={() => refreshImpact(r)}>Summarize this rule now</Button></Inline>}
           {r.commentsCount > 0 && <Text size="small">{r.commentsCount.toLocaleString('en-US')} public comments{r.fromProposal ? ' on the proposal' : ''}{r.pulse?.sampled ? ` · ${r.pulse.percent.oppose}% oppose, ${r.pulse.percent.support}% support (AI estimate)` : ''}</Text>}
           {r.finalizedAs && <Text size="small">Finalized as {r.finalizedAs.id} on {r.finalizedAs.publishedOn}</Text>}
         </Stack>
@@ -119,6 +120,11 @@ function Rules() {
         <Lozenge>{c['IN EFFECT']} in effect</Lozenge>
         <Text size="small">{data.summary.total} rules · {data.sync ? `synced ${data.sync.at.slice(0, 16).replace('T', ' ')} UTC` : 'not synced yet'}</Text>
       </Inline>
+      {data.rows.filter((r) => r.whoItAffectsPending).length > 5 && (
+        <SectionMessage appearance="information" title="Summaries are filling in">
+          <Text>Rule Watch reads each rule in the background: {data.rows.filter((r) => r.whoItAffectsPending).length} of {data.rows.length} still to read. Summaries, who each rule affects, and comment results fill in over about 2 to 3 hours after the first sync, rules with dates ahead and the most-commented proposals first. To see one now, press Summarize this rule now on it (for example the PERM proposal); it goes to the front of the queue.</Text>
+        </SectionMessage>
+      )}
       {!data.connected && (
         <SectionMessage appearance="warning" title="Connect the Federal Register connector">
           <Text>Rules show here, but Rovo cannot search them until an organization admin connects the connector: admin.atlassian.com → Connectors → Add connector → Federal Register (Rule Watch).</Text>
@@ -144,19 +150,19 @@ function Rules() {
       {shown.length
         ? <DynamicTable head={head} rows={rows} rowsPerPage={25} />
         : <SectionMessage><Text>No rules yet. Press Sync now to fetch the last year of rules.</Text></SectionMessage>}
-      <Heading size="small">Summary and blast radius</Heading>
+      <Heading size="small">Summary and who it affects</Heading>
       <Text size="small">A short AI summary of each rule, then who it affects and how badly{topic ? `, for ${topic.value}` : ''}. The summary and the groups and what changes for them are an AI reading of the rule's own text, written in plain English so a long rule can be taken in at a glance; open the Federal Register link for the rule itself. The severity is not AI: it comes from a fixed table by effect (loses status, work permit or right to stay = Severe; new fee or cost = High; longer process or more paperwork = Moderate; clarification = Low; gains a benefit = Benefit). Every number and cost is quoted from the rule, and Rule Watch checks it word for word against the text. The 10 hardest-hitting are shown; every rule's blast radius is on its work item panel and in Rovo.</Text>
       <Stack space="space.300">
-        {shown.filter((r) => r.blastRadius).sort((a, b) => SEVERITY_ORDER.indexOf(a.blastRadius.overall) - SEVERITY_ORDER.indexOf(b.blastRadius.overall) || (b.daysLeft ?? -9999) - (a.daysLeft ?? -9999)).slice(0, 10).map((r) => (
+        {shown.filter((r) => r.whoItAffects).sort((a, b) => SEVERITY_ORDER.indexOf(a.whoItAffects.overall) - SEVERITY_ORDER.indexOf(b.whoItAffects.overall) || (b.daysLeft ?? -9999) - (a.daysLeft ?? -9999)).slice(0, 10).map((r) => (
           <Stack key={`impact-${r.id}`} space="space.100">
             <Heading size="xsmall">{r.title}</Heading>
             <Text size="small">{r.agencies.join(', ') || 'Other agency'} · {r.type} · {r.keyDate ? `${r.keyDate.kind}: ${r.keyDate.date}` : 'no date stated'} · <Link href={r.url} openNewTab>Federal Register</Link></Text>
-            <ImpactCard impact={r.blastRadius} />
+            <ImpactCard impact={r.whoItAffects} />
             <Inline><Button spacing="compact" isDisabled={Boolean(busy)} isLoading={busy === `i${r.id}`} onClick={() => refreshImpact(r)}>Read the rule again</Button></Inline>
           </Stack>
         ))}
-        {!shown.some((r) => r.blastRadius) && <Text size="small"><Em>No blast radius yet. A background job reads two rules every five minutes, starting with rules whose dates are still ahead.</Em></Text>}
-        {shown.some((r) => r.blastRadius) && shown.some((r) => r.blastRadiusPending) && <Text size="small"><Em>{shown.filter((r) => r.blastRadiusPending).length} rules not read yet; a background job reads two every five minutes.</Em></Text>}
+        {!shown.some((r) => r.whoItAffects) && <Text size="small"><Em>No readings yet. A background job reads two rules every five minutes, starting with rules whose dates are still ahead.</Em></Text>}
+        {shown.some((r) => r.whoItAffects) && shown.some((r) => r.whoItAffectsPending) && <Text size="small"><Em>{shown.filter((r) => r.whoItAffectsPending).length} rules not read yet; a background job reads two every five minutes.</Em></Text>}
       </Stack>
       <Heading size="small">Comment pulse</Heading>
       <Text size="small">What the public told the agency on Regulations.gov, for each proposal with comments (and each final rule that came from one), and what happened next. The comment count and the comments are facts; support and opposition are an AI estimate on a sample.{data.pulseEnabled ? '' : ' Comment pulse is off until a Regulations.gov API key is set (see Get started).'}</Text>

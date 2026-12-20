@@ -20,7 +20,7 @@ export function orgStance(o) {
 function impactSection(impact) {
   const out = [];
   if (impact.summary?.length) out.push(heading('Summary (AI)'), bullets(impact.summary.map((x) => [t(x)])));
-  out.push(heading(`Blast radius: ${SEVERITY_LABEL[impact.overall]}`));
+  out.push(heading(`Who it affects: ${SEVERITY_LABEL[impact.overall]}`));
   out.push(bullets(impact.groups.map((g) => [
     strong(`${SEVERITY_LABEL[g.severity]}: ${g.group}`),
     g.visaTypes.length ? t(` (${g.visaTypes.join(', ')})`) : null,

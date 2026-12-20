@@ -23,7 +23,7 @@ function Panel() {
           {r.keyDate && <Text><Strong>{r.keyDate.kind}: {r.keyDate.date}</Strong> ({dueText(r.daysLeft)})</Text>}
           {r.effectiveOn && r.keyDate?.kind !== 'Effective' && <Text size="small">Effective: {r.effectiveOn}</Text>}
           <Text size="small">{r.reason}</Text>
-          <ImpactCard impact={r.blastRadius} />
+          <ImpactCard impact={r.whoItAffects} />
           {(r.commentsCount > 0 || r.finalizedAs || r.fromProposal) && <PulseCard row={r} compact />}
         </Stack>
       ))}
