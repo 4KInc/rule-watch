@@ -1,4 +1,4 @@
-// Blast radius: a short summary of a rule, who it affects and how badly. Pure logic, no I/O.
+// Summary and who it affects: a short summary of a rule, who it affects and how much. Pure logic, no I/O.
 // The summary is AI-written from the rule text and always labelled as an AI summary.
 //
 // What is fact and what is AI:

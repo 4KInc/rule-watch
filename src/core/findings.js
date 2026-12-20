@@ -37,7 +37,7 @@ export function findingsDoc({ rule, pulse = null, impact = null, stage = {}, tod
   if (impact?.groups?.length) content.push(...impactSection(impact));
   if (pulse) content.push(...pulseSection({ rule, pulse, stage }));
   else if (stage.finalizedAs) content.push(para(strong('What happened next: '), t('finalized as '), link(stage.finalizedAs.id, stage.finalizedAs.url), t(` on ${stage.finalizedAs.publishedOn}.`)));
-  content.push(para(t(`Posted by Rule Watch from the Federal Register${pulse ? ' and public Regulations.gov data' : ''} on ${today}, and updated when ${pulse ? 'the comment pulse or blast radius refreshes' : 'the blast radius refreshes'}. Groups and effects are AI readings of the rule, and stances and reasons are AI estimates: check the rule and the linked comments before relying on them. Rule Watch never sets this work item's status, dates or owner from them, and none of this is legal advice.`, [{ type: 'em' }])));
+  content.push(para(t(`Posted by Rule Watch from the Federal Register${pulse ? ' and public Regulations.gov data' : ''} on ${today}, and updated when ${pulse ? 'the comment pulse or the rule reading refreshes' : 'the rule reading refreshes'}. Groups and effects are AI readings of the rule, and stances and reasons are AI estimates: check the rule and the linked comments before relying on them. Rule Watch never sets this work item's status, dates or owner from them, and none of this is legal advice.`, [{ type: 'em' }])));
   return { type: 'doc', version: 1, content };
 }
 

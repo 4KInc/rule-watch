@@ -33,7 +33,7 @@ export function ImpactLine({ impact }) {
   );
 }
 
-// Who a rule affects and how badly: groups from an AI reading of the rule text, severity from
+// Who a rule affects and how much: groups from an AI reading of the rule text, severity from
 // a fixed table by effect, figures quoted from the rule and checked against it.
 export function ImpactCard({ impact, compact = false }) {
   if (!impact?.groups?.length) return null;

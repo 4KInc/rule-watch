@@ -13,7 +13,7 @@ Immigration firms come first. Other firms (employment, securities, banking, comp
 **Install:** [Install on your Jira site](https://developer.atlassian.com/console/install/fec4e947-5aa6-4717-a9ad-cf1c52496697?signature=AYABeLZ8bl8caC2BpyV%2BJCDwDRcAAAADAAdhd3Mta21zAEthcm46YXdzOmttczp1cy13ZXN0LTI6NzA5NTg3ODM1MjQzOmtleS83MDVlZDY3MC1mNTdjLTQxYjUtOWY5Yi1lM2YyZGNjMTQ2ZTcAuAECAQB4CxqLTo9l4lqXuFjNim1xJM%2Bp%2F3TVP9xHS2BrU5DRRucBdZRwn1xBV9D%2BEsQ7VQdJlAAAAH4wfAYJKoZIhvcNAQcGoG8wbQIBADBoBgkqhkiG9w0BBwEwHgYJYIZIAWUDBAEuMBEEDJN3RU4Gr8%2FZV25mugIBEIA7DzAZhMhPx4xXCdTJQM9ylPQJIY%2BsVdFusofC2Jk7dT5fJBBiDWZgKla%2FoCf110gPeXXIRmH%2BW7pa9OwAB2F3cy1rbXMAS2Fybjphd3M6a21zOmV1LXdlc3QtMTo3MDk1ODc4MzUyNDM6a2V5LzQ2MzBjZTZiLTAwYzMtNGRlMi04NzdiLTYyN2UyMDYwZTVjYwC4AQICAHi9bVMAkme4qVQX1fQHo6ePw3H40A7cGfz7yrmSfBWMXgEJoFHgcrQL44Ht1O06pNpUAAAAfjB8BgkqhkiG9w0BBwagbzBtAgEAMGgGCSqGSIb3DQEHATAeBglghkgBZQMEAS4wEQQMqsIP9tOKOCgnTPk3AgEQgDvvodPQsoibc2J1CQn4diKYjMgu5kL4tT7fineYLA928w7%2Fb66ZWGClhdZ9XNbIDiXxxbHRRwGMiE9bmgAHYXdzLWttcwBLYXJuOmF3czprbXM6dXMtZWFzdC0xOjcwOTU4NzgzNTI0MzprZXkvNmMxMjBiYTAtNGNkNS00OTg1LWI4MmUtNDBhMDQ5NTJjYzU3ALgBAgIAeDYASx0XCjkny4iLV6vz%2BKtEGSGT6kdt0QRpkn6D%2FlVEAXA%2FiMfbm14HqRctalLoF7oAAAB%2BMHwGCSqGSIb3DQEHBqBvMG0CAQAwaAYJKoZIhvcNAQcBMB4GCWCGSAFlAwQBLjARBAwpVMGvulJCIQqRKhMCARCAOxcIW8ubs55tMWktWVcD5tc7W8IsOv1%2F%2BaQVk99s66u8QU9Wr5%2BPR9JbtPKPxgy8NLMJTg5CIc7ZymB6AgAAAAAMAAAQAAAAAAAAAAAAAAAAAOPavfp1qEOgfbiYxpoN40z%2F%2F%2F%2F%2FAAAAAQAAAAAAAAAAAAAAAQAAADKhDiEW58%2FKJeEgd49OPMYtnQnz0oV5OL0Sv2qwgy%2Bt4vDkNUaPr956mSGJkAlbXbXbFyMlW39TBy%2B2JPeYuQHk4w4%3D&product=jira)
 **Video:** TODO YouTube link · **Category:** Apps for Business Teams (Codegeist 2026)
 
-![The Rule Watch page in Jira: 62 real immigration rules and proclamations from the last year. The PERM proposal, comments closing 2027-01-19, leads with its work item CLSD-22](docs/images/rules-page.png)
+![The Rule Watch page in Jira, filtered to H-1B: the final wage rule (effective 2027-02-09, NEEDS OWNER) with its AI summary, a High "who it affects" badge, the affected employers, and the comment estimate from its proposal; below it an executive order with no date stated](docs/images/rules-page.png)
 
 ## At a glance
 
@@ -64,7 +64,7 @@ Take the PERM proposal from the page above, published by the Department of Labor
 6. **Owned.** One click on **Create work item** made CLSD-22 (with auto-create on, a new rule gets its work item at the next daily sync), due 2027-01-19, labelled `rw-perm-green-card` and `rw-wages`, with the summary and source in the description. Once an attorney is assigned, the owner column shows them; within 30 days of the deadline an open item turns **AT RISK**, and resolving it turns the rule **DONE**.
 7. **Visible where people work.** Rule Watch adds the comment findings to the work item as an internal note (see *Key findings on the work item* below), and the work item shows the rule in its own panel:
 
-   ![The Federal rule panel on CLSD-22: NEEDS OWNER, comments close 2027-01-19, topics PERM / green card and Wages, with the topic labels on the work item](docs/images/work-item-panel.png)
+   ![The Federal rule panel on CLSD-22, the PERM proposal: NEEDS OWNER, comments close 2027-01-19, the three-sentence AI summary, and who it affects, each group with its severity from the fixed table and a figure quoted from the rule (26,277 employers file PERM a year; 1,417 use Schedule A)](docs/images/work-item-panel.png)
 
 8. **Askable.** The *Regulatory Change Analyst* Rovo agent, and any MCP client, answer "Which H-1B rules have a deadline in the next 90 days, and who owns them?" from the same data, with the same statuses, topics and owners as the page.
 
@@ -102,6 +102,8 @@ Archived work items are ignored, so archiving a work item puts the rule back to 
 ## Summary and who it affects
 
 A firm's first question about a new rule is what it does, who it affects, and how much. Rules run to dozens of pages, so the same reading also writes a short plain-English summary (up to 3 sentences: what the rule does and what changes in practice; no dates, which Rule Watch shows from the Federal Register itself). The summary's first sentence shows under each rule on the Rules page, so the list can be read at a glance. Rule Watch reads each rule's full text from the Federal Register (most of these rules include the agency's own impact analysis, with population counts and cost tables) and lists up to five affected groups, most affected first.
+
+![The Summary and who it affects section, filtered to H-1B: the proclamation on entry of new H-1B workers, a two-sentence AI summary, then each affected group with its severity (Severe for H-1B beneficiaries outside the US, High for employers paying the $100,000 payment), what changes for them, and the figures quoted from the rule](docs/images/summary-who-it-affects.png)
 
 | | Where it comes from | Fact or AI |
 |---|---|---|
