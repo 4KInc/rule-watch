@@ -13,7 +13,11 @@ Immigration firms come first. Other firms (employment, securities, banking, comp
 **Install:** [Install on your Jira site](https://developer.atlassian.com/console/install/fec4e947-5aa6-4717-a9ad-cf1c52496697?signature=AYABeLZ8bl8caC2BpyV%2BJCDwDRcAAAADAAdhd3Mta21zAEthcm46YXdzOmttczp1cy13ZXN0LTI6NzA5NTg3ODM1MjQzOmtleS83MDVlZDY3MC1mNTdjLTQxYjUtOWY5Yi1lM2YyZGNjMTQ2ZTcAuAECAQB4CxqLTo9l4lqXuFjNim1xJM%2Bp%2F3TVP9xHS2BrU5DRRucBdZRwn1xBV9D%2BEsQ7VQdJlAAAAH4wfAYJKoZIhvcNAQcGoG8wbQIBADBoBgkqhkiG9w0BBwEwHgYJYIZIAWUDBAEuMBEEDJN3RU4Gr8%2FZV25mugIBEIA7DzAZhMhPx4xXCdTJQM9ylPQJIY%2BsVdFusofC2Jk7dT5fJBBiDWZgKla%2FoCf110gPeXXIRmH%2BW7pa9OwAB2F3cy1rbXMAS2Fybjphd3M6a21zOmV1LXdlc3QtMTo3MDk1ODc4MzUyNDM6a2V5LzQ2MzBjZTZiLTAwYzMtNGRlMi04NzdiLTYyN2UyMDYwZTVjYwC4AQICAHi9bVMAkme4qVQX1fQHo6ePw3H40A7cGfz7yrmSfBWMXgEJoFHgcrQL44Ht1O06pNpUAAAAfjB8BgkqhkiG9w0BBwagbzBtAgEAMGgGCSqGSIb3DQEHATAeBglghkgBZQMEAS4wEQQMqsIP9tOKOCgnTPk3AgEQgDvvodPQsoibc2J1CQn4diKYjMgu5kL4tT7fineYLA928w7%2Fb66ZWGClhdZ9XNbIDiXxxbHRRwGMiE9bmgAHYXdzLWttcwBLYXJuOmF3czprbXM6dXMtZWFzdC0xOjcwOTU4NzgzNTI0MzprZXkvNmMxMjBiYTAtNGNkNS00OTg1LWI4MmUtNDBhMDQ5NTJjYzU3ALgBAgIAeDYASx0XCjkny4iLV6vz%2BKtEGSGT6kdt0QRpkn6D%2FlVEAXA%2FiMfbm14HqRctalLoF7oAAAB%2BMHwGCSqGSIb3DQEHBqBvMG0CAQAwaAYJKoZIhvcNAQcBMB4GCWCGSAFlAwQBLjARBAwpVMGvulJCIQqRKhMCARCAOxcIW8ubs55tMWktWVcD5tc7W8IsOv1%2F%2BaQVk99s66u8QU9Wr5%2BPR9JbtPKPxgy8NLMJTg5CIc7ZymB6AgAAAAAMAAAQAAAAAAAAAAAAAAAAAOPavfp1qEOgfbiYxpoN40z%2F%2F%2F%2F%2FAAAAAQAAAAAAAAAAAAAAAQAAADKhDiEW58%2FKJeEgd49OPMYtnQnz0oV5OL0Sv2qwgy%2Bt4vDkNUaPr956mSGJkAlbXbXbFyMlW39TBy%2B2JPeYuQHk4w4%3D&product=jira)
 **Video:** TODO YouTube link · **Category:** Apps for Business Teams (Codegeist 2026)
 
-![The Rule Watch page in Jira, filtered to H-1B: the final wage rule (effective 2027-02-09, NEEDS OWNER) with its AI summary, a High "who it affects" badge, the affected employers, and the comment estimate from its proposal; below it an executive order with no date stated](docs/images/rules-page.png)
+![The top of the Rule Watch page: "5 rules need you", most urgent first. The EB-5 fee rule is 20 days past its effective date with its work item still open (OVERDUE, High); the rule ending duration of status was vacated by a federal court (Severe); the PERM proposal has 30 days of comments left and no owner; the wage rule and the premium processing proposal need a work item, each with a Create work item button](docs/images/rules-page.png)
+
+Below it, every rule in one table, with filter buttons (All, Needs you, Open for comment, In court or Congress, Final rules). Click a rule to open everything Rule Watch knows about it.
+
+![The rules table: each rule with its one-line AI summary and topics, who it affects (severity, main group, lawsuit risk, court), key date, status and work item. The duration-of-status rule shows Severe, In court: Vacated, and a Congress moving to overturn tag](docs/images/rules-table.png)
 
 ## At a glance
 
@@ -68,7 +72,7 @@ Take the PERM proposal from the page above, published by the Department of Labor
 6. **Owned.** One click on **Create work item** made CLSD-22 (with auto-create on, a new rule gets its work item at the next daily sync), due 2027-01-19, labelled `rw-perm-green-card` and `rw-wages`, with the summary and source in the description. Once an attorney is assigned, the owner column shows them; within 30 days of the deadline an open item turns **AT RISK**, and resolving it turns the rule **DONE**.
 7. **Visible where people work.** Rule Watch adds the comment findings to the work item as an internal note (see *Key findings on the work item* below), and the work item shows the rule in its own panel:
 
-   ![The Federal rule panel on CLSD-22, the PERM proposal: NEEDS OWNER, comments close 2027-01-19, the three-sentence AI summary, and who it affects, each group with its severity from the fixed table and a figure quoted from the rule (26,277 employers file PERM a year; 1,417 use Schedule A)](docs/images/work-item-panel.png)
+   ![CLSD-22, the PERM proposal: the rule's official PDF attached, and the Federal rule panel below it with NEEDS OWNER, comments close 2027-01-19, and three tabs (Who it affects, Public comments (1,146), Courts and Congress), open on the three-sentence AI summary](docs/images/work-item-panel.png)
 
 8. **Askable.** The *Regulatory Change Analyst* Rovo agent, and any MCP client, answer "Which H-1B rules have a deadline in the next 90 days, and who owns them?" from the same data, with the same statuses, topics and owners as the page.
 
@@ -107,7 +111,7 @@ Archived work items are ignored, so archiving a work item puts the rule back to 
 
 A firm's first question about a new rule is what it does, who it affects, and how much. Rules run to dozens of pages, so the same reading also writes a short plain-English summary (up to 3 sentences: what the rule does and what changes in practice; no dates, which Rule Watch shows from the Federal Register itself). The summary's first sentence shows under each rule on the Rules page, so the list can be read at a glance. Rule Watch reads each rule's full text from the Federal Register (most of these rules include the agency's own impact analysis, with population counts and cost tables) and lists up to five affected groups, most affected first.
 
-![The Summary and who it affects section, filtered to H-1B: the proclamation on entry of new H-1B workers, a two-sentence AI summary, then each affected group with its severity (Severe for H-1B beneficiaries outside the US, High for employers paying the $100,000 payment), what changes for them, and the figures quoted from the rule](docs/images/summary-who-it-affects.png)
+![The PERM proposal's detail dialog, Who it affects tab: the three-sentence AI summary, then each affected group with its severity from the fixed table, what changes for them, and a figure quoted from the rule (26,277 employers file PERM a year; 1,417 use Schedule A; nearly 60% of PERM applications are for people in H-1B status)](docs/images/summary-who-it-affects.png)
 
 | | Where it comes from | Fact or AI |
 |---|---|---|
@@ -117,7 +121,7 @@ A firm's first question about a new rule is what it does, who it affects, and ho
 | **Severity** | A fixed table from the effect: **loses status, work permit or right to stay = Severe**; **new fee or cost = High**; **longer process, more paperwork or a lost exemption = Moderate**; **clarification = Low**; **gains a benefit = Benefit**. The rule's rating is its worst group's | Plain code, not AI |
 | **Figures** ("approximately 5,178 … workers") | Copied from the rule. Rule Watch checks each one word for word against the full text and drops any it cannot find; a figure shown as a cost must also be a dollar amount the group pays, so a salary or a distance is dropped. The card says how many were dropped | Fact (quoted), checked by code |
 
-The reading shows on the Rules page (the most severe first, filtered by topic), on the work item panel, in the Key findings note, and to the Rovo agent and MCP clients. A background job reads two rules every five minutes: rules whose dates are still ahead first, then the most commented. It is a reading of what the rule says, not legal advice: whether a client is in an affected group is for an attorney.
+The reading shows in each rule's detail dialog and the rules table (sortable by severity), on the work item panel, in the Key findings note, and to the Rovo agent and MCP clients. A background job reads two rules every five minutes: rules whose dates are still ahead first, then the most commented. It is a reading of what the rule says, not legal advice: whether a client is in an affected group is for an attorney.
 
 ## Lawsuit risk
 
@@ -156,13 +160,15 @@ Each case gets a stage from its docket entries' own text, by fixed rules, not AI
 
 On the dev site, the July 2026 rule ending duration of status for F, J and I visa holders shows **VACATED BY COURT**: *Presidents' Alliance on Higher Education and Immigration v. DHS*, D. Mass., No. 1:26-cv-13799, docket entry 73 on 2026-11-16 (summary judgment granted).
 
+![The duration-of-status rule's Courts and Congress tab: VACATED BY COURT, the CourtListener case Presidents' Alliance on Higher Education and Immigration v. DHS (D. Mass., No. 1:26-cv-13799) with docket entry 73 quoted, and Congress moving to overturn it: S.J.Res. 213 placed on the calendar and H.J.Res. 215 introduced, each with a Congress.gov link](docs/images/court-and-congress.png)
+
 Matches are automatic, so the app and the agent say to check the docket. Not every filing is on CourtListener, so "no lawsuit found" does not mean none was filed. Final rules are checked one every 15 minutes, highest lawsuit risk first, and again every three days, within CourtListener's free limits (50 requests an hour, 125 a day). It needs a free CourtListener API token: `forge variables set --encrypt COURTLISTENER_TOKEN`.
 
 ## What the public said: comment pulse
 
 Most of these rules start as proposals, and anyone can comment on them on Regulations.gov. The grace-period proposal drew **34,302** comments and the H-1B fee proposal **11,707**. A firm wants to know what that crowd said, before it advises clients or files its own comment letter. Reading thousands of comments isn't practical; counting them is.
 
-![The comment pulse card for the PERM proposal: 1,146 public comments, 55% oppose or ask for changes, 30% support, 15% neutral (AI estimate from 40 comments), the main objections and support, and seven organizations that commented, most asking to keep Schedule A for nurses](docs/images/comment-pulse.png)
+![The PERM proposal's Public comments tab: 1,146 comments, one bar showing 55% oppose or ask for changes, 30% support and 15% neutral (AI estimate from 40 comments across the docket), the main objections and support, and the organizations that commented with what each asked, most asking to keep Schedule A for nurses](docs/images/comment-pulse.png)
 
 For each proposal with comments, Rule Watch shows:
 
