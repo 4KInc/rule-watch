@@ -19,7 +19,7 @@ export const SEVERITIES = ['SEVERE', 'HIGH', 'MODERATE', 'LOW', 'BENEFIT'];
 export const SEVERITY_LABEL = { SEVERE: 'Severe', HIGH: 'High', MODERATE: 'Moderate', LOW: 'Low', BENEFIT: 'Benefit' };
 export const MAX_GROUPS = 5;
 export const PASSAGE_CHARS = 30000; // keeps one reading to a few cents; free apps get $1 of AI an hour
-export const IMPACT_VERSION = 3;
+export const IMPACT_VERSION = 4;
 
 const ENTITIES = { amp: '&', lt: '<', gt: '>', quot: '"', '#39': "'", apos: "'", nbsp: ' ', mdash: '—', ndash: '–', rsquo: '’', lsquo: '‘', rdquo: '”', ldquo: '“', hellip: '…', sect: '§', para: '¶' };
 
@@ -94,7 +94,7 @@ export function impactPrompt(rule, passages) {
     '- MORE_PROCESS: the group faces a longer process, extra requirements, more paperwork or more scrutiny, or loses an exemption or a faster path, without losing status.',
     '- CLARIFICATION: the rule mostly restates or clarifies, with little practical change for the group.',
     '- GAINS: the group gains a benefit, relief or more time.',
-    'For "number" and "cost", copy a short phrase (under 200 characters) word for word from the rule text that states how many in the group are affected, or what it costs them. Copy exactly, including the figure. If the text gives no such figure, use null. Never calculate, round or estimate a figure yourself.',
+    'For "number", copy a short phrase (under 200 characters) word for word from the rule text that states how many in this group are affected. For "cost", copy a short phrase that states a dollar amount this group must pay because of the rule (a fee, or the agency\'s estimate of their cost); wages, salaries, compensation, distances and hours are not costs. Copy exactly, including the figure. If the text gives no such figure, use null. Never calculate, round or estimate a figure yourself.',
     'Reply with JSON only, in this shape:',
     '{"groups":[{"group":"short name, under 60 characters","visaTypes":["H-1B"],"effect":"LOSES_STATUS","what":"what changes for them, under 20 words","number":"phrase copied from the text, or null","cost":"phrase copied from the text, or null"}]}',
     '',
@@ -115,11 +115,13 @@ function jsonFrom(reply) {
   return JSON.parse(s.slice(a, b + 1));
 }
 
-// A quote is kept only if it holds a figure and appears in the rule text.
-function checkedQuote(q, fullNorm) {
+// A quote is kept only if it holds a figure and appears in the rule text. A cost must also be
+// a dollar amount, and not a wage or salary.
+function checkedQuote(q, fullNorm, kind = 'number') {
   if (q == null || q === 'null') return { value: null, dropped: false };
   const s = clip(q, 240).replace(/^["'“]+|["'”]+$/g, '').replace(/…$/, '');
   if (s.length < 6 || !/\d/.test(s)) return { value: null, dropped: true };
+  if (kind === 'cost' && (!/\$\s?\d/.test(s) || /\b(wages?|salar(y|ies)|compensation|earnings|income)\b/i.test(s))) return { value: null, dropped: true };
   return fullNorm.includes(normalize(s)) ? { value: s, dropped: false } : { value: null, dropped: true };
 }
 
@@ -138,7 +140,7 @@ export function parseImpact(reply, fullText) {
     const effect = String(g?.effect || '').toUpperCase().trim();
     if (!EFFECTS[effect] || !g.group) continue;
     const number = checkedQuote(g.number, fullNorm);
-    const cost = checkedQuote(g.cost, fullNorm);
+    const cost = checkedQuote(g.cost, fullNorm, 'cost');
     dropped += (number.dropped ? 1 : 0) + (cost.dropped ? 1 : 0);
     groups.push({
       group: clip(g.group, 80),

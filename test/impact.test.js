@@ -81,3 +81,13 @@ test('hitting the hourly AI cap is told apart from a refusal', async () => {
   assert.equal(isQuota(new Error('Forge LLM usage quota exceeded. Apps that are not paid apps …')), true);
   assert.equal(isQuota(new Error('Forge LLM model prompt disallowed: Politics')), false);
 });
+
+test('a cost must be a dollar amount the group pays, not a salary or a distance', () => {
+  const reply = JSON.stringify({ groups: [{ group: 'Workers who lose their jobs', effect: 'LOSES_STATUS', what: 'x', number: null, cost: '$131,000 Median Annual Compensation' }] });
+  const text = 'The workers earn $131,000 Median Annual Compensation and travel 50 miles. The fee is $215 per petition.';
+  assert.equal(parseImpact(reply, text).groups[0].cost, null);
+  const ok = JSON.stringify({ groups: [{ group: 'Employers', effect: 'NEW_COST', what: 'x', number: null, cost: 'The fee is $215 per petition' }] });
+  assert.equal(parseImpact(ok, text).groups[0].cost, 'The fee is $215 per petition');
+  const miles = JSON.stringify({ groups: [{ group: 'Workers', effect: 'NEW_COST', what: 'x', number: null, cost: 'travel 50 miles' }] });
+  assert.equal(parseImpact(miles, text).droppedFigures, 1);
+});
