@@ -59,6 +59,17 @@ export async function takePulseRequest() {
   return first.key.slice('pulsereq:'.length);
 }
 
+export const getImpact = (ruleId) => kvs.get(`impact:${ruleId}`);
+export const saveImpact = (ruleId, impact) => kvs.set(`impact:${ruleId}`, impact);
+export async function addImpactRequest(ruleId) { await kvs.set(`impactreq:${ruleId}`, Date.now()); }
+export async function takeImpactRequest() {
+  const { results } = await kvs.query().where('key', WhereConditions.beginsWith('impactreq:')).limit(20).getMany();
+  if (!results.length) return null;
+  const first = [...results].sort((a, b) => a.value - b.value)[0];
+  await kvs.delete(first.key);
+  return first.key.slice('impactreq:'.length);
+}
+
 export const getAutoSeen = () => kvs.get('auto:seen');
 export const setAutoSeen = (ids) => kvs.set('auto:seen', ids);
 

@@ -80,7 +80,12 @@ modules:
         pulse.organizations lists organizations found in the comment titles, with
         each one's AI-estimated stance; name them with their stance and link, say
         "letter attached" when attachmentOnly is true, and never guess a group's
-        position from its name. When a
+        position from its name. blastRadius lists who a rule affects: each
+        group, its effect and severity, and figures quoted from the rule. The
+        groups are an AI reading of the rule text, but the severity comes from a
+        fixed table (loses status = Severe, new fee or cost = High, longer process
+        = Moderate, clarification = Low, gains = Benefit); say so, quote figures
+        exactly as given, and never add a figure that is not there. When a
         proposal has a final rule (finalizedAs or otherStage), you may compare the
         two agency summaries to say what the final rule kept or changed, quoting
         them; do not claim the comments caused a change. If something is not in
@@ -98,6 +103,7 @@ modules:
         - What is overdue or at risk, and which rules have no owner yet?
         - What are commenters saying about the PERM proposal, and is it final yet?
         - Which organizations commented on the grace period proposal, and what did they ask?
+        - Who does the grace period proposal hit hardest, and how many people?
       actions:
         - list-rules
         - explain-rule

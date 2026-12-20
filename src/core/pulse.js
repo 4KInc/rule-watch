@@ -8,6 +8,10 @@
 //   neither, is an AI estimate made on a sample, and is always shown as one.
 
 export const SAMPLE_SIZE = 40;
+
+// Forge LLM's hourly spending cap for free apps. Hitting it is not a refusal: the work waits
+// for the next hour instead of being stored as unclassified.
+export const isQuota = (e) => /quota/i.test(String(e?.message || e));
 export const PAGE_SIZE = 250;
 export const MAX_PAGE = 20; // Regulations.gov serves at most 20 pages of a list
 export const BATCH = 10;

@@ -6,6 +6,8 @@ import { createWorkItem, setRuleProperty } from './jira.js';
 import { getLinks, addLink, getAutoSeen, setAutoSeen } from './store.js';
 import { postFindingsFor } from './findings.js';
 import { requestPulse, hasRegsKey } from './pulse.js';
+import { requestImpact } from './impact.js';
+import { getImpact } from './store.js';
 
 export async function autoCreate(settings, rules) {
   const a = settings.autoCreate || {};
@@ -22,6 +24,7 @@ export async function autoCreate(settings, rules) {
       const { posted, proposalId } = await postFindingsFor(rule.id);
       // No comment pulse yet: ask for one; its key findings are posted when it runs.
       if (!posted && rule.docket && hasRegsKey()) await requestPulse(proposalId).catch(() => {});
+      if (!(await getImpact(rule.id))) await requestImpact(rule.id).catch(() => {});
       created.push(key);
     } catch (e) { console.warn(`auto-create for ${rule.id}: ${e.message}`); }
   }

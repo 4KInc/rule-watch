@@ -5,8 +5,10 @@ import {
 import { postFindingsFor } from './findings.js';
 import { moodLine } from './core/pulse.js';
 import { runDuePulse, requestPulse, hasRegsKey } from './pulse.js';
+import { runDueImpact, requestImpact } from './impact.js';
+import { impactLine } from './core/impact.js';
 import {
-  getSettings, saveSettings, getRules, getRule, getSync, getLinks, addLink, setConnectionId, getConnectionId, getPulse,
+  getSettings, saveSettings, getRules, getRule, getSync, getLinks, addLink, setConnectionId, getConnectionId, getPulse, getImpact,
 } from './store.js';
 import { syncAll, ingest } from './sync.js';
 import {
@@ -22,10 +24,12 @@ async function buildRows() {
   const rules = await getRules();
   // Read links and pulses in parallel: one storage read per rule adds up on a page load.
   const proposals = rules.filter((r) => r.type === 'Proposed Rule' && r.docket);
-  const [linkLists, pulseList] = await Promise.all([
+  const [linkLists, pulseList, impactList] = await Promise.all([
     Promise.all(rules.map((r) => getLinks(r.id))),
     Promise.all(proposals.map((r) => getPulse(r.id))),
+    Promise.all(rules.map((r) => getImpact(r.id))),
   ]);
+  const impacts = Object.fromEntries(rules.map((r, i) => [r.id, impactList[i]]));
   const links = Object.fromEntries(rules.map((r, i) => [r.id, linkLists[i]]));
   const pulses = Object.fromEntries(proposals.map((r, i) => [r.id, pulseList[i]]));
   const work = await visibleWork(Object.values(links).flat());
@@ -39,7 +43,7 @@ async function buildRows() {
     const stage = stages[rule.id] || {};
     // A final rule shows the pulse of the proposal it came from.
     const pulse = pulses[rule.id] || (stage.fromProposal ? pulses[stage.fromProposal.id] : null) || null;
-    return { rule, work: items, hiddenLinks: links[rule.id].length - items.length, stage, pulse, ...assess(rule, lead, t) };
+    return { rule, work: items, hiddenLinks: links[rule.id].length - items.length, stage, pulse, impact: impacts[rule.id] || null, ...assess(rule, lead, t) };
   }));
 }
 
@@ -67,6 +71,8 @@ const publicRow = (r) => ({
   fromProposal: r.stage?.fromProposal || null,
   mood: moodLine(r.pulse),
   pulse: r.pulse ? { ...r.pulse, sample: undefined } : null,
+  blastRadius: r.impact?.groups ? { overall: r.impact.overall, groups: r.impact.groups, at: r.impact.at, method: r.impact.method } : null,
+  blastRadiusPending: !r.impact,
 });
 
 // ---- Teamwork Graph connector ----
@@ -82,8 +88,11 @@ export async function scheduledSync() {
   await syncAll();
 }
 
+// One five-minute job (Forge allows one): one comment pulse, then the blast radius of up to two rules.
+// The pulse goes first, so a Refresh someone pressed is not starved by the hourly AI cap.
 export async function scheduledPulse() {
   console.log('pulse run', JSON.stringify(await runDuePulse()));
+  try { console.log('blast radius run', JSON.stringify(await runDueImpact())); } catch (e) { console.warn(`blast radius run failed: ${e.message}`); }
 }
 
 // ---- Rule Watch page (Apps menu) ----
@@ -107,11 +116,13 @@ page.define('getOverview', async () => {
 });
 page.define('syncNow', async () => syncAll());
 page.define('refreshPulse', async ({ payload }) => requestPulse(String(payload.ruleId)));
+page.define('refreshImpact', async ({ payload }) => requestImpact(String(payload.ruleId)));
 // After a work item is linked: post the key findings if there is a comment pulse, else ask for one.
 async function shareFindings(rule) {
   try {
     const { posted, proposalId } = await postFindingsFor(rule.id);
     if (!posted && rule.docket && hasRegsKey()) await requestPulse(proposalId);
+    if (!(await getImpact(rule.id))) await requestImpact(rule.id);
   } catch (e) { console.warn(`key findings for ${rule.id}: ${e.message}`); }
 }
 page.define('createWorkItem', async ({ payload }) => {
@@ -174,7 +185,8 @@ panel.define('getPanel', async ({ context }) => {
     if (!rule) continue;
     const stage = stages[id] || {};
     const pulse = (await getPulse(id)) || (stage.fromProposal ? await getPulse(stage.fromProposal.id) : null);
-    out.push({ ...publicRow({ rule, work: work ? [work] : [], stage, pulse, ...assess(rule, work, t) }) });
+    const impact = await getImpact(id);
+    out.push({ ...publicRow({ rule, work: work ? [work] : [], stage, pulse, impact, ...assess(rule, work, t) }) });
   }
   return { issueKey: key, rules: out };
 });
@@ -195,10 +207,10 @@ export async function listRulesAction(payload = {}) {
     rules: rows.slice(0, 50).map((r) => ({
       id: r.id, title: r.title, agencies: r.agencies, topics: r.topics, type: r.type, status: r.status, reason: r.reason,
       keyDate: r.keyDate, daysLeft: r.daysLeft, owner: r.owner, workItems: r.workItems.map((w) => w.key), source: r.url,
-      commentsCount: r.commentsCount, commentMood: r.mood, organizationsThatCommented: (r.pulse?.organizations?.list || []).map((o) => o.name), finalizedAs: r.finalizedAs?.id || null, fromProposal: r.fromProposal?.id || null,
+      commentsCount: r.commentsCount, commentMood: r.mood, blastRadius: impactLine(r.blastRadius), organizationsThatCommented: (r.pulse?.organizations?.list || []).map((o) => o.name), finalizedAs: r.finalizedAs?.id || null, fromProposal: r.fromProposal?.id || null,
     })),
     statuses: Object.values(STATUS),
-    note: 'Status, dates and owners come from Rule Watch and Jira, not from AI. Owner is the assignee of the linked work item; null means nobody owns it yet. Topics mean the words appear in the rule title or summary, not that the rule applies to any client. commentMood is an AI estimate from a sample of public comments on Regulations.gov; always say so.',
+    note: 'Status, dates and owners come from Rule Watch and Jira, not from AI. Owner is the assignee of the linked work item; null means nobody owns it yet. Topics mean the words appear in the rule title or summary, not that the rule applies to any client. commentMood is an AI estimate from a sample of public comments on Regulations.gov; always say so. blastRadius is an AI reading of the rule text: who it affects; severity comes from a fixed table by effect (loses status = Severe, new fee or cost = High, longer process = Moderate, clarification = Low, gains = Benefit); say so.',
   });
 }
 
@@ -224,6 +236,7 @@ export async function explainRuleAction(payload = {}) {
     otherStage: otherRule ? { id: otherRule.id, type: otherRule.type, title: otherRule.title, publishedOn: otherRule.publishedOn, abstract: otherRule.abstract, url: otherRule.url } : null,
     commentPulseNote: r.pulse ? r.pulse.method : 'No comment pulse yet for this rule.',
     commentSample: row.pulse?.sample || [],
+    blastRadiusNote: row.impact?.groups ? 'AI reading of the rule text. Severity comes from a fixed table by effect, not from the AI. Every number and cost is quoted from the rule and was checked against its text.' : 'No blast radius yet for this rule; a background job reads each rule within a few hours.',
   });
 }
 

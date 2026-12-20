@@ -6,6 +6,9 @@ import { invoke } from '@forge/bridge';
 import { statusAppearance, dueText } from './shared.js';
 import { GetStarted } from './getStarted.jsx';
 import { PulseCard } from './pulse.jsx';
+import { ImpactCard, ImpactLine } from './impact.jsx';
+
+const SEVERITY_ORDER = ['SEVERE', 'HIGH', 'MODERATE', 'LOW', 'BENEFIT'];
 
 const PICKER = xcss({ width: '320px', maxWidth: '100%' });
 const KEYFIELD = xcss({ width: '140px' });
@@ -55,6 +58,10 @@ function Rules() {
     await invoke('refreshPulse', { ruleId: row.fromProposal ? row.fromProposal.id : row.id });
     return { text: 'Comment pulse requested. A background job picks it up within about five minutes and reads a sample of comments; reload the page to see it.' };
   });
+  const refreshImpact = (row) => run(`i${row.id}`, async () => {
+    await invoke('refreshImpact', { ruleId: row.id });
+    return { text: 'Blast radius requested. A background job reads the rule within about five minutes; reload the page to see it.' };
+  });
   const link = () => run('link', async () => {
     const r = await invoke('linkWorkItem', { ruleId: linkRule.value, issueKey: linkKey });
     setLinkKey(''); setLinkReset((x) => x + 1);
@@ -73,6 +80,7 @@ function Rules() {
           <Link href={r.url} openNewTab>{r.title}</Link>
           <Text size="small">{r.agencies.join(', ') || 'Other agency'} · {r.type} · published {r.publishedOn}</Text>
           {r.topics.length > 0 && <Inline space="space.050" shouldWrap>{r.topics.map((t) => <Lozenge key={t}>{t}</Lozenge>)}</Inline>}
+          <ImpactLine impact={r.blastRadius} />
           {r.commentsCount > 0 && <Text size="small">{r.commentsCount.toLocaleString('en-US')} public comments{r.fromProposal ? ' on the proposal' : ''}{r.pulse?.sampled ? ` · ${r.pulse.percent.oppose}% oppose, ${r.pulse.percent.support}% support (AI estimate)` : ''}</Text>}
           {r.finalizedAs && <Text size="small">Finalized as {r.finalizedAs.id} on {r.finalizedAs.publishedOn}</Text>}
         </Stack>
@@ -135,6 +143,20 @@ function Rules() {
       {shown.length
         ? <DynamicTable head={head} rows={rows} rowsPerPage={25} />
         : <SectionMessage><Text>No rules yet. Press Sync now to fetch the last year of rules.</Text></SectionMessage>}
+      <Heading size="small">Blast radius</Heading>
+      <Text size="small">Who each rule affects and how badly{topic ? `, for ${topic.value}` : ''}. The groups and what changes for them are an AI reading of the rule's own text. The severity is not: it comes from a fixed table by effect (loses status, work permit or right to stay = Severe; new fee or cost = High; longer process or more paperwork = Moderate; clarification = Low; gains a benefit = Benefit). Every number and cost is quoted from the rule, and Rule Watch checks it word for word against the text. The 10 hardest-hitting are shown; every rule's blast radius is on its work item panel and in Rovo.</Text>
+      <Stack space="space.300">
+        {shown.filter((r) => r.blastRadius).sort((a, b) => SEVERITY_ORDER.indexOf(a.blastRadius.overall) - SEVERITY_ORDER.indexOf(b.blastRadius.overall) || (b.daysLeft ?? -9999) - (a.daysLeft ?? -9999)).slice(0, 10).map((r) => (
+          <Stack key={`impact-${r.id}`} space="space.100">
+            <Heading size="xsmall">{r.title}</Heading>
+            <Text size="small">{r.agencies.join(', ') || 'Other agency'} · {r.type} · {r.keyDate ? `${r.keyDate.kind}: ${r.keyDate.date}` : 'no date stated'} · <Link href={r.url} openNewTab>Federal Register</Link></Text>
+            <ImpactCard impact={r.blastRadius} />
+            <Inline><Button spacing="compact" isDisabled={Boolean(busy)} isLoading={busy === `i${r.id}`} onClick={() => refreshImpact(r)}>Read the rule again</Button></Inline>
+          </Stack>
+        ))}
+        {!shown.some((r) => r.blastRadius) && <Text size="small"><Em>No blast radius yet. A background job reads two rules every five minutes, starting with rules whose dates are still ahead.</Em></Text>}
+        {shown.some((r) => r.blastRadius) && shown.some((r) => r.blastRadiusPending) && <Text size="small"><Em>{shown.filter((r) => r.blastRadiusPending).length} rules not read yet; a background job reads two every five minutes.</Em></Text>}
+      </Stack>
       <Heading size="small">Comment pulse</Heading>
       <Text size="small">What the public told the agency on Regulations.gov, for each proposal with comments (and each final rule that came from one), and what happened next. The comment count and the comments are facts; support and opposition are an AI estimate on a sample.{data.pulseEnabled ? '' : ' Comment pulse is off until a Regulations.gov API key is set (see Get started).'}</Text>
       <Stack space="space.300">

@@ -1,6 +1,7 @@
 // The "Key findings" comment Rule Watch keeps on a rule's work item, as Atlassian Document
 // Format. Pure: built from the stored rule, comment pulse and stage links.
 import { STANCE_LABEL } from './pulse.js';
+import { EFFECTS, SEVERITY_LABEL } from './impact.js';
 
 const t = (text, marks) => (marks ? { type: 'text', text, marks } : { type: 'text', text });
 const link = (text, href) => t(text, [{ type: 'link', attrs: { href } }]);
@@ -16,8 +17,30 @@ export function orgStance(o) {
   return (STANCE_LABEL[o.label] || 'Not classified').toLowerCase();
 }
 
-export function findingsDoc({ rule, pulse, stage = {}, today }) {
-  const content = [heading(`${FINDINGS_MARK}: public comments`)];
+function impactSection(impact) {
+  const out = [heading(`Blast radius: ${SEVERITY_LABEL[impact.overall]}`)];
+  out.push(bullets(impact.groups.map((g) => [
+    strong(`${SEVERITY_LABEL[g.severity]}: ${g.group}`),
+    g.visaTypes.length ? t(` (${g.visaTypes.join(', ')})`) : null,
+    t(`. ${EFFECTS[g.effect].label}. ${g.what}`),
+    g.number ? t(` The rule says: "${g.number}".`) : null,
+    g.cost ? t(` Cost: "${g.cost}".`) : null,
+  ])));
+  out.push(para(t(impact.method, [{ type: 'em' }])));
+  return out;
+}
+
+export function findingsDoc({ rule, pulse = null, impact = null, stage = {}, today }) {
+  const content = [heading(FINDINGS_MARK)];
+  if (impact?.groups?.length) content.push(...impactSection(impact));
+  if (pulse) content.push(...pulseSection({ rule, pulse, stage }));
+  else if (stage.finalizedAs) content.push(para(strong('What happened next: '), t('finalized as '), link(stage.finalizedAs.id, stage.finalizedAs.url), t(` on ${stage.finalizedAs.publishedOn}.`)));
+  content.push(para(t(`Posted by Rule Watch from the Federal Register${pulse ? ' and public Regulations.gov data' : ''} on ${today}, and updated when ${pulse ? 'the comment pulse or blast radius refreshes' : 'the blast radius refreshes'}. Groups and effects are AI readings of the rule, and stances and reasons are AI estimates: check the rule and the linked comments before relying on them. Rule Watch never sets this work item's status, dates or owner from them, and none of this is legal advice.`, [{ type: 'em' }])));
+  return { type: 'doc', version: 1, content };
+}
+
+function pulseSection({ rule, pulse, stage }) {
+  const content = [heading('Public comments')];
   const total = pulse.totalComments ?? 0;
   content.push(para(
     strong(`${total.toLocaleString('en-US')} public comments`), t(' on Regulations.gov '),
@@ -47,7 +70,5 @@ export function findingsDoc({ rule, pulse, stage = {}, today }) {
   if (stage.finalizedAs) content.push(para(strong('What happened next: '), t('finalized as '), link(stage.finalizedAs.id, stage.finalizedAs.url), t(` on ${stage.finalizedAs.publishedOn}.`)));
   else if (stage.fromProposal) content.push(para(strong('Came from: '), t('proposal '), link(stage.fromProposal.id, stage.fromProposal.url), t(` (${stage.fromProposal.publishedOn}); the comments above were filed on it.`)));
   else if (rule.type === 'Proposed Rule') content.push(para(strong('What happened next: '), t('not final yet.')));
-
-  content.push(para(t(`Posted by Rule Watch from public Regulations.gov data on ${today}, and updated when the comment pulse refreshes. Stances and reasons are AI estimates: read the linked comments before relying on them. Rule Watch never sets this work item's status, dates or owner from them.`, [{ type: 'em' }])));
-  return { type: 'doc', version: 1, content };
+  return content;
 }

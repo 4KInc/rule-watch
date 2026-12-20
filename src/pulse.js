@@ -4,7 +4,7 @@
 import { chat } from '@forge/llm';
 import {
   SAMPLE_SIZE, PAGE_SIZE, BATCH, SYSTEM_PROMPT, pagePlan, spread, stancePrompt, themesPrompt,
-  replyText, parseLabels, parseThemes, summarizePulse, pulseTargets,
+  replyText, parseLabels, parseThemes, summarizePulse, pulseTargets, isQuota,
 } from './core/pulse.js';
 import { findOrganizations, attachmentOnly, positionInLetter } from './core/orgs.js';
 import { getRules, getRule, getPulse, savePulse, addPulseRequest, takePulseRequest } from './store.js';
@@ -98,9 +98,10 @@ async function ask(content, maxTokens = 2500) {
 // comment alone, and leaves any still refused as not classified.
 async function classify(rule, batch) {
   try { return parseLabels(await ask(stancePrompt(rule, batch)), batch.length); } catch (e) {
+    if (isQuota(e)) throw e;
     console.warn(`pulse batch refused: ${e.message}`);
     return mapLimit(batch, 2, async (c) => {
-      try { return parseLabels(await ask(stancePrompt(rule, [c]), 600), 1)[0]; } catch { return null; }
+      try { return parseLabels(await ask(stancePrompt(rule, [c]), 600), 1)[0]; } catch (e2) { if (isQuota(e2)) throw e2; return null; }
     });
   }
 }
@@ -117,12 +118,13 @@ export async function runPulse(ruleId) {
   if (classified.some((c) => c.label)) {
     const judged = classified.filter((c) => c.label);
     try { themes = parseThemes(await ask(themesPrompt(rule, judged), 1500)); } catch (e) {
+      if (isQuota(e)) throw e;
       console.warn(`themes refused: ${e.message}; retrying from the short reasons`);
-      try { themes = parseThemes(await ask(themesPrompt(rule, judged, { fromReasons: true }), 1500)); } catch (e2) { console.warn(`themes refused again: ${e2.message}`); }
+      try { themes = parseThemes(await ask(themesPrompt(rule, judged, { fromReasons: true }), 1500)); } catch (e2) { if (isQuota(e2)) throw e2; console.warn(`themes refused again: ${e2.message}`); }
     }
   }
   let organizations = null;
-  try { organizations = await scanOrganizations(rule, objectId, total); } catch (e) { console.warn(`organization scan failed: ${e.message}`); }
+  try { organizations = await scanOrganizations(rule, objectId, total); } catch (e) { if (isQuota(e)) throw e; console.warn(`organization scan failed: ${e.message}`); }
   const pulse = summarizePulse({ total, classified, themes, docket: rule.docket, at: new Date().toISOString(), organizations });
   await savePulse(rule.id, pulse);
   console.log('pulse', JSON.stringify({ rule: rule.id, total, sampled: pulse.sampled, counts: pulse.counts }));
@@ -144,8 +146,15 @@ export async function runDuePulse() {
     ruleId = pulseTargets(rules, pulses, new Date().toISOString().slice(0, 10), Date.now(), 1)[0]?.id || null;
   }
   if (!ruleId) return { ran: null };
-  const pulse = await runPulse(ruleId);
-  return { ran: ruleId, sampled: pulse?.sampled ?? 0 };
+  try {
+    const pulse = await runPulse(ruleId);
+    return { ran: ruleId, sampled: pulse?.sampled ?? 0 };
+  } catch (e) {
+    if (!isQuota(e)) throw e;
+    // Nothing is saved; the rule is asked for again and runs once the hourly cap resets.
+    await addPulseRequest(ruleId);
+    return { ran: null, waiting: ruleId, reason: 'Forge LLM hourly cap reached' };
+  }
 }
 
 export async function requestPulse(ruleId) {
