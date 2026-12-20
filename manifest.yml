@@ -96,7 +96,13 @@ modules:
         opposing, comment volume, and interim final rules. For "which rules have a high lawsuit risk", call list-rules with lawsuitRisk HIGH. Give the level, the
         points and each factor; call it a signal to look closer, never a
         probability or a prediction; say it does not check whether a suit has
-        been filed. If something is not in
+        been filed. court (courtStatus in list-rules) is for final rules:
+        lawsuits found on CourtListener that cite the rule, and the stage the
+        docket entries show (Lawsuit filed, Motion to block it pending, Blocked
+        by court order, Vacated, Case dismissed, On appeal), set by fixed text
+        rules, not AI. Name the case, court and date, quote the docket entry,
+        say the match is automatic and to check the docket, and that "no lawsuit
+        found" does not mean none was filed. If something is not in
         the results, say "unknown". Never invent rules, dates, fees, owners, work
         items or comments, and never give legal advice.
 
@@ -113,6 +119,7 @@ modules:
         - Which organizations commented on the grace period proposal, and what did they ask?
         - Who does the grace period proposal affect, and how many people?
         - Which proposed rules have a high lawsuit risk, and why?
+        - Which final rules have been challenged in court, and what is their status?
       actions:
         - list-rules
         - explain-rule
@@ -123,10 +130,10 @@ modules:
       function: list-rules-fn
       actionVerb: GET
       description: >
-        Lists tracked federal rules, most urgent first: key date, status, topics,
+        Lists tracked federal rules, most urgent first: key date, status, topic,
         owner, AI summary, who it affects, comment mood, organizations that
-        commented and lawsuit risk. Filters by status, topic, agency, days ahead
-        and lawsuit risk. Read-only.
+        commented, lawsuit risk and court status. Filters by status, topic,
+        agency, days and lawsuit risk. Read-only.
       inputs:
         status:
           title: Status
@@ -159,8 +166,8 @@ modules:
       actionVerb: GET
       description: >
         One rule in full: dates, status, owner, AI summary, who it affects with
-        quoted figures, comment pulse with organizations and their stances,
-        lawsuit risk with every factor, and linked proposal or final rule.
+        quoted figures, comment pulse with organizations and stances, lawsuit
+        risk, court cases and stage, and linked proposal or final rule.
         Give a document number or work item. Read-only.
       inputs:
         ruleId:
@@ -238,3 +245,4 @@ permissions:
       backend:
         - address: https://www.federalregister.gov
         - address: https://api.regulations.gov
+        - address: https://www.courtlistener.com

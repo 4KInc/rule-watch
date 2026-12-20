@@ -33,10 +33,19 @@ function impactSection(impact) {
   return out;
 }
 
-export function findingsDoc({ rule, pulse = null, impact = null, stage = {}, today }) {
+export function findingsDoc({ rule, pulse = null, impact = null, court = null, stage = {}, today }) {
   const content = [heading(FINDINGS_MARK)];
   if (impact?.groups?.length) content.push(...impactSection(impact));
   if (pulse) content.push(...pulseSection({ rule, pulse, stage }));
+  if (court && court.status !== 'NONE') {
+    content.push(heading(`Court status: ${court.label}`));
+    content.push(bullets(court.cases.map((c) => [
+      c.url ? link(c.caseName, c.url) : t(c.caseName),
+      t(` (${[c.court, c.docketNumber && `No. ${c.docketNumber}`, c.dateFiled && `filed ${c.dateFiled}`].filter(Boolean).join(', ')}).`),
+      c.stage.text ? t(` Docket entry${c.stage.date ? ` ${c.stage.date}` : ''}: "${c.stage.text}"`) : null,
+    ])));
+    content.push(para(t(court.method, [{ type: 'em' }])));
+  }
   const risk = lawsuitRisk({ rule, impact, pulse });
   if (risk) {
     content.push(heading(`Lawsuit risk: ${risk.label} (${risk.points} of ${risk.max} points${risk.scope ? `, ${risk.scope}` : ''})`));

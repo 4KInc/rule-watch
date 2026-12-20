@@ -6,7 +6,7 @@ import {
 import { getSettings, saveRules, getConnectionId, getLinks } from './store.js';
 
 const API = 'https://www.federalregister.gov/api/v1/documents.json';
-const FIELDS = ['document_number', 'type', 'subtype', 'title', 'abstract', 'agencies', 'dates', 'effective_on', 'comments_close_on', 'publication_date', 'html_url', 'action', 'regulation_id_numbers', 'regulations_dot_gov_info'];
+const FIELDS = ['document_number', 'type', 'subtype', 'title', 'abstract', 'agencies', 'dates', 'effective_on', 'comments_close_on', 'publication_date', 'html_url', 'action', 'citation', 'regulation_id_numbers', 'regulations_dot_gov_info'];
 const MAX_PAGES = 3;
 const PRESIDENTIAL_TERMS = 'nonimmigrant | immigrant | immigration | visa | H-1B | "entry of" | asylum | refugee';
 

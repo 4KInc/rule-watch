@@ -8,6 +8,7 @@ import { GetStarted } from './getStarted.jsx';
 import { PulseCard } from './pulse.jsx';
 import { ImpactCard, ImpactLine } from './impact.jsx';
 import { LawsuitCard, LawsuitLine } from './lawsuit.jsx';
+import { CourtCard, CourtLine } from './court.jsx';
 
 const SEVERITY_ORDER = ['SEVERE', 'HIGH', 'MODERATE', 'LOW', 'BENEFIT'];
 
@@ -63,6 +64,10 @@ function Rules() {
     await invoke('refreshImpact', { ruleId: row.id });
     return { text: 'Reading requested: this rule goes to the front of the queue and is read within about five minutes (later if the hourly AI limit is reached). Reload the page to see it.' };
   });
+  const refreshCourt = (row) => run(`c${row.id}`, async () => {
+    await invoke('refreshCourt', { ruleId: row.id });
+    return { text: 'Court check requested. A background job searches CourtListener within about five minutes; reload the page to see it.' };
+  });
   const link = () => run('link', async () => {
     const r = await invoke('linkWorkItem', { ruleId: linkRule.value, issueKey: linkKey });
     setLinkKey(''); setLinkReset((x) => x + 1);
@@ -84,6 +89,7 @@ function Rules() {
           {r.summary.length > 0 && <Text size="small"><Em>AI summary:</Em> {r.summary[0]}</Text>}
           <ImpactLine impact={r.whoItAffects} />
           <LawsuitLine risk={r.lawsuitRisk} />
+          <CourtLine court={r.court} />
           {r.whoItAffectsPending && <Inline><Button spacing="compact" appearance="subtle" isDisabled={Boolean(busy)} isLoading={busy === `i${r.id}`} onClick={() => refreshImpact(r)}>Summarize this rule now</Button></Inline>}
           {r.commentsCount > 0 && <Text size="small">{r.commentsCount.toLocaleString('en-US')} public comments{r.fromProposal ? ' on the proposal' : ''}{r.pulse?.sampled ? ` · ${r.pulse.percent.oppose}% oppose, ${r.pulse.percent.support}% support (AI estimate)` : ''}</Text>}
           {r.finalizedAs && <Text size="small">Finalized as {r.finalizedAs.id} on {r.finalizedAs.publishedOn}</Text>}
@@ -174,6 +180,18 @@ function Rules() {
           <Stack key={`pulse-${r.id}`} space="space.100">
             <PulseCard row={r} />
             {data.pulseEnabled && <Inline><Button spacing="compact" isDisabled={Boolean(busy)} isLoading={busy === `p${r.id}`} onClick={() => refreshPulse(r)}>{r.pulse ? 'Refresh comment pulse' : 'Run comment pulse'}</Button></Inline>}
+          </Stack>
+        ))}
+      </Stack>
+      <Heading size="small">Court status</Heading>
+      <Text size="small">After a rule is final: lawsuits against it in federal court, found on CourtListener (federal dockets from PACER), and how far each has got, from lawsuit filed to blocked by a court order or vacated. The stage comes from the docket entries' own text by fixed rules, not AI, and the entry is quoted. Matches are automatic, so open the docket to confirm.{data.courtEnabled ? ' Final rules are checked one every 15 minutes, highest lawsuit risk first, and again every three days.' : ' Court status is off until a CourtListener API token is set (see the README).'}</Text>
+      <Stack space="space.300">
+        {data.rows.filter((r) => r.type !== 'Proposed Rule' && (r.court || r.lawsuitRisk?.level !== 'LOW') && r.lawsuitRisk).sort((a, b) => (b.court && b.court.status !== 'NONE' ? 1 : 0) - (a.court && a.court.status !== 'NONE' ? 1 : 0) || (b.lawsuitRisk?.points ?? 0) - (a.lawsuitRisk?.points ?? 0)).slice(0, 10).map((r) => (
+          <Stack key={`court-${r.id}`} space="space.100">
+            <Heading size="xsmall">{r.title}</Heading>
+            <Text size="small">{r.agencies.join(', ') || 'Other agency'} · {r.type} · published {r.publishedOn} · <Link href={r.url} openNewTab>Federal Register</Link></Text>
+            {r.court ? <CourtCard court={r.court} /> : <Text size="small"><Em>Not checked yet.</Em></Text>}
+            {data.courtEnabled && <Inline><Button spacing="compact" isDisabled={Boolean(busy)} isLoading={busy === `c${r.id}`} onClick={() => refreshCourt(r)}>{r.court ? 'Check courts again' : 'Check courts now'}</Button></Inline>}
           </Stack>
         ))}
       </Stack>

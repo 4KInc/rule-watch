@@ -4,6 +4,7 @@ import { findingsDoc } from './core/findings.js';
 import { stageLinks } from './core/rules.js';
 import { upsertAppComment } from './jira.js';
 import { getRules, getPulse, getImpact, getLinks, getFindingId, setFindingId } from './store.js';
+import { getCourt } from './court.js';
 
 const today = () => new Date().toISOString().slice(0, 10);
 
@@ -19,10 +20,11 @@ export async function postFindingsFor(ruleId) {
     const keys = await getLinks(rule.id);
     if (!keys.length) continue;
     const impact = await getImpact(rule.id);
-    if (!pulse && !impact?.groups?.length) continue;
+    const court = rule.type === 'Proposed Rule' ? null : await getCourt(rule.id);
+    if (!pulse && !impact?.groups?.length && !(court && court.status !== 'NONE')) continue;
     for (const key of keys) {
       try {
-        const body = findingsDoc({ rule, pulse, impact, stage: stages[rule.id] || {}, today: today() });
+        const body = findingsDoc({ rule, pulse, impact, court, stage: stages[rule.id] || {}, today: today() });
         const saved = await upsertAppComment(key, await getFindingId(key, rule.id), body);
         await setFindingId(key, rule.id, saved);
         posted += 1;
