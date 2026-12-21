@@ -1,0 +1,645 @@
+{
+ "about": "AI stance labels Rule Watch stored for a sample of public comments, exported from the development site on 2026-12-21. 'human' is a person's label after reading the comment at its URL; null means not reviewed yet. Labels: ADOPT (wants it adopted, or stricter), CHANGE_OR_WITHDRAW (opposes or asks for changes), NEITHER (no position on the proposal).",
+ "rows": [
+  {
+   "rule": "2026-23370",
+   "comment": "ETA-2026-0133-0008",
+   "url": "https://www.regulations.gov/comment/ETA-2026-0133-0008",
+   "ai": "CHANGE_OR_WITHDRAW",
+   "aiWhy": "Argues the rule would cost talent in AI; opposes it.",
+   "human": null
+  },
+  {
+   "rule": "2026-23370",
+   "comment": "ETA-2026-0133-0057",
+   "url": "https://www.regulations.gov/comment/ETA-2026-0133-0057",
+   "ai": "CHANGE_OR_WITHDRAW",
+   "aiWhy": "Supports the rule but asks to revise the layoff definition.",
+   "human": null
+  },
+  {
+   "rule": "2026-23370",
+   "comment": "ETA-2026-0133-0142",
+   "url": "https://www.regulations.gov/comment/ETA-2026-0133-0142",
+   "ai": "CHANGE_OR_WITHDRAW",
+   "aiWhy": "Strongly opposes; urges withdrawal or substantial revision.",
+   "human": null
+  },
+  {
+   "rule": "2026-23370",
+   "comment": "ETA-2026-0133-0194",
+   "url": "https://www.regulations.gov/comment/ETA-2026-0133-0194",
+   "ai": "ADOPT",
+   "aiWhy": "Says the rule is insufficient and asks for stricter action in the same direction.",
+   "human": null
+  },
+  {
+   "rule": "2026-23370",
+   "comment": "ETA-2026-0133-0279",
+   "url": "https://www.regulations.gov/comment/ETA-2026-0133-0279",
+   "ai": "NEITHER",
+   "aiWhy": "General anti-immigration views; does not address the proposal.",
+   "human": null
+  },
+  {
+   "rule": "2026-23370",
+   "comment": "ETA-2026-0133-0128",
+   "url": "https://www.regulations.gov/comment/ETA-2026-0133-0128",
+   "ai": "NEITHER",
+   "aiWhy": "Reports questionable filings; states no position on the proposal.",
+   "human": null
+  },
+  {
+   "rule": "2026-23370",
+   "comment": "ETA-2026-0133-0238",
+   "url": "https://www.regulations.gov/comment/ETA-2026-0133-0238",
+   "ai": "NEITHER",
+   "aiWhy": "Calls for H1B quotas and zero net immigration; does not address the proposal.",
+   "human": null
+  },
+  {
+   "rule": "2026-23370",
+   "comment": "ETA-2026-0133-0325",
+   "url": "https://www.regulations.gov/comment/ETA-2026-0133-0325",
+   "ai": "ADOPT",
+   "aiWhy": "Strongly supports the rule and urges retaining and strengthening it.",
+   "human": null
+  },
+  {
+   "rule": "2026-23370",
+   "comment": "ETA-2026-0133-0422",
+   "url": "https://www.regulations.gov/comment/ETA-2026-0133-0422",
+   "ai": "ADOPT",
+   "aiWhy": "Says the rule is long overdue and supports stricter recruitment expectations.",
+   "human": null
+  },
+  {
+   "rule": "2026-23370",
+   "comment": "ETA-2026-0133-0297",
+   "url": "https://www.regulations.gov/comment/ETA-2026-0133-0297",
+   "ai": "ADOPT",
+   "aiWhy": "Supports the validation checks in the proposal.",
+   "human": null
+  },
+  {
+   "rule": "2026-23370",
+   "comment": "ETA-2026-0133-0343",
+   "url": "https://www.regulations.gov/comment/ETA-2026-0133-0343",
+   "ai": "CHANGE_OR_WITHDRAW",
+   "aiWhy": "Says proposal makes no sense; opposes it",
+   "human": null
+  },
+  {
+   "rule": "2026-23370",
+   "comment": "ETA-2026-0133-0498",
+   "url": "https://www.regulations.gov/comment/ETA-2026-0133-0498",
+   "ai": "CHANGE_OR_WITHDRAW",
+   "aiWhy": "Opposes rule and urges withdrawal",
+   "human": null
+  },
+  {
+   "rule": "2026-23370",
+   "comment": "ETA-2026-0133-0149",
+   "url": "https://www.regulations.gov/comment/ETA-2026-0133-0149",
+   "ai": "NEITHER",
+   "aiWhy": "General anti-visa view; doesn't address the PERM proposal specifically",
+   "human": null
+  },
+  {
+   "rule": "2026-23370",
+   "comment": "ETA-2026-0133-0203",
+   "url": "https://www.regulations.gov/comment/ETA-2026-0133-0203",
+   "ai": "NEITHER",
+   "aiWhy": "Complains about H-1B staff augmentation; no position on proposal",
+   "human": null
+  },
+  {
+   "rule": "2026-23370",
+   "comment": "ETA-2026-0133-0092",
+   "url": "https://www.regulations.gov/comment/ETA-2026-0133-0092",
+   "ai": "CHANGE_OR_WITHDRAW",
+   "aiWhy": "Argues transition period is arbitrary; asks for better transition",
+   "human": null
+  },
+  {
+   "rule": "2026-23370",
+   "comment": "ETA-2026-0133-0220",
+   "url": "https://www.regulations.gov/comment/ETA-2026-0133-0220",
+   "ai": "ADOPT",
+   "aiWhy": "Supports proposal as protecting U.S. citizens' jobs",
+   "human": null
+  },
+  {
+   "rule": "2026-23370",
+   "comment": "ETA-2026-0133-0492",
+   "url": "https://www.regulations.gov/comment/ETA-2026-0133-0492",
+   "ai": "ADOPT",
+   "aiWhy": "Supports rule, urges finalizing with strong safeguards",
+   "human": null
+  },
+  {
+   "rule": "2026-23370",
+   "comment": "ETA-2026-0133-0573",
+   "url": "https://www.regulations.gov/comment/ETA-2026-0133-0573",
+   "ai": "CHANGE_OR_WITHDRAW",
+   "aiWhy": "Criticizes proposal for denying companies long-term foreign talent",
+   "human": null
+  },
+  {
+   "rule": "2026-23370",
+   "comment": "ETA-2026-0133-0591",
+   "url": "https://www.regulations.gov/comment/ETA-2026-0133-0591",
+   "ai": "CHANGE_OR_WITHDRAW",
+   "aiWhy": "Explicitly opposes the rule",
+   "human": null
+  },
+  {
+   "rule": "2026-23370",
+   "comment": "ETA-2026-0133-0621",
+   "url": "https://www.regulations.gov/comment/ETA-2026-0133-0621",
+   "ai": "NEITHER",
+   "aiWhy": "See attached; no content",
+   "human": null
+  },
+  {
+   "rule": "2026-23370",
+   "comment": "ETA-2026-0133-0693",
+   "url": "https://www.regulations.gov/comment/ETA-2026-0133-0693",
+   "ai": "CHANGE_OR_WITHDRAW",
+   "aiWhy": "Explicitly demands withdrawal and opposes Schedule A elimination, layoff bar, and recruitment changes.",
+   "human": null
+  },
+  {
+   "rule": "2026-23370",
+   "comment": "ETA-2026-0133-0565",
+   "url": "https://www.regulations.gov/comment/ETA-2026-0133-0565",
+   "ai": "CHANGE_OR_WITHDRAW",
+   "aiWhy": "Explicitly opposes the rule and criticizes layoff and paperwork provisions.",
+   "human": null
+  },
+  {
+   "rule": "2026-23370",
+   "comment": "ETA-2026-0133-0599",
+   "url": "https://www.regulations.gov/comment/ETA-2026-0133-0599",
+   "ai": "CHANGE_OR_WITHDRAW",
+   "aiWhy": "Opposes two-year filing bar and asks to drop it and revise transition period.",
+   "human": null
+  },
+  {
+   "rule": "2026-23370",
+   "comment": "ETA-2026-0133-0654",
+   "url": "https://www.regulations.gov/comment/ETA-2026-0133-0654",
+   "ai": "ADOPT",
+   "aiWhy": "Wants PERM abolished over fraud and abuse, going further in the proposal's restrictive direction.",
+   "human": null
+  },
+  {
+   "rule": "2026-23370",
+   "comment": "ETA-2026-0133-0696",
+   "url": "https://www.regulations.gov/comment/ETA-2026-0133-0696",
+   "ai": "CHANGE_OR_WITHDRAW",
+   "aiWhy": "Expressly opposes the rule and asks the Department to withdraw it.",
+   "human": null
+  },
+  {
+   "rule": "2026-23370",
+   "comment": "ETA-2026-0133-0572",
+   "url": "https://www.regulations.gov/comment/ETA-2026-0133-0572",
+   "ai": "ADOPT",
+   "aiWhy": "Criticizes employers' sham recruitment and urges less reliance on foreign labor, supporting stronger PERM rules.",
+   "human": null
+  },
+  {
+   "rule": "2026-23370",
+   "comment": "ETA-2026-0133-0613",
+   "url": "https://www.regulations.gov/comment/ETA-2026-0133-0613",
+   "ai": "ADOPT",
+   "aiWhy": "Explicitly asks agency to approve the rule and re-examine prior approvals, going further.",
+   "human": null
+  },
+  {
+   "rule": "2026-23370",
+   "comment": "ETA-2026-0133-0652",
+   "url": "https://www.regulations.gov/comment/ETA-2026-0133-0652",
+   "ai": "ADOPT",
+   "aiWhy": "Expressly supports strengthening the labor market test, with no request to weaken.",
+   "human": null
+  },
+  {
+   "rule": "2026-23370",
+   "comment": "ETA-2026-0133-0698",
+   "url": "https://www.regulations.gov/comment/ETA-2026-0133-0698",
+   "ai": "CHANGE_OR_WITHDRAW",
+   "aiWhy": "Asks final rule to add transition protections for previously approved and pending filings.",
+   "human": null
+  },
+  {
+   "rule": "2026-23370",
+   "comment": "ETA-2026-0133-0738",
+   "url": "https://www.regulations.gov/comment/ETA-2026-0133-0738",
+   "ai": "CHANGE_OR_WITHDRAW",
+   "aiWhy": "Opposes removing nurses from Schedule A, asks to keep them exempt.",
+   "human": null
+  },
+  {
+   "rule": "2026-23370",
+   "comment": "ETA-2026-0133-0766",
+   "url": "https://www.regulations.gov/comment/ETA-2026-0133-0766",
+   "ai": "ADOPT",
+   "aiWhy": "Strongly supports the rule and suggests additional taxes, going further.",
+   "human": null
+  },
+  {
+   "rule": "2026-23370",
+   "comment": "ETA-2026-0133-1047",
+   "url": "https://www.regulations.gov/comment/ETA-2026-0133-1047",
+   "ai": "CHANGE_OR_WITHDRAW",
+   "aiWhy": "Asks to reconsider the 90-day ad and two-year layoff provisions.",
+   "human": null
+  },
+  {
+   "rule": "2026-23370",
+   "comment": "ETA-2026-0133-0923",
+   "url": "https://www.regulations.gov/comment/ETA-2026-0133-0923",
+   "ai": "CHANGE_OR_WITHDRAW",
+   "aiWhy": "Asks the agency to reconsider the move due to harm to nurses.",
+   "human": null
+  },
+  {
+   "rule": "2026-23370",
+   "comment": "ETA-2026-0133-0988",
+   "url": "https://www.regulations.gov/comment/ETA-2026-0133-0988",
+   "ai": "CHANGE_OR_WITHDRAW",
+   "aiWhy": "Asks to withdraw or revise five provisions, citing APA grounds.",
+   "human": null
+  },
+  {
+   "rule": "2026-23370",
+   "comment": "ETA-2026-0133-1033",
+   "url": "https://www.regulations.gov/comment/ETA-2026-0133-1033",
+   "ai": "CHANGE_OR_WITHDRAW",
+   "aiWhy": "Opposes the layoff bar, 90-day recruitment, Schedule A elimination, and continuing obligations.",
+   "human": null
+  },
+  {
+   "rule": "2026-23370",
+   "comment": "ETA-2026-0133-1074",
+   "url": "https://www.regulations.gov/comment/ETA-2026-0133-1074",
+   "ai": "ADOPT",
+   "aiWhy": "Complains about H1B layoff favoritism and wants fewer PERM spots, favoring tighter restrictions.",
+   "human": null
+  },
+  {
+   "rule": "2026-23370",
+   "comment": "ETA-2026-0133-1125",
+   "url": "https://www.regulations.gov/comment/ETA-2026-0133-1125",
+   "ai": "CHANGE_OR_WITHDRAW",
+   "aiWhy": "Strongly opposes the rule and urges withdrawal.",
+   "human": null
+  },
+  {
+   "rule": "2026-23370",
+   "comment": "ETA-2026-0133-1086",
+   "url": "https://www.regulations.gov/comment/ETA-2026-0133-1086",
+   "ai": "CHANGE_OR_WITHDRAW",
+   "aiWhy": "Opposes the layoff lookback and recruitment changes as harmful.",
+   "human": null
+  },
+  {
+   "rule": "2026-23370",
+   "comment": "ETA-2026-0133-1136",
+   "url": "https://www.regulations.gov/comment/ETA-2026-0133-1136",
+   "ai": "CHANGE_OR_WITHDRAW",
+   "aiWhy": "Asks to revise the 90-day ad mandate.",
+   "human": null
+  },
+  {
+   "rule": "2026-23370",
+   "comment": "ETA-2026-0133-1110",
+   "url": "https://www.regulations.gov/comment/ETA-2026-0133-1110",
+   "ai": "CHANGE_OR_WITHDRAW",
+   "aiWhy": "Asks not to discard prior compliant recruitment; seeks transition changes.",
+   "human": null
+  },
+  {
+   "rule": "2026-18631",
+   "comment": "USCIS-2026-0364-0127",
+   "url": "https://www.regulations.gov/comment/USCIS-2026-0364-0127",
+   "ai": "ADOPT",
+   "aiWhy": "Strongly supports eliminating the grace period.",
+   "human": null
+  },
+  {
+   "rule": "2026-18631",
+   "comment": "USCIS-2026-0364-0128",
+   "url": "https://www.regulations.gov/comment/USCIS-2026-0364-0128",
+   "ai": "CHANGE_OR_WITHDRAW",
+   "aiWhy": "Opposes elimination, citing hardship to workers and employers.",
+   "human": null
+  },
+  {
+   "rule": "2026-18631",
+   "comment": "USCIS-2026-0364-0265",
+   "url": "https://www.regulations.gov/comment/USCIS-2026-0364-0265",
+   "ai": "CHANGE_OR_WITHDRAW",
+   "aiWhy": "Opposes removal; argues reliance interests are inadequately considered.",
+   "human": null
+  },
+  {
+   "rule": "2026-18631",
+   "comment": "USCIS-2026-0364-0208",
+   "url": "https://www.regulations.gov/comment/USCIS-2026-0364-0208",
+   "ai": "CHANGE_OR_WITHDRAW",
+   "aiWhy": "Urges DHS to withdraw the rule as arbitrary.",
+   "human": null
+  },
+  {
+   "rule": "2026-18631",
+   "comment": "USCIS-2026-0364-0390",
+   "url": "https://www.regulations.gov/comment/USCIS-2026-0364-0390",
+   "ai": "NEITHER",
+   "aiWhy": "Asks a question about departure timing; states no position.",
+   "human": null
+  },
+  {
+   "rule": "2026-18631",
+   "comment": "USCIS-2026-0364-0463",
+   "url": "https://www.regulations.gov/comment/USCIS-2026-0364-0463",
+   "ai": "CHANGE_OR_WITHDRAW",
+   "aiWhy": "Strongly opposes eliminating the grace period due to hardship.",
+   "human": null
+  },
+  {
+   "rule": "2026-18631",
+   "comment": "USCIS-2026-0364-0339",
+   "url": "https://www.regulations.gov/comment/USCIS-2026-0364-0339",
+   "ai": "ADOPT",
+   "aiWhy": "Calls the rule a good first step; supports no grace period.",
+   "human": null
+  },
+  {
+   "rule": "2026-18631",
+   "comment": "USCIS-2026-0364-0105",
+   "url": "https://www.regulations.gov/comment/USCIS-2026-0364-0105",
+   "ai": "ADOPT",
+   "aiWhy": "Supports eliminating the grace period and wants further restrictions.",
+   "human": null
+  },
+  {
+   "rule": "2026-18631",
+   "comment": "USCIS-2026-0364-0518",
+   "url": "https://www.regulations.gov/comment/USCIS-2026-0364-0518",
+   "ai": "CHANGE_OR_WITHDRAW",
+   "aiWhy": "Opposes the rule, citing worker coercion and undermined portability.",
+   "human": null
+  },
+  {
+   "rule": "2026-18631",
+   "comment": "USCIS-2026-0364-0117",
+   "url": "https://www.regulations.gov/comment/USCIS-2026-0364-0117",
+   "ai": "CHANGE_OR_WITHDRAW",
+   "aiWhy": "Opposes rule; workers need 60 days after layoffs.",
+   "human": null
+  },
+  {
+   "rule": "2026-18631",
+   "comment": "USCIS-2026-0364-1602",
+   "url": "https://www.regulations.gov/comment/USCIS-2026-0364-1602",
+   "ai": "CHANGE_OR_WITHDRAW",
+   "aiWhy": "Strongly opposes eliminating the 60-day grace period.",
+   "human": null
+  },
+  {
+   "rule": "2026-18631",
+   "comment": "USCIS-2026-0364-1668",
+   "url": "https://www.regulations.gov/comment/USCIS-2026-0364-1668",
+   "ai": "NEITHER",
+   "aiWhy": "'Yes please' has no clear referent or stated position.",
+   "human": null
+  },
+  {
+   "rule": "2026-18631",
+   "comment": "USCIS-2026-0364-1740",
+   "url": "https://www.regulations.gov/comment/USCIS-2026-0364-1740",
+   "ai": "CHANGE_OR_WITHDRAW",
+   "aiWhy": "Urges retaining the grace period.",
+   "human": null
+  },
+  {
+   "rule": "2026-18631",
+   "comment": "USCIS-2026-0364-1792",
+   "url": "https://www.regulations.gov/comment/USCIS-2026-0364-1792",
+   "ai": "ADOPT",
+   "aiWhy": "Says they like the proposal.",
+   "human": null
+  },
+  {
+   "rule": "2026-18631",
+   "comment": "USCIS-2026-0364-1880",
+   "url": "https://www.regulations.gov/comment/USCIS-2026-0364-1880",
+   "ai": "CHANGE_OR_WITHDRAW",
+   "aiWhy": "Respectfully opposes eliminating the grace period.",
+   "human": null
+  },
+  {
+   "rule": "2026-18631",
+   "comment": "USCIS-2026-0364-1979",
+   "url": "https://www.regulations.gov/comment/USCIS-2026-0364-1979",
+   "ai": "CHANGE_OR_WITHDRAW",
+   "aiWhy": "Objects that removing the grace period would harm families.",
+   "human": null
+  },
+  {
+   "rule": "2026-18631",
+   "comment": "USCIS-2026-0364-2071",
+   "url": "https://www.regulations.gov/comment/USCIS-2026-0364-2071",
+   "ai": "CHANGE_OR_WITHDRAW",
+   "aiWhy": "Opposes eliminating the grace period for H-1B workers and dependents.",
+   "human": null
+  },
+  {
+   "rule": "2026-18631",
+   "comment": "USCIS-2026-0364-2140",
+   "url": "https://www.regulations.gov/comment/USCIS-2026-0364-2140",
+   "ai": "CHANGE_OR_WITHDRAW",
+   "aiWhy": "Asks DHS not to eliminate the grace period.",
+   "human": null
+  },
+  {
+   "rule": "2026-18631",
+   "comment": "USCIS-2026-0364-2218",
+   "url": "https://www.regulations.gov/comment/USCIS-2026-0364-2218",
+   "ai": "CHANGE_OR_WITHDRAW",
+   "aiWhy": "Strongly opposes and urges withdrawal or revision.",
+   "human": null
+  },
+  {
+   "rule": "2026-18631",
+   "comment": "USCIS-2026-0364-2295",
+   "url": "https://www.regulations.gov/comment/USCIS-2026-0364-2295",
+   "ai": "CHANGE_OR_WITHDRAW",
+   "aiWhy": "Objects to eliminating the grace period.",
+   "human": null
+  },
+  {
+   "rule": "2026-18631",
+   "comment": "USCIS-2026-0364-34171",
+   "url": "https://www.regulations.gov/comment/USCIS-2026-0364-34171",
+   "ai": "CHANGE_OR_WITHDRAW",
+   "aiWhy": "Opposes elimination; urges withdrawal and keeping grace period",
+   "human": null
+  },
+  {
+   "rule": "2026-18631",
+   "comment": "USCIS-2026-0364-34227",
+   "url": "https://www.regulations.gov/comment/USCIS-2026-0364-34227",
+   "ai": "CHANGE_OR_WITHDRAW",
+   "aiWhy": "Asks agency not to eliminate grace period",
+   "human": null
+  },
+  {
+   "rule": "2026-18631",
+   "comment": "USCIS-2026-0364-33796",
+   "url": "https://www.regulations.gov/comment/USCIS-2026-0364-33796",
+   "ai": "CHANGE_OR_WITHDRAW",
+   "aiWhy": "Explicitly opposes removing the 60-day grace period",
+   "human": null
+  },
+  {
+   "rule": "2026-18631",
+   "comment": "USCIS-2026-0364-33870",
+   "url": "https://www.regulations.gov/comment/USCIS-2026-0364-33870",
+   "ai": "CHANGE_OR_WITHDRAW",
+   "aiWhy": "Opposes the rule",
+   "human": null
+  },
+  {
+   "rule": "2026-18631",
+   "comment": "USCIS-2026-0364-32802",
+   "url": "https://www.regulations.gov/comment/USCIS-2026-0364-32802",
+   "ai": "CHANGE_OR_WITHDRAW",
+   "aiWhy": "Strongly opposes eliminating the grace period",
+   "human": null
+  },
+  {
+   "rule": "2026-18631",
+   "comment": "USCIS-2026-0364-32884",
+   "url": "https://www.regulations.gov/comment/USCIS-2026-0364-32884",
+   "ai": "CHANGE_OR_WITHDRAW",
+   "aiWhy": "Says 'Oppose' to the proposal",
+   "human": null
+  },
+  {
+   "rule": "2026-18631",
+   "comment": "USCIS-2026-0364-32951",
+   "url": "https://www.regulations.gov/comment/USCIS-2026-0364-32951",
+   "ai": "CHANGE_OR_WITHDRAW",
+   "aiWhy": "Opposes and urges withdrawal of proposal",
+   "human": null
+  },
+  {
+   "rule": "2026-18631",
+   "comment": "USCIS-2026-0364-33035",
+   "url": "https://www.regulations.gov/comment/USCIS-2026-0364-33035",
+   "ai": "CHANGE_OR_WITHDRAW",
+   "aiWhy": "Asks to preserve the grace period",
+   "human": null
+  },
+  {
+   "rule": "2026-18631",
+   "comment": "USCIS-2026-0364-33109",
+   "url": "https://www.regulations.gov/comment/USCIS-2026-0364-33109",
+   "ai": "CHANGE_OR_WITHDRAW",
+   "aiWhy": "Urges agency not to eliminate grace period",
+   "human": null
+  },
+  {
+   "rule": "2026-18631",
+   "comment": "USCIS-2026-0364-33188",
+   "url": "https://www.regulations.gov/comment/USCIS-2026-0364-33188",
+   "ai": "ADOPT",
+   "aiWhy": "Supports eliminating the grace period",
+   "human": null
+  },
+  {
+   "rule": "2026-18631",
+   "comment": "USCIS-2026-0364-29276",
+   "url": "https://www.regulations.gov/comment/USCIS-2026-0364-29276",
+   "ai": "CHANGE_OR_WITHDRAW",
+   "aiWhy": "Opposes eliminating grace period; says it must be preserved",
+   "human": null
+  },
+  {
+   "rule": "2026-18631",
+   "comment": "USCIS-2026-0364-29415",
+   "url": "https://www.regulations.gov/comment/USCIS-2026-0364-29415",
+   "ai": "CHANGE_OR_WITHDRAW",
+   "aiWhy": "Criticizes removal of grace period, describing harms to families",
+   "human": null
+  },
+  {
+   "rule": "2026-18631",
+   "comment": "USCIS-2026-0364-29475",
+   "url": "https://www.regulations.gov/comment/USCIS-2026-0364-29475",
+   "ai": "CHANGE_OR_WITHDRAW",
+   "aiWhy": "Strongly opposes and urges DHS to withdraw proposal",
+   "human": null
+  },
+  {
+   "rule": "2026-18631",
+   "comment": "USCIS-2026-0364-29534",
+   "url": "https://www.regulations.gov/comment/USCIS-2026-0364-29534",
+   "ai": "CHANGE_OR_WITHDRAW",
+   "aiWhy": "Strongly opposes eliminating the 60-day grace period",
+   "human": null
+  },
+  {
+   "rule": "2026-18631",
+   "comment": "USCIS-2026-0364-29611",
+   "url": "https://www.regulations.gov/comment/USCIS-2026-0364-29611",
+   "ai": "CHANGE_OR_WITHDRAW",
+   "aiWhy": "Urges DHS to maintain the 60-day grace period",
+   "human": null
+  },
+  {
+   "rule": "2026-18631",
+   "comment": "USCIS-2026-0364-29694",
+   "url": "https://www.regulations.gov/comment/USCIS-2026-0364-29694",
+   "ai": "CHANGE_OR_WITHDRAW",
+   "aiWhy": "Strongly opposes; urges withdrawal and preserving the grace period",
+   "human": null
+  },
+  {
+   "rule": "2026-18631",
+   "comment": "USCIS-2026-0364-29762",
+   "url": "https://www.regulations.gov/comment/USCIS-2026-0364-29762",
+   "ai": "CHANGE_OR_WITHDRAW",
+   "aiWhy": "Asks that the grace period not be eliminated",
+   "human": null
+  },
+  {
+   "rule": "2026-18631",
+   "comment": "USCIS-2026-0364-29846",
+   "url": "https://www.regulations.gov/comment/USCIS-2026-0364-29846",
+   "ai": "NEITHER",
+   "aiWhy": "Only says see attached files; no stated position",
+   "human": null
+  },
+  {
+   "rule": "2026-18631",
+   "comment": "USCIS-2026-0364-29908",
+   "url": "https://www.regulations.gov/comment/USCIS-2026-0364-29908",
+   "ai": "CHANGE_OR_WITHDRAW",
+   "aiWhy": "Strongly opposes eliminating the 60-day grace period",
+   "human": null
+  },
+  {
+   "rule": "2026-18631",
+   "comment": "USCIS-2026-0364-29966",
+   "url": "https://www.regulations.gov/comment/USCIS-2026-0364-29966",
+   "ai": "CHANGE_OR_WITHDRAW",
+   "aiWhy": "Asks to continue current 60-day grace period",
+   "human": null
+  }
+ ]
+}

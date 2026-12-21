@@ -17,7 +17,8 @@
   },
   "description": "Rule Watch: new federal rules from the Federal Register, each tied to the Jira work that answers it (Atlassian Forge app).",
   "scripts": {
-    "test": "node --test \"test/*.test.js\""
+    "test": "node --test \"test/*.test.js\"",
+    "eval": "node scripts/eval.js"
   },
   "overrides": {
     "@atlaskit/tmp-editor-statsig": "296.0.0"

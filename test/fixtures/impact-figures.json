@@ -1,0 +1,23 @@
+{
+ "about": "Who-it-affects readings stored on the development site on 2026-12-20, as returned by explain-rule. 'kept' are figures quoted from the AI reading and found word for word in the rule text; 'dropped' are figures the AI gave that could not be found and were removed (from the reading's method note).",
+ "rules": [
+  {
+   "rule": "2026-23370",
+   "title": "PERM labor market test (proposed)",
+   "chars": "29,946 of 716,198",
+   "groups": 5,
+   "kept": 3,
+   "dropped": 1,
+   "overall": "MODERATE"
+  },
+  {
+   "rule": "2026-18631",
+   "title": "Eliminating the 60-day grace period (proposed)",
+   "chars": "30,000 of 160,583",
+   "groups": 4,
+   "kept": 2,
+   "dropped": 1,
+   "overall": "SEVERE"
+  }
+ ]
+}
