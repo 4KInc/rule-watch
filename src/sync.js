@@ -104,6 +104,7 @@ export async function syncAll() {
   let auto = { created: [] };
   // Loaded here so the fetch-and-shape code stays importable in plain Node tests.
   try { const { autoCreate } = await import('./auto.js'); auto = await autoCreate(settings, rules); } catch (e) { console.warn(`auto-create failed: ${e.message}`); }
+  try { const { postChangedFindings } = await import('./findings.js'); await postChangedFindings(); } catch (e) { console.warn(`change notes failed: ${e.message}`); }
   const graphResult = await ingest(rules);
   console.log('sync', JSON.stringify({ rules: rules.length, autoCreated: auto.created.length, ...graphResult }));
   return { at, rules: rules.length, graph: graphResult, autoCreated: auto.created };

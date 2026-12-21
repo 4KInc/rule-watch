@@ -21,7 +21,13 @@ export async function runCongress(ruleId) {
   await healthOk('govinfo');
   const body = await res.json();
   const record = { checkedAt: new Date().toISOString(), query, resolutions: resolutionsFor(rule, body.results) };
+  const before = await kvs.get(`congress:${ruleId}`);
   await kvs.set(`congress:${ruleId}`, record);
+  // A new resolution, or one that moved, updates the rule's work items and tells the owner.
+  const sig = (r) => JSON.stringify((r?.resolutions || []).map((x) => [x.label, x.stage?.label]));
+  if (sig(before) !== sig(record)) {
+    try { const { postFindingsFor } = await import('./findings.js'); await postFindingsFor(ruleId); } catch (e) { console.warn(`congress findings: ${e.message}`); }
+  }
   return record;
 }
 

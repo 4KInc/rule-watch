@@ -158,3 +158,22 @@ export async function upsertAppComment(issueKey, prev, body) {
   }
   return { id, internal: true };
 }
+
+// The assignee's account id, read as the app so background jobs can use it.
+export async function assigneeIdOf(issueKey) {
+  const res = await api.asApp().requestJira(route`/rest/api/3/issue/${issueKey}?fields=assignee`);
+  if (!res.ok) return null;
+  return (await res.json()).fields?.assignee?.accountId || null;
+}
+
+// A short internal comment that mentions the owner, so Jira notifies them of a change.
+export async function addMentionComment(issueKey, accountId, lines, ruleTitle) {
+  const body = { type: 'doc', version: 1, content: [
+    { type: 'paragraph', content: [{ type: 'mention', attrs: { id: accountId } }, { type: 'text', text: ` Rule Watch: something changed on ${ruleTitle}.` }] },
+    { type: 'bulletList', content: lines.map((l) => ({ type: 'listItem', content: [{ type: 'paragraph', content: [{ type: 'text', text: l }] }] })) },
+    { type: 'paragraph', content: [{ type: 'text', text: 'The Key findings note on this work item is updated.', marks: [{ type: 'em' }] }] },
+  ] };
+  await ok(await api.asApp().requestJira(route`/rest/api/3/issue/${issueKey}/comment`, {
+    method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ body, properties: INTERNAL }),
+  }), 'Mention the owner');
+}

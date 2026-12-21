@@ -33,8 +33,9 @@ function impactSection(impact) {
   return out;
 }
 
-export function findingsDoc({ rule, pulse = null, impact = null, court = null, congress = null, stage = {}, today }) {
+export function findingsDoc({ rule, pulse = null, impact = null, court = null, congress = null, stage = {}, today, changes = [] }) {
   const content = [heading(FINDINGS_MARK)];
+  if (changes.length) content.push(heading('What changed'), bullets(changes.map((c) => [strong(`${c.date}: `), t(c.text)])));
   if (impact?.groups?.length) content.push(...impactSection(impact));
   if (pulse) content.push(...pulseSection({ rule, pulse, stage }));
   if (court && court.status !== 'NONE') {

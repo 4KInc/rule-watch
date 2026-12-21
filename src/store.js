@@ -102,3 +102,7 @@ export async function queuedIds(prefix) {
 // When Forge LLM's hourly limit was last hit, so the page can say readings resume next hour.
 export const markAiLimited = () => kvs.set('ai-limited-at', Date.now());
 export const aiLimitedAt = () => kvs.get('ai-limited-at');
+
+// Changes already reported on a rule's work items: { ids, log }.
+export const getNotified = (ruleId) => kvs.get(`notified:${ruleId}`);
+export const setNotified = (ruleId, record) => kvs.set(`notified:${ruleId}`, record);
