@@ -238,7 +238,7 @@ flowchart TD
     FR["Federal Register API<br/>(public, daily)"] -->|"immigration: 8 CFR, 20 CFR 655/656,<br/>22 CFR 41/42/62, proclamations"| SYNC
 
     subgraph Forge["Rule Watch on Forge"]
-        SYNC["Daily sync<br/>(scheduledTrigger)"] --> CORE["Date, status and topic logic<br/>(plain code, 104 tests)"]
+        SYNC["Daily sync<br/>(scheduledTrigger)"] --> CORE["Date, status and topic logic<br/>(plain code, 107 tests)"]
         CORE --> KVS[("Forge KVS<br/>rules, links, settings, pulses")]
         PULSE["Summary, who it affects + comment pulse job<br/>(scheduledTrigger, every 5 min)"] --> KVS
         PULSE -->|"Key findings<br/>(internal note)"| JIRA
@@ -285,7 +285,7 @@ Work items are created and read as the signed-in user, so Rule Watch only shows 
 ## Proof you can check
 
 - **Real data only.** Every rule on the page links to its Federal Register source. The screenshots above are from a live Jira site on 20 Dec 2026.
-- **`npm test`: 104 tests** run against saved Federal Register API responses:
+- **`npm test`: 107 tests** run against saved Federal Register API responses:
   - the immigration watch list, one year to 19 Dec 2026 (62 documents). The tests check the PERM comment deadline, the wage rule's effective date, the grace-period, OPT-fee and H-1B-fee topics, that the H-1B proclamation is kept while holiday proclamations are not, and that USCIS rules show as DHS, as the Federal Register files them;
   - 13 CFPB and OCC rules, Sep to Dec 2026, for the Pick agencies list, including the Regulation X case above;
   - plus the comment pulse logic: how the sample is spread over a docket, parsing the model's answers (malformed answers stay unclassified), the counts and percentages, that individuals are never named, which proposals run first, that the wage proposal links to its final rule, which comment titles count as organizations ("SUNRISE MEDICAL" does, "ASHWIN KUMAR Suresh" does not), that auto-create never opens work items in bulk, and the who-it-affects reading against the grace-period rule's real full text: severity from the fixed table, a real figure kept, a made-up figure dropped, and the order rules are read in.
