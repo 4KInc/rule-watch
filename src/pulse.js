@@ -2,6 +2,7 @@
 // Atlassian-hosted model (Forge LLM) to estimate each one's stance. Runs in the background
 // (a scheduled trigger every five minutes), never in a page request.
 import { chat } from '@forge/llm';
+import { healthOk, healthError } from './health.js';
 import {
   SAMPLE_SIZE, PAGE_SIZE, BATCH, SYSTEM_PROMPT, pagePlan, spread, stancePrompt, themesPrompt, ASC,
   replyText, parseLabels, parseThemes, summarizePulse, pulseTargets, isQuota,
@@ -21,10 +22,13 @@ async function regs(path, params = {}) {
   for (let attempt = 0; attempt < 3; attempt += 1) {
     const res = await fetch(`${REGS}${path}?${q}`);
     if (res.status === 429) { await new Promise((r) => setTimeout(r, 3000 * (attempt + 1))); continue; }
-    if (!res.ok) throw new Error(`Regulations.gov ${path}: ${res.status}`);
+    if (!res.ok) { const e = new Error(`Regulations.gov ${path}: ${res.status}`); await healthError('regulations', e); throw e; }
+    await healthOk('regulations');
     return res.json();
   }
-  throw new Error('Regulations.gov rate limit reached (429); waiting for the next hour');
+  const limit = new Error('Regulations.gov rate limit reached (429); waiting for the next hour');
+  await healthError('regulations', limit, { limited: true });
+  throw limit;
 }
 
 async function mapLimit(items, n, fn) {
@@ -110,7 +114,11 @@ async function scanOrganizations(rule, objectId, total) {
 }
 
 async function ask(content, maxTokens = 2500) {
-  const res = await chat({ model: MODEL, temperature: 0, max_completion_tokens: maxTokens, messages: [{ role: 'system', content: SYSTEM_PROMPT }, { role: 'user', content }] });
+  let res;
+  try {
+    res = await chat({ model: MODEL, temperature: 0, max_completion_tokens: maxTokens, messages: [{ role: 'system', content: SYSTEM_PROMPT }, { role: 'user', content }] });
+  } catch (e) { await healthError('llm', e, { limited: isQuota(e) }); throw e; }
+  await healthOk('llm');
   return replyText(res);
 }
 

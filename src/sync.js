@@ -1,5 +1,6 @@
 // Pulls rules from the Federal Register API and sends them to Teamwork Graph.
 import { graph } from '@forge/teamwork-graph';
+import { healthOk, healthError } from './health.js';
 import {
   normalizeRule, toGraphDocument, topicsFor, isImmigrationPresidential, WATCH_LISTS, DEFAULT_WATCH_LIST, firstReadPlan,
 } from './core/rules.js';
@@ -17,7 +18,8 @@ async function query(conditions, since, extraFields = []) {
     for (const [k, v] of conditions) q.append(k, v);
     for (const f of [...FIELDS, ...extraFields]) q.append('fields[]', f);
     const res = await fetch(`${API}?${q}`);
-    if (!res.ok) throw new Error(`Federal Register API: ${res.status}`);
+    if (!res.ok) { const e = new Error(`Federal Register API: ${res.status}`); await healthError('federalregister', e, { limited: res.status === 429 }); throw e; }
+    await healthOk('federalregister');
     const body = await res.json();
     docs.push(...(body.results || []));
     if (!body.next_page_url) break;

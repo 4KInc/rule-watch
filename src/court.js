@@ -3,6 +3,7 @@
 // COURTLISTENER_TOKEN. Free accounts get 50 requests an hour and 125 a day, so one rule is
 // checked every 15 minutes with at most 3 requests.
 import { fetch } from '@forge/api';
+import { healthOk, healthError } from './health.js';
 import { kvs, WhereConditions } from '@forge/kvs';
 import { getRules, getImpact, getPulse } from './store.js';
 import { searchQuery, acceptDocket, caseStage, courtSummary, courtTargets } from './core/court.js';
@@ -18,8 +19,9 @@ const saveCourt = (ruleId, c) => kvs.set(`court:${ruleId}`, c);
 async function cl(path, params = {}) {
   const url = `${CL}${path}?${new URLSearchParams(params)}`;
   const res = await fetch(url, { headers: { Authorization: `Token ${process.env.COURTLISTENER_TOKEN}`, Accept: 'application/json' } });
-  if (res.status === 429) throw new Error('CourtListener rate limit reached (429); waiting');
-  if (!res.ok) { const e = new Error(`CourtListener ${res.status} on ${path}`); e.status = res.status; throw e; }
+  if (res.status === 429) { const e = new Error('CourtListener rate limit reached (429); waiting'); await healthError('courtlistener', e, { limited: true }); throw e; }
+  if (!res.ok) { const e = new Error(`CourtListener ${res.status} on ${path}`); e.status = res.status; if (![401, 403, 404].includes(res.status)) await healthError('courtlistener', e); throw e; }
+  await healthOk('courtlistener');
   return res.json();
 }
 

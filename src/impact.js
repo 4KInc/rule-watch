@@ -2,6 +2,7 @@
 // Atlassian-hosted model (Forge LLM) who it affects. Runs in the background (a scheduled
 // trigger every five minutes, shared with the comment pulse; two rules per run), never in a page request.
 import { chat } from '@forge/llm';
+import { healthOk, healthError } from './health.js';
 import {
   IMPACT_SYSTEM, IMPACT_VERSION, htmlToText, pickPassages, impactPrompt, parseImpact, summarizeImpact, impactTargets,
 } from './core/impact.js';
@@ -44,7 +45,9 @@ export async function runImpact(ruleId) {
         messages: [{ role: 'system', content: IMPACT_SYSTEM }, { role: 'user', content: impactPrompt(rule, passages) }],
       });
       reply = replyText(res);
+      await healthOk('llm');
     } catch (e) {
+      await healthError('llm', e, { limited: isQuota(e) });
       if (isQuota(e)) throw e; // not a refusal: try again next hour, store nothing
       console.warn(`blast radius refused for ${rule.id}: ${e.message}`);
       await saveImpact(rule.id, { v: IMPACT_VERSION, at, refused: true, reason: 'moderation' });

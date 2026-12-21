@@ -1,6 +1,7 @@
 // Disapproval resolutions from GovInfo's search API (api.data.gov key: the same key as
 // Regulations.gov, REGS_API_KEY). One final rule per run, each every three days.
 import { fetch } from '@forge/api';
+import { healthOk, healthError } from './health.js';
 import { kvs, WhereConditions } from '@forge/kvs';
 import { getRules } from './store.js';
 import { resolutionQuery, resolutionsFor, congressTargets } from './core/congress.js';
@@ -15,8 +16,9 @@ export async function runCongress(ruleId) {
     method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
     body: JSON.stringify({ query, pageSize: 25, offsetMark: '*', sorts: [{ field: 'publishdate', sortOrder: 'DESC' }] }),
   });
-  if (res.status === 429) throw new Error('GovInfo rate limit reached (429); waiting');
-  if (!res.ok) throw new Error(`GovInfo ${res.status}`);
+  if (res.status === 429) { const e = new Error('GovInfo rate limit reached (429); waiting'); await healthError('govinfo', e, { limited: true }); throw e; }
+  if (!res.ok) { const e = new Error(`GovInfo ${res.status}`); await healthError('govinfo', e); throw e; }
+  await healthOk('govinfo');
   const body = await res.json();
   const record = { checkedAt: new Date().toISOString(), query, resolutions: resolutionsFor(rule, body.results) };
   await kvs.set(`congress:${ruleId}`, record);

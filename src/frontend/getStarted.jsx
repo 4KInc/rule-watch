@@ -1,10 +1,36 @@
 import React, { useEffect, useState } from 'react';
 import {
-  Box, Button, Checkbox, Heading, Inline, Label, SectionMessage, Select, Spinner, Stack, Text, Textfield, Strong, xcss,
+  Box, Button, Checkbox, Heading, Inline, Label, Lozenge, SectionMessage, Select, Spinner, Stack, Text, Textfield, Strong, Em, xcss,
 } from '@forge/react';
 import { invoke } from '@forge/bridge';
 
 const WIDE = xcss({ width: '420px', maxWidth: '100%' });
+
+const STATE = { OK: 'success', 'RATE LIMITED': 'moved', ERROR: 'removed', 'NO KEY': 'default', 'NOT USED YET': 'default' };
+const when = (iso) => (iso ? `${iso.slice(0, 16).replace('T', ' ')} UTC` : 'never');
+
+// Whether each outside source is working, and how far the background reading has got.
+function Health({ health }) {
+  if (!health) return null;
+  const q = health.queued;
+  return (
+    <Stack space="space.100">
+      <Heading size="small">Background work</Heading>
+      <Text>{health.progress.text}</Text>
+      {(q.impact + q.pulse + q.court) > 0 && <Text size="small">Waiting in line: {q.impact} reading{q.impact === 1 ? '' : 's'}, {q.pulse} comment pulse{q.pulse === 1 ? '' : 's'}, {q.court} court check{q.court === 1 ? '' : 's'}. The job runs every five minutes.</Text>}
+      {health.sources.map((x) => (
+        <Stack key={x.key} space="space.025">
+          <Inline space="space.075" alignBlock="center" shouldWrap>
+            <Lozenge appearance={STATE[x.state] || 'default'} isBold>{x.state}</Lozenge>
+            <Text><Strong>{x.label}</Strong>: {x.use}</Text>
+          </Inline>
+          <Text size="small">Last success: {when(x.lastOk)}{x.lastError ? `. Last error ${when(x.lastError.at)}: ${x.lastError.text}` : ''}{x.note ? `. ${x.note}` : ''}</Text>
+        </Stack>
+      ))}
+      <Text size="small"><Em>Keys for Regulations.gov and GovInfo (one api.data.gov key, about 1,000 requests an hour) and CourtListener (50 an hour, 125 a day) are set once for the app by its developer, with forge variables set --encrypt. Forge LLM allows about $1 of AI an hour for a free app; readings pause when it is used up and resume the next hour.</Em></Text>
+    </Stack>
+  );
+}
 
 export function GetStarted() {
   const [data, setData] = useState(null);
@@ -80,6 +106,7 @@ export function GetStarted() {
         ? <Text size="small">Only Jira admins can change these settings.</Text>
         : <Inline space="space.100"><Button appearance="primary" onClick={save} isLoading={busy}>Save and sync</Button></Inline>}
       {msg && (msg.error ? <SectionMessage appearance="error"><Text>{msg.error}</Text></SectionMessage> : <SectionMessage appearance="success"><Text>{msg.text}</Text></SectionMessage>)}
+      <Health health={data.health} />
       <Heading size="small">Step 3: use it</Heading>
       <Text>Open <Strong>Apps → Rule Watch</Strong>. Create a work item for each rule that applies to you and assign an owner. Ask Rovo: "Which H-1B rules have a deadline in the next 90 days, and who owns them?"</Text>
     </Stack>

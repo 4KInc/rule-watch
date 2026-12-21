@@ -14,6 +14,8 @@ import { runDuePulse, requestPulse, hasRegsKey } from './pulse.js';
 import { runDueImpact, requestImpact } from './impact.js';
 import { impactLine } from './core/impact.js';
 import { sectionNotes } from './core/pending.js';
+import { SOURCES, healthRows, readingProgress } from './core/health.js';
+import { getHealth } from './health.js';
 import {
   queuedIds, aiLimitedAt, getSettings, saveSettings, getRules, getRule, getSync, getLinks, addLink, setConnectionId, getConnectionId, getPulse, getImpact,
 } from './store.js';
@@ -202,7 +204,25 @@ page.define('linkWorkItem', async ({ payload }) => {
   return { key };
 });
 // Get started tab: anyone can read; only Jira admins can change settings.
+// Source health and reading progress for Get started.
+async function healthView() {
+  const rules = await getRules();
+  const impacts = {}; const pulses = {}; const courts = {};
+  for (const r of rules) {
+    impacts[r.id] = await getImpact(r.id);
+    if (r.type === 'Proposed Rule') pulses[r.id] = await getPulse(r.id);
+    else courts[r.id] = await getCourt(r.id);
+  }
+  const keys = { regulations: hasRegsKey(), govinfo: hasRegsKey(), courtlistener: hasCourtToken() };
+  return {
+    sources: healthRows(await getHealth(SOURCES.map(([k]) => k)), { keys }),
+    progress: readingProgress(rules, { impacts, pulses, courts }),
+    queued: { impact: (await queuedIds('impactreq:')).length, pulse: (await queuedIds('pulsereq:')).length, court: (await queuedIds('courtreq:')).length },
+  };
+}
+
 const settingsView = async () => ({
+  health: await healthView(),
   settings: await getSettings(), agencyOptions: AGENCIES, pulseEnabled: hasRegsKey(), courtEnabled: hasCourtToken(), topicOptions: TOPICS.map(([name]) => name),
   watchLists: Object.fromEntries(Object.entries(WATCH_LISTS).map(([k, v]) => [k, { label: v.label, description: v.description }])), projects: await projectsForUser(),
   connected: Boolean(await getConnectionId()), sync: await getSync(), isAdmin: await isJiraAdmin(),
