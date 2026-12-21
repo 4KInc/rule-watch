@@ -13,11 +13,11 @@ Immigration firms come first. Other firms (employment, securities, banking, comp
 **Install:** [Install on your Jira site](https://developer.atlassian.com/console/install/fec4e947-5aa6-4717-a9ad-cf1c52496697?signature=AYABeLZ8bl8caC2BpyV%2BJCDwDRcAAAADAAdhd3Mta21zAEthcm46YXdzOmttczp1cy13ZXN0LTI6NzA5NTg3ODM1MjQzOmtleS83MDVlZDY3MC1mNTdjLTQxYjUtOWY5Yi1lM2YyZGNjMTQ2ZTcAuAECAQB4CxqLTo9l4lqXuFjNim1xJM%2Bp%2F3TVP9xHS2BrU5DRRucBdZRwn1xBV9D%2BEsQ7VQdJlAAAAH4wfAYJKoZIhvcNAQcGoG8wbQIBADBoBgkqhkiG9w0BBwEwHgYJYIZIAWUDBAEuMBEEDJN3RU4Gr8%2FZV25mugIBEIA7DzAZhMhPx4xXCdTJQM9ylPQJIY%2BsVdFusofC2Jk7dT5fJBBiDWZgKla%2FoCf110gPeXXIRmH%2BW7pa9OwAB2F3cy1rbXMAS2Fybjphd3M6a21zOmV1LXdlc3QtMTo3MDk1ODc4MzUyNDM6a2V5LzQ2MzBjZTZiLTAwYzMtNGRlMi04NzdiLTYyN2UyMDYwZTVjYwC4AQICAHi9bVMAkme4qVQX1fQHo6ePw3H40A7cGfz7yrmSfBWMXgEJoFHgcrQL44Ht1O06pNpUAAAAfjB8BgkqhkiG9w0BBwagbzBtAgEAMGgGCSqGSIb3DQEHATAeBglghkgBZQMEAS4wEQQMqsIP9tOKOCgnTPk3AgEQgDvvodPQsoibc2J1CQn4diKYjMgu5kL4tT7fineYLA928w7%2Fb66ZWGClhdZ9XNbIDiXxxbHRRwGMiE9bmgAHYXdzLWttcwBLYXJuOmF3czprbXM6dXMtZWFzdC0xOjcwOTU4NzgzNTI0MzprZXkvNmMxMjBiYTAtNGNkNS00OTg1LWI4MmUtNDBhMDQ5NTJjYzU3ALgBAgIAeDYASx0XCjkny4iLV6vz%2BKtEGSGT6kdt0QRpkn6D%2FlVEAXA%2FiMfbm14HqRctalLoF7oAAAB%2BMHwGCSqGSIb3DQEHBqBvMG0CAQAwaAYJKoZIhvcNAQcBMB4GCWCGSAFlAwQBLjARBAwpVMGvulJCIQqRKhMCARCAOxcIW8ubs55tMWktWVcD5tc7W8IsOv1%2F%2BaQVk99s66u8QU9Wr5%2BPR9JbtPKPxgy8NLMJTg5CIc7ZymB6AgAAAAAMAAAQAAAAAAAAAAAAAAAAAOPavfp1qEOgfbiYxpoN40z%2F%2F%2F%2F%2FAAAAAQAAAAAAAAAAAAAAAQAAADKhDiEW58%2FKJeEgd49OPMYtnQnz0oV5OL0Sv2qwgy%2Bt4vDkNUaPr956mSGJkAlbXbXbFyMlW39TBy%2B2JPeYuQHk4w4%3D&product=jira)
 **Video:** TODO YouTube link · **Category:** Apps for Business Teams (Codegeist 2026)
 
-![The top of the Rule Watch page: "5 rules need you", most urgent first. The EB-5 fee rule is 20 days past its effective date with its work item still open (OVERDUE, High); the rule ending duration of status was vacated by a federal court (Severe); the PERM proposal has 30 days of comments left and no owner; the wage rule and the premium processing proposal need a work item, each with a Create work item button](docs/images/rules-page.png)
+![The top of the Rule Watch page on the dev site: "4 rules need you", most urgent first. The EB-5 fee rule is 21 days past its effective date with its work item CLSD-23 still open (OVERDUE, High); the rule ending duration of status was vacated by a federal court on 2026-11-16 (VACATED BY COURT, Severe), with the case named; the PERM proposal has 29 days of comments left and CLSD-22 has no assignee; the wage rule takes effect in 50 days and has no work item, with a Create work item button](docs/images/rules-page.png)
 
 Below it, every rule in one table, with filter buttons (All, Needs you, Open for comment, In court or Congress, Final rules). Click a rule to open everything Rule Watch knows about it.
 
-![The rules table: each rule with its one-line AI summary and topics, who it affects (severity, main group, lawsuit risk, court), key date, status and work item. The duration-of-status rule shows Severe, In court: Vacated, and a Congress moving to overturn tag](docs/images/rules-table.png)
+![The rules table filtered to Needs you: each rule with its one-line AI summary and topics, who it affects (severity, main group, lawsuit risk, court), key date, status and work item. The duration-of-status rule shows Severe, In court: Vacated, VACATED BY COURT and a Congress moving to overturn tag; the PERM proposal and the wage rule show 55% of comments oppose](docs/images/rules-table.png)
 
 ## At a glance
 
@@ -42,6 +42,8 @@ Below it, every rule in one table, with filter buttons (All, Needs you, Open for
 | **Who decides the status** | Plain code, from the rule's published dates and the linked work item. AI explains; it never sets a date or a status |
 | **Who owns a rule** | The assignee of its Jira work item, and nobody else. No work item or no assignee means **NEEDS OWNER** |
 | **Where it runs** | Entirely on Atlassian (Forge). No server of ours. Outside calls go only to two public government APIs, the Federal Register and Regulations.gov, to CourtListener for public court dockets, and to govinfo.gov for each rule's official PDF and its disapproval-resolution search; the summaries, who-it-affects reading and comment labels come from an Atlassian-hosted model (Forge LLM) |
+
+![The duration-of-status rule's dialog: VACATED BY COURT with the case named, then its timeline in order: published 2026-07-17, lawsuit filed 2026-08-18, S.J.Res. 213 and H.J.Res. 215 introduced 2026-09-14, effective 2026-09-15, S.J.Res. 213 placed on the calendar 2026-09-17, vacated by court 2026-11-16, and today. Events from court dockets or Congress records carry an asterisk: automatic match, check the source](docs/images/timeline.png)
 
 ## The problem
 
@@ -90,7 +92,7 @@ Take the PERM proposal from the page above, published by the Department of Labor
 6. **Owned.** One click on **Create work item** made CLSD-22 (with auto-create on, a new rule gets its work item at the next daily sync), due 2027-01-19, labelled `rw-perm-green-card` and `rw-wages`, with the summary and source in the description. Once an attorney is assigned, the owner column shows them; within 30 days of the deadline an open item turns **AT RISK**, and resolving it turns the rule **DONE**.
 7. **Visible where people work.** Rule Watch adds the comment findings to the work item as an internal note (see *Key findings on the work item* below), and the work item shows the rule in its own panel:
 
-   ![CLSD-22, the PERM proposal: the rule's official PDF attached, and the Federal rule panel below it with NEEDS OWNER, comments close 2027-01-19, and three tabs (Who it affects, Public comments (1,146), Courts and Congress), open on the three-sentence AI summary](docs/images/work-item-panel.png)
+   ![CLSD-22, the PERM proposal: the rule's official PDF attached, and the Federal rule panel below it with NEEDS OWNER, comments close 2027-01-19, the rule's timeline (proposed 2026-11-17, today, comments close 2027-01-19) and three tabs (Who it affects, Public comments (1,146), Courts and Congress), open on the AI summary](docs/images/work-item-panel.png)
 
 8. **Askable.** The *Regulatory Change Analyst* Rovo agent, and any MCP client, answer "Which H-1B rules have a deadline in the next 90 days, and who owns them?" from the same data, with the same statuses, topics and owners as the page.
 
@@ -129,7 +131,7 @@ Archived work items are ignored, so archiving a work item puts the rule back to 
 
 A firm's first question about a new rule is what it does, who it affects, and how much. Rules run to dozens of pages, so the same reading also writes a short plain-English summary (up to 3 sentences: what the rule does and what changes in practice; no dates, which Rule Watch shows from the Federal Register itself). The summary's first sentence shows under each rule on the Rules page, so the list can be read at a glance. Rule Watch reads each rule's full text from the Federal Register (most of these rules include the agency's own impact analysis, with population counts and cost tables) and lists up to five affected groups, most affected first.
 
-![The PERM proposal's detail dialog, Who it affects tab: the three-sentence AI summary, then each affected group with its severity from the fixed table, what changes for them, and a figure quoted from the rule (26,277 employers file PERM a year; 1,417 use Schedule A; nearly 60% of PERM applications are for people in H-1B status)](docs/images/summary-who-it-affects.png)
+![The PERM proposal's detail dialog: NEEDS OWNER, CLSD-22 with Assign to me and a person picker, the timeline, then the Who it affects tab: the three-sentence AI summary and each affected group with its severity from the fixed table, what changes for them, and a figure quoted from the rule (approximately 26,277 unique employers file PERM applications a year)](docs/images/summary-who-it-affects.png)
 
 | | Where it comes from | Fact or AI |
 |---|---|---|
@@ -178,7 +180,7 @@ Each case gets a stage from its docket entries' own text, by fixed rules, not AI
 
 On the dev site, the July 2026 rule ending duration of status for F, J and I visa holders shows **VACATED BY COURT**: *Presidents' Alliance on Higher Education and Immigration v. DHS*, D. Mass., No. 1:26-cv-13799, docket entry 73 on 2026-11-16 (summary judgment granted).
 
-![The duration-of-status rule's Courts and Congress tab: VACATED BY COURT, the CourtListener case Presidents' Alliance on Higher Education and Immigration v. DHS (D. Mass., No. 1:26-cv-13799) with docket entry 73 quoted, and Congress moving to overturn it: S.J.Res. 213 placed on the calendar and H.J.Res. 215 introduced, each with a Congress.gov link](docs/images/court-and-congress.png)
+![The duration-of-status rule's Courts and Congress tab: Vacated, the CourtListener case Presidents' Alliance on Higher Education and Immigration v. DHS (D. Mass., No. 1:26-cv-13799, filed 2026-08-18) with docket entry 73 of 2026-11-16 quoted, how the match is made, and Congress moving to overturn it: S.J.Res. 213 placed on the calendar and H.J.Res. 215 introduced, each with a Congress.gov link](docs/images/court-and-congress.png)
 
 Matches are automatic, so the app and the agent say to check the docket. Not every filing is on CourtListener, so "no lawsuit found" does not mean none was filed. Final rules are checked one every 15 minutes, highest lawsuit risk first, and again every three days, within CourtListener's free limits (50 requests an hour, 125 a day). It needs a free CourtListener API token: `forge variables set --encrypt COURTLISTENER_TOKEN`.
 
@@ -284,7 +286,7 @@ Work items are created and read as the signed-in user, so Rule Watch only shows 
 
 ## Proof you can check
 
-- **Real data only.** Every rule on the page links to its Federal Register source. The screenshots above are from a live Jira site on 20 Dec 2026.
+- **Real data only.** Every rule on the page links to its Federal Register source. The screenshots above are from a live Jira site (our dev site) on 21 Dec 2026, except the Rovo and Key findings images, from 20 Dec.
 - **`npm test`: 107 tests** run against saved Federal Register API responses:
   - the immigration watch list, one year to 19 Dec 2026 (62 documents). The tests check the PERM comment deadline, the wage rule's effective date, the grace-period, OPT-fee and H-1B-fee topics, that the H-1B proclamation is kept while holiday proclamations are not, and that USCIS rules show as DHS, as the Federal Register files them;
   - 13 CFPB and OCC rules, Sep to Dec 2026, for the Pick agencies list, including the Regulation X case above;
