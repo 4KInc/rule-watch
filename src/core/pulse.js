@@ -61,6 +61,10 @@ export function plainText(s) {
     // Twice, because some comments arrive encoded twice ("&amp;sect;").
     .replace(/[\s\S]*/, (t) => decode(decode(t)));
 }
+// How much of each comment the model reads. Longer comments are labelled from their opening.
+export const COMMENT_CHARS = 1500;
+export const isTruncated = (text) => plainText(text).replace(/\s+/g, ' ').trim().length > COMMENT_CHARS;
+
 const clip = (s, n) => {
   const t = plainText(s).replace(/\s+/g, ' ').trim();
   return t.length > n ? `${t.slice(0, n - 1)}…` : t;
@@ -75,7 +79,7 @@ export const SYSTEM_PROMPT = 'You help a law firm sort public comments filed on 
   + 'Reply with JSON only.';
 
 export function stancePrompt(rule, comments) {
-  const lines = comments.map((c, i) => `[${i + 1}] ${clip(c.text, 1500) || '(no text; see attachment)'}`);
+  const lines = comments.map((c, i) => `[${i + 1}] ${clip(c.text, COMMENT_CHARS) || '(no text; see attachment)'}`);
   return [
     `Proposal: ${rule.title}`,
     `What it does (agency summary): ${clip(rule.abstract, 1200)}`,
@@ -155,6 +159,11 @@ export function topComments(classified, n = 4) {
   }));
 }
 
+const truncNote = (classified) => {
+  const n = classified.filter((c) => isTruncated(c.text)).length;
+  return n ? ` ${n} of the ${classified.length} were longer than ${COMMENT_CHARS.toLocaleString('en-US')} characters; their labels come from the first ${COMMENT_CHARS.toLocaleString('en-US')}.` : '';
+};
+
 export function summarizePulse({ total, classified, themes, docket, at, organizations = null }) {
   const counts = { ADOPT: 0, CHANGE_OR_WITHDRAW: 0, NEITHER: 0, BLOCKED: 0 };
   for (const c of classified) counts[c.label || 'BLOCKED'] += 1;
@@ -175,8 +184,9 @@ export function summarizePulse({ total, classified, themes, docket, at, organiza
     organizations,
     top: topComments(classified),
     // The whole sample, so anyone can check a label against the comment. No names.
-    sample: classified.map((c) => ({ id: c.id, label: c.label || 'BLOCKED', why: c.why || null, organization: c.organization || null, excerpt: clip(c.text, 240) })),
-    method: `AI estimate from ${classified.length} of ${Number(total).toLocaleString('en-US')} comments, ${coverageText(total)}. Counts are not weighted by identical copies.`,
+    sample: classified.map((c) => ({ id: c.id, label: c.label || 'BLOCKED', why: c.why || null, organization: c.organization || null, excerpt: clip(c.text, 240), ...(isTruncated(c.text) ? { truncated: true } : {}) })),
+    truncated: classified.filter((c) => isTruncated(c.text)).length,
+    method: `AI estimate from ${classified.length} of ${Number(total).toLocaleString('en-US')} comments, ${coverageText(total)}. Counts are not weighted by identical copies.${truncNote(classified)}`,
   };
 }
 

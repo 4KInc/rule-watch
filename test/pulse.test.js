@@ -114,3 +114,12 @@ test('the reasons summary can be built from the short reasons alone', () => {
 test('comment text decodes entities, including ones encoded twice', () => {
   assert.equal(plainText('20 CFR &amp;sect;&amp;sect; 656.3 &sect; 1 &#8212; caf&eacute; &#x2019;'), '20 CFR §§ 656.3 § 1 — café ’');
 });
+
+test('comments longer than the model reads are marked, and the method says how many', () => {
+  const long = 'I oppose this rule. '.repeat(100); // 2,000 characters
+  const p = summarizePulse({ total: 2, classified: [{ id: 'A', label: 'CHANGE_OR_WITHDRAW', text: long }, { id: 'B', label: 'ADOPT', text: 'Yes.' }], themes: null, docket: {}, at: 'now' });
+  assert.equal(p.truncated, 1);
+  assert.equal(p.sample[0].truncated, true);
+  assert.equal(p.sample[1].truncated, undefined);
+  assert.match(p.method, /1 of the 2 were longer than 1,500 characters; their labels come from the first 1,500\./);
+});

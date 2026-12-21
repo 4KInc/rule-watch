@@ -220,7 +220,7 @@ flowchart TD
     FR["Federal Register API<br/>(public, daily)"] -->|"immigration: 8 CFR, 20 CFR 655/656,<br/>22 CFR 41/42/62, proclamations"| SYNC
 
     subgraph Forge["Rule Watch on Forge"]
-        SYNC["Daily sync<br/>(scheduledTrigger)"] --> CORE["Date, status and topic logic<br/>(plain code, 97 tests)"]
+        SYNC["Daily sync<br/>(scheduledTrigger)"] --> CORE["Date, status and topic logic<br/>(plain code, 101 tests)"]
         CORE --> KVS[("Forge KVS<br/>rules, links, settings, pulses")]
         PULSE["Summary, who it affects + comment pulse job<br/>(scheduledTrigger, every 5 min)"] --> KVS
         PULSE -->|"Key findings<br/>(internal note)"| JIRA
@@ -267,12 +267,13 @@ Work items are created and read as the signed-in user, so Rule Watch only shows 
 ## Proof you can check
 
 - **Real data only.** Every rule on the page links to its Federal Register source. The screenshots above are from a live Jira site on 20 Dec 2026.
-- **`npm test`: 97 tests** run against saved Federal Register API responses:
+- **`npm test`: 101 tests** run against saved Federal Register API responses:
   - the immigration watch list, one year to 19 Dec 2026 (62 documents). The tests check the PERM comment deadline, the wage rule's effective date, the grace-period, OPT-fee and H-1B-fee topics, that the H-1B proclamation is kept while holiday proclamations are not, and that USCIS rules show as DHS, as the Federal Register files them;
   - 13 CFPB and OCC rules, Sep to Dec 2026, for the Pick agencies list, including the Regulation X case above;
   - plus the comment pulse logic: how the sample is spread over a docket, parsing the model's answers (malformed answers stay unclassified), the counts and percentages, that individuals are never named, which proposals run first, that the wage proposal links to its final rule, which comment titles count as organizations ("SUNRISE MEDICAL" does, "ASHWIN KUMAR Suresh" does not), that auto-create never opens work items in bulk, and the who-it-affects reading against the grace-period rule's real full text: severity from the fixed table, a real figure kept, a made-up figure dropped, and the order rules are read in.
 - **Every comment label can be checked, and the labels repeat.** The stored sample keeps each comment's ID, label, the model's reason and an excerpt, and the `explain-rule` action (agent and MCP) returns all of it. We read every label in three samples (grace period, H-1B fee, premium processing; 120 comments) against the comment text on 19 Dec 2026. That review is why the rules above exist: the first version let the model count comments that attacked the H-1B program in general, without mentioning the proposal, as support. The labelling rules now count those as neither. After that change, two runs of the PERM docket five minutes apart labelled the 35 comments that appeared in both samples identically (35 of 35). The other 5 differed only because the docket's comment pages had shifted between runs.
 - **`npm run eval`** ([docs/eval.md](docs/eval.md)): of 7 figures the AI offered for who two rules affect, 5 were found word for word in the rule text and kept; 2 were not found and were dropped before anyone saw them. The 80 comment stance labels from those two dockets are in `test/fixtures/label-review.json` with a `human` column for a person's label; agreement is reported once rows are reviewed.
+- **Long rules and long comments:** for rules over 30,000 characters the model gets the agency's summary plus the sentences that give figures, and every figure is then checked against the full text; comments are read up to 1,500 characters, and labels from longer comments are marked. Details in [docs/long-rules.md](docs/long-rules.md).
 - **Same answer everywhere.** The page, the work item panel, the Rovo agent and the MCP tools all read the same stored rules and the same status logic, so they cannot disagree.
 
 ## Try it
