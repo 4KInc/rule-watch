@@ -354,8 +354,6 @@ These are estimates from the hourly limit, not from an invoice; Forge does not s
 
 The same app with the watch list set to **Pick agencies**, CFPB and OCC, on the development site on 21 Dec 2026 (120 days back): 13 rules, with dates, status and owners at once, and summaries filling in over the next half hour.
 
-![The Rules page watching CFPB and OCC: 13 rules from Sep to Dec 2026, most urgent first](docs/images/bank-cfpb-occ.png)
-
 What a bank's compliance team gets from it:
 - **The deadline that matters, not the first one printed.** The CFPB's mortgage servicing rule (2026-25387, Regulation X) is effective 2027-03-01, but servicers must comply by 2027-12-13; Rule Watch keys the work item to the compliance date.
 - **A batch of year-end threshold changes** (Regulation Z, Regulation M, higher-priced mortgage appraisal exemptions, FCRA disclosures), all effective 2027-01-01, each with its own owned work item and status.
