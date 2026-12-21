@@ -1,0 +1,554 @@
+{
+ "about": "Status of every watched document on the Rule Watch development site on 2026-12-21, from the list-rules action (court status from CourtListener, Congress from GovInfo, both automatic matches).",
+ "rules": [
+  {
+   "id": "2025-23853",
+   "title": "Weighted Selection Process for Registrants and Petitioners Seeking To File Cap-Subject H-1B Petitions",
+   "type": "Rule",
+   "status": "IN EFFECT",
+   "reason": "In force since 2026-02-27; no work item was opened.",
+   "courtStatus": "Lawsuit filed: Chamber of Commerce of the United States of Ameri v. DHS (D.C. Cir., filed 2025-12-31); 1 case found; automatic match from CourtListener, check the docket",
+   "congress": null
+  },
+  {
+   "id": "2025-23970",
+   "title": "Security Bars and Processing; Confirmation of Effective Date; Partial Withdrawal",
+   "type": "Rule",
+   "status": "NO DATE",
+   "reason": "The rule states no effective, compliance or comment date. The published text gives other dates too; check the source.",
+   "courtStatus": "No lawsuit found on CourtListener (checked 2026-12-21)",
+   "congress": null
+  },
+  {
+   "id": "2026-00321",
+   "title": "Adjustment to Premium Processing Fees",
+   "type": "Rule",
+   "status": "IN EFFECT",
+   "reason": "In force since 2026-03-01; no work item was opened.",
+   "courtStatus": "Possible court action: check the docket: Presidents' Alliance on Higher Education and Immigration v. United States Department of Homeland Security (D. Mass., filed 2026-08-18); latest key entry 2026-11-16: \"District Judge F. Dennis Saylor, IV: MEMORANDUM AND ORDER entered. For the foregoing reasons, and the reasons set forth in the Memorandum and Order on Motion for Preliminary Injunction dated September 14, 2026, plaintiffs' ; motion for summary judgment is GRANTED and defendants' motion for summary \u2026\"; 2 cases found; automatic match from CourtListener, check the docket",
+   "congress": null
+  },
+  {
+   "id": "2026-00830",
+   "title": "Improving Continuity for Religious Organizations and Their Employees",
+   "type": "Rule",
+   "status": "IN EFFECT",
+   "reason": "In force since 2026-01-16; no work item was opened.",
+   "courtStatus": "No lawsuit found on CourtListener (checked 2026-12-20)",
+   "congress": null
+  },
+  {
+   "id": "2026-00964",
+   "title": "Ratification of Department Action",
+   "type": "Rule",
+   "status": "NO DATE",
+   "reason": "The rule states no effective, compliance or comment date. The published text gives other dates too; check the source.",
+   "courtStatus": null,
+   "congress": null
+  },
+  {
+   "id": "2026-01868",
+   "title": "Establishing the Gordie Howe International Bridge as a Port of Entry in Detroit, MI",
+   "type": "Rule",
+   "status": "IN EFFECT",
+   "reason": "In force since 2026-03-02; no work item was opened.",
+   "courtStatus": null,
+   "congress": null
+  },
+  {
+   "id": "2026-02131",
+   "title": "Exercise of Time-Limited Authority To Increase the Fiscal Year 2026 Numerical Limitation for the H-2B Temporary Nonagricultural Worker Program",
+   "type": "Rule",
+   "status": "IN EFFECT",
+   "reason": "In force since 2026-01-30; no work item was opened. The published text gives other dates too; check the source.",
+   "courtStatus": "No lawsuit found on CourtListener (checked 2026-12-20)",
+   "congress": null
+  },
+  {
+   "id": "2026-02326",
+   "title": "Appellate Procedures for the Board of Immigration Appeals",
+   "type": "Rule",
+   "status": "IN EFFECT",
+   "reason": "In force since 2026-03-09; no work item was opened.",
+   "courtStatus": "Lawsuit filed: Velasquez Hernandez v. Acting Ice Director (D.N.M., filed 2026-10-15); 1 case found; automatic match from CourtListener, check the docket",
+   "congress": "Congress involved. Congress is moving to overturn it: S.J.Res. 190, a disapproval resolution under the Congressional Review Act, introduced 2026-04-30. Latest step: Placed on the calendar (2026-06-03)."
+  },
+  {
+   "id": "2026-03595",
+   "title": "Employment Authorization Reform for Asylum Applicants",
+   "type": "Proposed Rule",
+   "status": "COMMENT PERIOD CLOSED",
+   "reason": "Comments closed on 2026-04-24.",
+   "courtStatus": null,
+   "congress": null
+  },
+  {
+   "id": "2026-03932",
+   "title": "Appellate Procedures for the Board of Immigration Appeals; Extension of Comment Period",
+   "type": "Rule",
+   "status": "NO DATE",
+   "reason": "The rule states no effective, compliance or comment date. The published text gives other dates too; check the source.",
+   "courtStatus": "Lawsuit filed: Velasquez Hernandez v. Acting Ice Director (D.N.M., filed 2026-10-15); 1 case found; automatic match from CourtListener, check the docket",
+   "congress": "Congress involved. Congress is moving to overturn it: S.J.Res. 190, a disapproval resolution under the Congressional Review Act, introduced 2026-04-30. Latest step: Placed on the calendar (2026-06-03)."
+  },
+  {
+   "id": "2026-04737",
+   "title": "Visas: Enhancing Vetting and Combatting Fraud in the Diversity Immigrant Visa Program",
+   "type": "Rule",
+   "status": "IN EFFECT",
+   "reason": "In force since 2026-04-10; no work item was opened.",
+   "courtStatus": "No lawsuit found on CourtListener (checked 2026-12-21)",
+   "congress": null
+  },
+  {
+   "id": "2026-06017",
+   "title": "Improving Wage Protections for the Temporary and Permanent Employment of Certain Foreign Nationals in the United States",
+   "type": "Proposed Rule",
+   "status": "COMMENT PERIOD CLOSED",
+   "reason": "Comments closed on 2026-05-26.",
+   "courtStatus": null,
+   "congress": null
+  },
+  {
+   "id": "2026-08333",
+   "title": "USCIS Immigration Fees and Related Procedures Required by H.R.1 Reconciliation Bill",
+   "type": "Rule",
+   "status": "IN EFFECT",
+   "reason": "In force since 2026-05-29; no work item was opened.",
+   "courtStatus": "On appeal: Venezuelan Association of Massachusetts v. United States Citizenship and Immigration Services (D. Mass., filed 2026-07-01); latest key entry 2026-11-09: \"MANDATE of USCA as to 54 Notice of Appeal filed by Service Employees International Union AFL-CIO, National TPS Alliance, Venezuelan Association of Massachusetts, Service Employees International Union Local 32BJ, Asylum Seeker Advocacy Project. Appeal 54 Terminated. (NMC) (Entered: 11/10/2026)\"; 2 cases found; automatic match from CourtListener, check the docket",
+   "congress": "Congress involved. It carries out a law Congress passed: H.R.1 Reconciliation Bill and H.R.1."
+  },
+  {
+   "id": "2026-09007",
+   "title": "Fee Adjustment for U.S. Immigration and Customs Enforcement Form I-246, Application for a Stay of Deportation or Removal",
+   "type": "Proposed Rule",
+   "status": "COMMENT PERIOD CLOSED",
+   "reason": "Comments closed on 2026-07-06.",
+   "courtStatus": null,
+   "congress": null
+  },
+  {
+   "id": "2026-09289",
+   "title": "Signatures on Immigration Benefit Requests",
+   "type": "Rule",
+   "status": "IN EFFECT",
+   "reason": "In force since 2026-07-10; no work item was opened.",
+   "courtStatus": "No lawsuit found on CourtListener (checked 2026-12-20)",
+   "congress": null
+  },
+  {
+   "id": "2026-10082",
+   "title": "Increasing the Fee for Certain Aliens Ordered Removed in Absentia as Established by the HR-1 Reconciliation Bill",
+   "type": "Proposed Rule",
+   "status": "COMMENT PERIOD CLOSED",
+   "reason": "Comments closed on 2026-06-22.",
+   "courtStatus": null,
+   "congress": "Congress involved. It carries out a law Congress passed: HR-1 Reconciliation Bill and HR-1."
+  },
+  {
+   "id": "2026-10456",
+   "title": "Department of Labor Federal Civil Penalties Inflation Adjustment Act Annual Adjustments for 2026",
+   "type": "Rule",
+   "status": "IN EFFECT",
+   "reason": "In force since 2026-05-27; no work item was opened.",
+   "courtStatus": "No lawsuit found on CourtListener (checked 2026-12-21)",
+   "congress": null
+  },
+  {
+   "id": "2026-11285",
+   "title": "Clarification of Discretionary Employment Authorization for Certain Aliens",
+   "type": "Proposed Rule",
+   "status": "COMMENT PERIOD CLOSED",
+   "reason": "Comments closed on 2026-08-04.",
+   "courtStatus": null,
+   "congress": null
+  },
+  {
+   "id": "2026-11692",
+   "title": "EOIR Fees",
+   "type": "Rule",
+   "status": "IN EFFECT",
+   "reason": "In force since 2026-06-11; no work item was opened.",
+   "courtStatus": "No lawsuit found on CourtListener (checked 2026-12-20)",
+   "congress": null
+  },
+  {
+   "id": "2026-12542",
+   "title": "Naturalization Application Fee Adjustments",
+   "type": "Proposed Rule",
+   "status": "COMMENT PERIOD CLOSED",
+   "reason": "Comments closed on 2026-08-24.",
+   "courtStatus": null,
+   "congress": null
+  },
+  {
+   "id": "2026-13057",
+   "title": "Alien Registration Form and Evidence of Registration",
+   "type": "Rule",
+   "status": "IN EFFECT",
+   "reason": "In force since 2026-06-29; no work item was opened.",
+   "courtStatus": "Possible court action: check the docket: GONZALEZ v. U.S. DEPARTMENT OF HOMELAND SECURITY (D.D.C., filed 2026-10-13); latest key entry 2026-11-27: \"MINUTE ORDER. The 47 Motion for Extension of Time is GRANTED. It is hereby ORDERED that Defendants shall file their oppositions to the 19 Motion to Certify Class and the 25 Motion for Preliminary Injunction on or before December 4, 2026, and that Plaintiffs shall file their replies in support of th\u2026\"; 1 case found; automatic match from CourtListener, check the docket",
+   "congress": null
+  },
+  {
+   "id": "2026-13392",
+   "title": "EB-5 Reform and Integrity Act of 2022; Ensuring the Integrity of the EB-5 Program; Automatic Revocation of Petitions for Immigrant Classification",
+   "type": "Proposed Rule",
+   "status": "COMMENT PERIOD CLOSED",
+   "reason": "Comments closed on 2026-08-31.",
+   "courtStatus": null,
+   "congress": null
+  },
+  {
+   "id": "2026-14439",
+   "title": "Establishing a Fixed Time Period of Admission and an Extension of Stay Procedure for Nonimmigrant Academic Students, Exchange Visitors, and Representatives of Foreign Information Media",
+   "type": "Rule",
+   "status": "VACATED BY COURT",
+   "reason": "A federal court vacated this rule on 2026-11-16 (Presidents' Alliance on Higher Education and Immigration v. United States Department of Homeland Security, D. Mass.). Automatic match from CourtListener; check the docket. Before: In force since 2026-09-15; no work item was opened.",
+   "courtStatus": "Vacated: Presidents' Alliance on Higher Education and Immigration v. United States Department of Homeland Security (D. Mass., filed 2026-08-18); latest key entry 2026-11-16: \"District Judge F. Dennis Saylor, IV: MEMORANDUM AND ORDER entered. For the foregoing reasons, and the reasons set forth in the Memorandum and Order on Motion for Preliminary Injunction dated September 14, 2026, plaintiffs' ; motion for summary judgment is GRANTED and defendants' motion for summary \u2026\"; 1 case found; automatic match from CourtListener, check the docket",
+   "congress": "Congress involved. Congress is moving to overturn it: S.J.Res. 213, a disapproval resolution under the Congressional Review Act, introduced 2026-09-14. Latest step: Placed on the calendar (2026-09-17). Congress is moving to overturn it: H.J.Res. 215, a disapproval resolution under the Congressional Review Act, introduced 2026-09-14. Latest step: Introduced (2026-09-14)."
+  },
+  {
+   "id": "2026-14539",
+   "title": "Public Charge Ground of Inadmissibility",
+   "type": "Rule",
+   "status": "IN EFFECT",
+   "reason": "In force since 2026-09-18; no work item was opened.",
+   "courtStatus": "Case dismissed: Castillo v. Rubio (N.D. Ill., filed 2026-09-18); latest key entry 2026-11-06: \"MINUTE entry before the Honorable Sharon Johnson Coleman: Pursuant to Federal Rule of Civil Procedure 41(a)(1)(A)(i), this case is dismissed without prejudice. Status hearing set for 11/10/2026 is stricken. Civil case terminated. Mailed notice. (ym) (Entered: 11/06/2026)\"; 2 cases found; automatic match from CourtListener, check the docket",
+   "congress": null
+  },
+  {
+   "id": "2026-14698",
+   "title": "USCIS Immigration Fees and Related Procedures Required by H.R.1 Reconciliation Bill; Correction",
+   "type": "Rule",
+   "status": "IN EFFECT",
+   "reason": "In force since 2026-07-21; no work item was opened. The published text gives other dates too; check the source.",
+   "courtStatus": "No lawsuit found on CourtListener (checked 2026-12-20)",
+   "congress": "Congress involved. It carries out a law Congress passed: H.R.1 Reconciliation Bill and H.R. 1."
+  },
+  {
+   "id": "2026-15190",
+   "title": "Affirmative Asylum Referrals Without Interview",
+   "type": "Rule",
+   "status": "IN EFFECT",
+   "reason": "In force since 2026-07-28; no work item was opened.",
+   "courtStatus": "No lawsuit found on CourtListener (checked 2026-12-20)",
+   "congress": null
+  },
+  {
+   "id": "2026-15450",
+   "title": "Exchange Visitor Program-Termination of Program Participation, Extension of Program and Reinstatement to Valid Program Status",
+   "type": "Proposed Rule",
+   "status": "COMMENT PERIOD CLOSED",
+   "reason": "Comments closed on 2026-07-30.",
+   "courtStatus": null,
+   "congress": null
+  },
+  {
+   "id": "2026-15458",
+   "title": "Civil Money Penalty for Actions in Contempt of an Immigration Judge's Proper Exercise of Authority",
+   "type": "Proposed Rule",
+   "status": "COMMENT PERIOD CLOSED",
+   "reason": "Comments closed on 2026-09-28.",
+   "courtStatus": null,
+   "congress": null
+  },
+  {
+   "id": "2026-15726",
+   "title": "Visas: Visa Bond Program",
+   "type": "Rule",
+   "status": "IN EFFECT",
+   "reason": "In force since 2026-08-03; no work item was opened.",
+   "courtStatus": "No lawsuit found on CourtListener (checked 2026-12-20)",
+   "congress": null
+  },
+  {
+   "id": "2026-16231",
+   "title": "9-11 Response and Biometric Entry-Exit Fee for H-1B and L-1 Visas",
+   "type": "Rule",
+   "status": "IN EFFECT",
+   "reason": "In force since 2026-09-09; no work item was opened.",
+   "courtStatus": "No lawsuit found on CourtListener (checked 2026-12-20)",
+   "congress": null
+  },
+  {
+   "id": "2026-16252",
+   "title": "Immigration Bonds; Technical Amendment",
+   "type": "Rule",
+   "status": "IN EFFECT",
+   "reason": "In force since 2026-08-06; no work item was opened.",
+   "courtStatus": "No lawsuit found on CourtListener (checked 2026-12-21)",
+   "congress": null
+  },
+  {
+   "id": "2026-16313",
+   "title": "Mandatory Electronic Filing (e-Filing)",
+   "type": "Rule",
+   "status": "IN EFFECT",
+   "reason": "In force since 2026-08-11; no work item was opened.",
+   "courtStatus": "No lawsuit found on CourtListener (checked 2026-12-20)",
+   "congress": null
+  },
+  {
+   "id": "2026-16319",
+   "title": "Regulatory Changes Required by the Energy Security and Lightering Independence Act of 2022",
+   "type": "Rule",
+   "status": "IN EFFECT",
+   "reason": "In force since 2026-08-11; no work item was opened.",
+   "courtStatus": "No lawsuit found on CourtListener (checked 2026-12-21)",
+   "congress": "Congress involved. It carries out a law Congress passed: Energy Security and Lightering Independence Act of 2022 and The Energy Security and Lightering Independence Act of 2022."
+  },
+  {
+   "id": "2026-16404",
+   "title": "Ending Birth Tourism",
+   "type": "Executive Order",
+   "status": "NO DATE",
+   "reason": "The Federal Register lists no date for this presidential document; the text says when it applies.",
+   "courtStatus": "No lawsuit found on CourtListener (checked 2026-12-20)",
+   "congress": null
+  },
+  {
+   "id": "2026-17108",
+   "title": "Withdrawal of International Airport Designation of Chalk Seaplane Base",
+   "type": "Proposed Rule",
+   "status": "COMMENT PERIOD CLOSED",
+   "reason": "Comments closed on 2026-10-20.",
+   "courtStatus": null,
+   "congress": null
+  },
+  {
+   "id": "2026-17119",
+   "title": "Genealogy Program Regulations To Clarify the Impact of Federal Records Requirements",
+   "type": "Proposed Rule",
+   "status": "COMMENT PERIOD CLOSED",
+   "reason": "Comments closed on 2026-10-20.",
+   "courtStatus": null,
+   "congress": null
+  },
+  {
+   "id": "2026-17146",
+   "title": "Inflation Adjustment for EOIR OBBBA Fees; Fiscal Year 2027",
+   "type": "Rule",
+   "status": "IN EFFECT",
+   "reason": "In force since 2026-10-01; no work item was opened.",
+   "courtStatus": "Lawsuit filed: Asylum Seeker Advocacy Project v. Executive Office for Immigration Review (S.D.N.Y., filed 2026-12-17); latest key entry 2026-12-17: \"REQUEST FOR ISSUANCE OF SUMMONS as to Executive Office for Immigration Review, re: 1 Complaint,,. Document filed by Asylum Seeker Advocacy Project..(Cruz, Conchita) (Entered: 12/17/2026)\"; 1 case found; automatic match from CourtListener, check the docket",
+   "congress": null
+  },
+  {
+   "id": "2026-17324",
+   "title": "Fee for Certain H-1B Petitions",
+   "type": "Proposed Rule",
+   "status": "COMMENT PERIOD CLOSED",
+   "reason": "Comments closed on 2026-09-24.",
+   "courtStatus": null,
+   "congress": null
+  },
+  {
+   "id": "2026-18345",
+   "title": "Registration of Lawful Permanent Residence for Children Born to Foreign Government Employees in the United States",
+   "type": "Rule",
+   "status": "IN EFFECT",
+   "reason": "In force since 2026-09-04; no work item was opened.",
+   "courtStatus": "On appeal: Nathan v. Donald Trump (D.C. Cir., filed 2026-12-07); latest key entry 2026-12-07: \"NOTICE OF APPEAL [2206850] seeking review of a decision by the U.S. District Court in 1:26-cv-03377-CRC filed by Commissioner Social Security Administration, Secretary of Homeland Security, Secretary of State, SSA, Donald J. Trump, DHS and DOS. Appeal assigned USCA Case Number: 26-5410. [26-5410] [\u2026\"; 2 cases found; automatic match from CourtListener, check the docket",
+   "congress": null
+  },
+  {
+   "id": "2026-18631",
+   "title": "Eliminating the Discretionary 60-Day Grace Period",
+   "type": "Proposed Rule",
+   "status": "COMMENT PERIOD CLOSED",
+   "reason": "Comments closed on 2026-11-10.",
+   "courtStatus": null,
+   "congress": null
+  },
+  {
+   "id": "2026-18949",
+   "title": "Registration of Lawful Permanent Residence for Children Born to Foreign Government Employees in the United States; Correction",
+   "type": "Rule",
+   "status": "IN EFFECT",
+   "reason": "In force since 2026-09-16; no work item was opened. The published text gives other dates too; check the source.",
+   "courtStatus": "On appeal: Nathan v. Donald Trump (D.C. Cir., filed 2026-12-07); latest key entry 2026-12-07: \"NOTICE OF APPEAL [2206850] seeking review of a decision by the U.S. District Court in 1:26-cv-03377-CRC filed by Commissioner Social Security Administration, Secretary of Homeland Security, Secretary of State, SSA, Donald J. Trump, DHS and DOS. Appeal assigned USCA Case Number: 26-5410. [26-5410] [\u2026\"; 2 cases found; automatic match from CourtListener, check the docket",
+   "congress": null
+  },
+  {
+   "id": "2026-19554",
+   "title": "Restriction on Entry of Certain Nonimmigrant Workers",
+   "type": "Proclamation",
+   "status": "NO DATE",
+   "reason": "The Federal Register lists no date for this presidential document; the text says when it applies.",
+   "courtStatus": "Lawsuit filed: Global Nurse Force, et al. v. Trump, et al. (9th Cir., filed 2026-10-09); 1 case found; automatic match from CourtListener, check the docket",
+   "congress": null
+  },
+  {
+   "id": "2026-19555",
+   "title": "Enhancing Program Integrity and Interagency Coordination in the Administration of the H-1B Nonimmigrant Visa Program",
+   "type": "Executive Order",
+   "status": "NO DATE",
+   "reason": "The Federal Register lists no date for this presidential document; the text says when it applies.",
+   "courtStatus": "No lawsuit found on CourtListener (checked 2026-12-21)",
+   "congress": null
+  },
+  {
+   "id": "2026-19642",
+   "title": "Department of Justice; Response to Correspondence Requesting Rulemaking",
+   "type": "Proposed Rule",
+   "status": "NO DATE",
+   "reason": "The rule states no effective, compliance or comment date. The published text gives other dates too; check the source.",
+   "courtStatus": null,
+   "congress": null
+  },
+  {
+   "id": "2026-20016",
+   "title": "U.S. Citizenship and Immigration Services Employment-Based Immigrant Visa, Fifth Preference (EB-5) Fee Rule",
+   "type": "Rule",
+   "status": "OVERDUE",
+   "reason": "Effective 2026-11-30 has passed and CLSD-23 is not done.",
+   "courtStatus": "No lawsuit found on CourtListener (checked 2026-12-20)",
+   "congress": "Congress involved. It carries out a law Congress passed: EB-5 Reform and Integrity Act of 2022."
+  },
+  {
+   "id": "2026-20660",
+   "title": "Optional Practical Training Fees",
+   "type": "Proposed Rule",
+   "status": "COMMENT PERIOD CLOSED",
+   "reason": "Comments closed on 2026-11-09. The published text gives other dates too; check the source.",
+   "courtStatus": null,
+   "congress": null
+  },
+  {
+   "id": "2026-20941",
+   "title": "Removing Deference to Prior USCIS Determinations of Eligibility",
+   "type": "Proposed Rule",
+   "status": "COMMENT PERIOD CLOSED",
+   "reason": "Comments closed on 2026-11-13.",
+   "courtStatus": null,
+   "congress": null
+  },
+  {
+   "id": "2026-20955",
+   "title": "Removal of Automatic Extensions for Certain Employment Authorization Documents",
+   "type": "Rule",
+   "status": "IN EFFECT",
+   "reason": "In force since 2026-10-14; no work item was opened.",
+   "courtStatus": "Lawsuit filed: Venezuelan Association of Massachusetts v. Department of Homeland Security (D. Mass., filed 2026-12-02); 1 case found; automatic match from CourtListener, check the docket",
+   "congress": null
+  },
+  {
+   "id": "2026-20956",
+   "title": "Removing 30-Day Refugee Termination Notice",
+   "type": "Rule",
+   "status": "IN EFFECT",
+   "reason": "In force since 2026-10-14; no work item was opened.",
+   "courtStatus": "No lawsuit found on CourtListener (checked 2026-12-20)",
+   "congress": null
+  },
+  {
+   "id": "2026-21024",
+   "title": "Imposition and Collection of Civil Penalties for Certain Immigration-Related Violations",
+   "type": "Rule",
+   "status": "IN EFFECT",
+   "reason": "In force since 2026-10-14; no work item was opened.",
+   "courtStatus": "No lawsuit found on CourtListener (checked 2026-12-20)",
+   "congress": null
+  },
+  {
+   "id": "2026-23320",
+   "title": "Appellate Procedures for the Board of Immigration Appeals",
+   "type": "Rule",
+   "status": "IN EFFECT",
+   "reason": "In force since 2026-12-17; no work item was opened.",
+   "courtStatus": "No lawsuit found on CourtListener (checked 2026-12-21)",
+   "congress": "Congress involved. Congress is moving to overturn it: S.J.Res. 190, a disapproval resolution under the Congressional Review Act, introduced 2026-04-30. Latest step: Placed on the calendar (2026-06-03)."
+  },
+  {
+   "id": "2026-23370",
+   "title": "Modernizing the Labor Market Test and Improving Protections for U.S. Workers in the PERM Immigrant Visa Program",
+   "type": "Proposed Rule",
+   "status": "NEEDS OWNER",
+   "reason": "CLSD-22 has no assignee; comments close in 29 days.",
+   "courtStatus": null,
+   "congress": null
+  },
+  {
+   "id": "2026-24768",
+   "title": "Update to Notification of Travel Authorization Validity Period Changes Under the Visa Waiver Program",
+   "type": "Rule",
+   "status": "IN EFFECT",
+   "reason": "In force since 2026-12-07; no work item was opened.",
+   "courtStatus": "No lawsuit found on CourtListener (checked 2026-12-21)",
+   "congress": null
+  },
+  {
+   "id": "2026-25225",
+   "title": "Improving Wage Protections for the Temporary and Permanent Employment of Certain Foreign Nationals in the United States",
+   "type": "Rule",
+   "status": "NEEDS OWNER",
+   "reason": "No work item yet; effective in 50 days.",
+   "courtStatus": "No lawsuit found on CourtListener (checked 2026-12-20)",
+   "congress": null
+  },
+  {
+   "id": "2026-25257",
+   "title": "Exercise of Time-Limited Authority To Increase the Fiscal Year 2027 Numerical Limitation for the H-2B Temporary Nonagricultural Worker Program",
+   "type": "Rule",
+   "status": "IN EFFECT",
+   "reason": "In force since 2026-12-10; no work item was opened. The published text gives other dates too; check the source.",
+   "courtStatus": "No lawsuit found on CourtListener (checked 2026-12-20)",
+   "congress": null
+  },
+  {
+   "id": "2026-25482",
+   "title": "Amending the Premium Processing Timeframe",
+   "type": "Proposed Rule",
+   "status": "ON TRACK",
+   "reason": "CLSD-25 is with HEARTLIN MACHADO; comments close in 57 days.",
+   "courtStatus": null,
+   "congress": null
+  },
+  {
+   "id": "C1-2026-09289",
+   "title": "Signatures on Immigration Benefit Requests",
+   "type": "Rule",
+   "status": "NO DATE",
+   "reason": "The rule states no effective, compliance or comment date.",
+   "courtStatus": "No lawsuit found on CourtListener (checked 2026-12-21)",
+   "congress": null
+  },
+  {
+   "id": "C1-2026-12542",
+   "title": "Naturalization Application Fee Adjustments",
+   "type": "Proposed Rule",
+   "status": "NO DATE",
+   "reason": "The rule states no effective, compliance or comment date.",
+   "courtStatus": null,
+   "congress": null
+  },
+  {
+   "id": "C1-2026-17108",
+   "title": "Withdrawal of International Airport Designation of Chalk Seaplane Base",
+   "type": "Proposed Rule",
+   "status": "NO DATE",
+   "reason": "The rule states no effective, compliance or comment date.",
+   "courtStatus": null,
+   "congress": null
+  },
+  {
+   "id": "C1-2026-17324",
+   "title": "Fee for Certain H-1B Petitions",
+   "type": "Proposed Rule",
+   "status": "NO DATE",
+   "reason": "The rule states no effective, compliance or comment date.",
+   "courtStatus": null,
+   "congress": null
+  },
+  {
+   "id": "C3-2026-15190",
+   "title": "Affirmative Asylum Referrals Without Interview",
+   "type": "Rule",
+   "status": "NO DATE",
+   "reason": "The rule states no effective, compliance or comment date.",
+   "courtStatus": "No lawsuit found on CourtListener (checked 2026-12-21)",
+   "congress": null
+  }
+ ]
+}
