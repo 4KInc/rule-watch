@@ -20,7 +20,7 @@ export function orgStance(o) {
 
 function impactSection(impact) {
   const out = [];
-  if (impact.summary?.length) out.push(heading('Summary (AI)'), bullets(impact.summary.map((x) => [t(x)])));
+  if (impact.summary?.length) out.push(heading('Summary (AI, from the rule text)'), bullets(impact.summary.map((x) => [t(x)])));
   out.push(heading(`Who it affects: ${SEVERITY_LABEL[impact.overall]}`));
   out.push(bullets(impact.groups.map((g) => [
     strong(`${SEVERITY_LABEL[g.severity]}: ${g.group}`),
@@ -60,7 +60,7 @@ export function findingsDoc({ rule, pulse = null, impact = null, court = null, c
     content.push(para(t(risk.method, [{ type: 'em' }])));
   }
   else if (stage.finalizedAs) content.push(para(strong('What happened next: '), t('finalized as '), link(stage.finalizedAs.id, stage.finalizedAs.url), t(` on ${stage.finalizedAs.publishedOn}.`)));
-  content.push(para(t(`Posted by Rule Watch from the Federal Register${pulse ? ' and public Regulations.gov data' : ''} on ${today}, and updated when ${pulse ? 'the comment pulse or the rule reading refreshes' : 'the rule reading refreshes'}. Groups and effects are AI readings of the rule, and stances and reasons are AI estimates: check the rule and the linked comments before relying on them. Rule Watch never sets this work item's status, dates or owner from them, and none of this is legal advice.`, [{ type: 'em' }])));
+  content.push(para(t(`Posted by Rule Watch from the Federal Register${pulse ? ' and public Regulations.gov data' : ''} on ${today}, and updated when ${pulse ? 'the public comments or the rule reading refreshes' : 'the rule reading refreshes'}. Groups and effects are AI readings of the rule, and stances and reasons are AI estimates: check the rule and the linked comments before relying on them. Rule Watch never sets this work item's status, dates or owner from them, and none of this is legal advice.`, [{ type: 'em' }])));
   return { type: 'doc', version: 1, content };
 }
 

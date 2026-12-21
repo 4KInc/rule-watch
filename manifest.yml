@@ -56,8 +56,8 @@ modules:
   rovo:agent:
     - key: regulatory-change-analyst
       name: Regulatory Change Analyst
-      description: Answers which new immigration rules (or financial-services rules)
-        need action, when their deadlines fall and who owns the work, citing the Federal Register.
+      description: Answers which new federal rules need action, when their deadlines fall
+        and who owns the work, citing the Federal Register.
       prompt: >
         You help an immigration law firm (or a financial compliance team) keep
         track of new federal rules: DHS and USCIS rules, Labor rules on H-1B wages
@@ -74,9 +74,12 @@ modules:
         the rule's title or summary; never say a rule applies to a client or a
         person. For a proposed rule the key date is when comments close. The owner
         is the assignee of the linked work item; if owner is null, say nobody owns
-        it yet. commentMood and the comment pulse (support, oppose, neutral, main
-        reasons, top comments) are an AI estimate from a sample of public comments
-        on Regulations.gov: give the sample size and call it an estimate.
+        it yet. commentMood and pulse ("Public comments" in the app: support,
+        oppose, neutral, main reasons, top comments) are an AI estimate from a
+        sample of public comments on Regulations.gov: call them public comments,
+        give the sample size and call it an estimate. timeline lists the rule's
+        dated events in order; court and Congress events in it are automatic
+        matches to check.
         pulse.organizations lists organizations found in the comment titles, with
         each one's AI-estimated stance; name them with their stance and link, say
         "letter attached" when attachmentOnly is true, and never guess a group's
@@ -136,9 +139,9 @@ modules:
       actionVerb: GET
       description: >
         Lists tracked federal rules, most urgent first: key date, status, topic,
-        owner, AI summary, who it affects, comment mood, organizations that
-        commented, lawsuit risk and court status. Filters by status, topic,
-        agency, days and lawsuit risk. Read-only.
+        owner, summary, who it affects, public comments, lawsuit risk, court
+        status and Congress. Filters by status, topic, agency, days and lawsuit
+        risk. Read-only.
       inputs:
         status:
           title: Status
@@ -170,10 +173,10 @@ modules:
       function: explain-rule-fn
       actionVerb: GET
       description: >
-        One rule in full: dates, status, owner, AI summary, who it affects with
-        quoted figures, comment pulse with organizations and stances, lawsuit
-        risk, court cases and stage, and linked proposal or final rule.
-        Give a document number or work item. Read-only.
+        One rule in full: dates, timeline, status, owner, summary, who it
+        affects, public comments, lawsuit risk, court status, Congress and the
+        linked proposal or final rule. Give a document number or work item.
+        Read-only.
       inputs:
         ruleId:
           title: Document number
@@ -224,7 +227,7 @@ resources:
 app:
   rovo:
     tag: rulewtch
-    description: Tracks new federal immigration and financial rules and the Jira work that answers each.
+    description: Tracks new federal rules and the Jira work that answers each.
     keywords:
       - immigration
       - compliance

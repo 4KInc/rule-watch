@@ -135,7 +135,7 @@ export function RuleDetail({ row: r, actions, tabsId, inPanel = false }) {
                 ? <PulseCard row={r} hideQueued={Boolean(actions?.waiting('pulse', pulseRule))} />
                 : <Text><Em>{r.notes?.comments || 'No public comments on Regulations.gov for this rule.'}</Em></Text>}
               {actions?.pulseEnabled && comments > 0 && (
-                <Action actions={actions} kind="pulse" id={pulseRule} label={r.pulse ? 'Refresh comment pulse' : 'Run comment pulse'}
+                <Action actions={actions} kind="pulse" id={pulseRule} label={r.pulse ? 'Read public comments again' : 'Read public comments'}
                   waitText={queuedNote(r.notes?.comments) || 'Sampling the public comments: about five minutes.'} onClick={() => actions.refreshPulse(r)} />
               )}
             </Stack>

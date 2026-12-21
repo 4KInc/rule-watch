@@ -57,7 +57,7 @@ test('the stored result says how it was made, and the one-line summary labels it
   assert.match(impactLine(impact), /^Severe: Workers whose employer withdrew their petition \(severe\)/);
   const doc = JSON.stringify(findingsDoc({ rule: RULE, impact, today: '2026-12-19' }));
   assert.match(doc, /Who it affects: Severe/);
-  assert.match(doc, /Summary \(AI\)/);
+  assert.match(doc, /Summary \(AI, from the rule text\)/);
   assert.match(doc, /approximately 5,178/);
   assert.doesNotMatch(doc, /9,999/);
 });

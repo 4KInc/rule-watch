@@ -1,5 +1,5 @@
-import React from 'react';
-import { Inline, Lozenge, Stack, Strong, Text, Em } from '@forge/react';
+import React, { useState } from 'react';
+import { Button, Inline, Lozenge, Stack, Strong, Text, Em } from '@forge/react';
 
 const APPEARANCE = { HIGH: 'removed', ELEVATED: 'moved', LOW: 'default' };
 
@@ -19,8 +19,9 @@ export function LawsuitLine({ risk }) {
   );
 }
 
-// The level with every reason in words, strongest first, so it can be checked.
+// The level and its one-line summary; every reason in words, strongest first, one click away.
 export function LawsuitCard({ risk }) {
+  const [open, setOpen] = useState(false);
   if (!risk) return null;
   return (
     <Stack space="space.050">
@@ -29,8 +30,9 @@ export function LawsuitCard({ risk }) {
         {risk.scope && <Text size="small">{risk.scope}</Text>}
       </Inline>
       <Text size="small">{risk.summary}</Text>
-      {risk.factors.map((f) => <Text key={f.text} size="small">• {f.text}</Text>)}
-      <Text size="small"><Em>{risk.method}</Em></Text>
+      {open && risk.factors.map((f) => <Text key={f.text} size="small">• {f.text}</Text>)}
+      {open && <Text size="small"><Em>{risk.method}</Em></Text>}
+      <Inline><Button appearance="subtle" spacing="compact" onClick={() => setOpen(!open)}>{open ? 'Hide the reasons' : `Show the ${risk.factors.length} reason${risk.factors.length === 1 ? '' : 's'}`}</Button></Inline>
     </Stack>
   );
 }

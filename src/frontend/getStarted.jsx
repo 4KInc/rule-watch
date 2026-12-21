@@ -17,7 +17,7 @@ function Health({ health }) {
     <Stack space="space.100">
       <Heading size="small">Background work</Heading>
       <Text>{health.progress.text}</Text>
-      {(q.impact + q.pulse + q.court) > 0 && <Text size="small">Waiting in line: {q.impact} reading{q.impact === 1 ? '' : 's'}, {q.pulse} comment pulse{q.pulse === 1 ? '' : 's'}, {q.court} court check{q.court === 1 ? '' : 's'}. The job runs every five minutes.</Text>}
+      {(q.impact + q.pulse + q.court) > 0 && <Text size="small">Waiting in line: {q.impact} reading{q.impact === 1 ? '' : 's'}, {q.pulse} public comments reading{q.pulse === 1 ? '' : 's'}, {q.court} court check{q.court === 1 ? '' : 's'}. The job runs every five minutes.</Text>}
       {health.sources.map((x) => (
         <Stack key={x.key} space="space.025">
           <Inline space="space.075" alignBlock="center" shouldWrap>

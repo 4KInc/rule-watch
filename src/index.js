@@ -320,7 +320,7 @@ export async function explainRuleAction(payload = {}) {
     datesAsPublished: row.rule.datesText,
     hiddenLinkedWorkItems: row.hiddenLinks,
     otherStage: otherRule ? { id: otherRule.id, type: otherRule.type, title: otherRule.title, publishedOn: otherRule.publishedOn, abstract: otherRule.abstract, url: otherRule.url } : null,
-    commentPulseNote: r.pulse ? r.pulse.method : (r.notes.comments || 'No comment pulse yet for this rule.'),
+    commentPulseNote: r.pulse ? r.pulse.method : (r.notes.comments || 'Public comments not read yet for this rule.'),
     commentSample: row.pulse?.sample || [],
     whoItAffectsNote: row.impact?.groups ? 'AI reading of the rule text. Severity comes from a fixed table by effect, not from the AI. Every number and cost is quoted from the rule and was checked against its text.' : r.notes.read,
   });

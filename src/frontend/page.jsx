@@ -114,7 +114,7 @@ function Rules() {
   const refreshPulse = (row) => run(`p${pulseId(row)}`, async () => {
     await invoke('refreshPulse', { ruleId: pulseId(row) });
     ask('pulse', pulseId(row));
-    return { text: 'Comment pulse requested. A background job reads a sample of comments within about five minutes; the page updates by itself.' };
+    return { text: 'Public comments requested. A background job reads a sample of comments within about five minutes; the page updates by itself.' };
   });
   const refreshImpact = (row) => run(`i${row.id}`, async () => {
     await invoke('refreshImpact', { ruleId: row.id });
