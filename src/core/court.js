@@ -176,11 +176,10 @@ export function courtSummary({ cases, checkedAt, query }) {
 
 // A record saved by older matching rules cannot be trusted to say vacated or blocked: those
 // stages become possible (no status change) until the rule is checked again, which happens first.
-// Records without a version that were saved after the stricter rules reached production
-// (2026-12-21 05:28 UTC) already used them.
-const STRICT_SINCE = '2026-12-21T05:28:00Z';
-export function currentCourt(court) {
-  if (!court || (court.version || 1) >= COURT_VERSION || String(court.checkedAt) >= STRICT_SINCE) return court || null;
+// Records without a version that were saved after the stricter rules reached that
+// environment (`strictSince`) already used them.
+export function currentCourt(court, strictSince = '9999') {
+  if (!court || (court.version || 1) >= COURT_VERSION || String(court.checkedAt) >= strictSince) return court || null;
   const cases = (court.cases || []).map((c) => ['VACATED', 'BLOCKED'].includes(c.stage?.stage)
     ? { ...c, stage: { ...c.stage, stage: 'POSSIBLE', history: (c.stage.history || []).filter((h) => !['VACATED', 'BLOCKED'].includes(h.stage)) } }
     : c);

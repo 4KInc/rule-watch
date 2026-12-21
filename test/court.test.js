@@ -168,7 +168,7 @@ test('a court record from the older matching rules no longer says vacated', asyn
     { caseName: 'A v. DHS', dateFiled: '2026-08-18', stage: { stage: 'VACATED', date: '2026-11-16', history: [{ stage: 'VACATED', date: '2026-11-16' }, { stage: 'APPEAL', date: '2026-11-30' }] } },
     { caseName: 'B v. DHS', dateFiled: '2026-09-01', stage: { stage: 'MOTION', date: '2026-09-02', history: [] } },
   ] };
-  const c = currentCourt(old);
+  const c = currentCourt(old, '2026-12-21T05:28:00Z');
   assert.equal(c.status, 'POSSIBLE');
   assert.equal(c.stale, true);
   assert.deepEqual(c.cases[0].stage.history.map((h) => h.stage), ['APPEAL']);
@@ -176,7 +176,8 @@ test('a court record from the older matching rules no longer says vacated', asyn
   assert.equal(a.status, 'IN EFFECT');
   // newer records are left alone
   const fresh = { ...old, checkedAt: '2026-12-21T06:00:00Z' };
-  assert.equal(currentCourt(fresh), fresh);
+  assert.equal(currentCourt(fresh, '2026-12-21T05:28:00Z'), fresh);
+  assert.equal(currentCourt(old, '2026-12-20T12:00:00Z'), old);
   assert.equal(currentCourt({ ...old, version: 2 }).status, 'VACATED');
   assert.equal(currentCourt(null), null);
   // stale records are checked again first, even when checked recently

@@ -2,7 +2,7 @@
 // stage their entries show. Needs a free CourtListener API token in the encrypted Forge variable
 // COURTLISTENER_TOKEN. Free accounts get 50 requests an hour and 125 a day, so one rule is
 // checked every 15 minutes with at most 3 requests.
-import { fetch } from '@forge/api';
+import { fetch, getAppContext } from '@forge/api';
 import { healthOk, healthError } from './health.js';
 import { kvs, WhereConditions } from '@forge/kvs';
 import { getRules, getImpact, getPulse } from './store.js';
@@ -13,7 +13,12 @@ const CL = 'https://www.courtlistener.com';
 const MAX_DOCKETS = 2;
 
 export const hasCourtToken = () => Boolean(process.env.COURTLISTENER_TOKEN);
-export const getCourt = async (ruleId) => currentCourt(await kvs.get(`court:${ruleId}`));
+// When the stricter matching rules reached each environment: development 2026-12-21 03:25 UTC,
+// production 05:28 UTC. Records saved earlier are re-checked before they can say vacated or blocked.
+const strictSince = () => {
+  try { return getAppContext().environmentType === 'PRODUCTION' ? '2026-12-21T05:28:00Z' : '2026-12-21T03:25:00Z'; } catch { return '9999'; }
+};
+export const getCourt = async (ruleId) => currentCourt(await kvs.get(`court:${ruleId}`), strictSince());
 const saveCourt = (ruleId, c) => kvs.set(`court:${ruleId}`, c);
 
 async function cl(path, params = {}) {
