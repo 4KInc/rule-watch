@@ -8,6 +8,7 @@ export const STAGES = {
   BLOCKED: { label: 'Blocked by court order', rank: 5 },
   APPEAL: { label: 'On appeal', rank: 4 },
   DISMISSED: { label: 'Case dismissed', rank: 3 },
+  POSSIBLE: { label: 'Possible court action: check the docket', rank: 2.5 },
   MOTION: { label: 'Motion to block it pending', rank: 2 },
   FILED: { label: 'Lawsuit filed', rank: 1 },
 };
@@ -31,43 +32,117 @@ export function searchQuery(rule) {
 }
 
 // A docket counts only if it was filed on or after the rule's publication and names a federal
-// party (rules are challenged by suing the agency). Anything else is left out, not guessed.
-const FEDERAL = /department of homeland security|homeland security|\bdhs\b|u\.?s\.? citizenship|uscis|department of labor|department of state|immigration and customs|\bice\b|customs and border|united states|secretary|executive office for immigration|attorney general|\bnoem\b|\brubio\b|\btrump\b/i;
+// agency or office as a party (rules are challenged by suing the agency). Parties are matched by
+// agency or role, never by an official's name, and anything else is left out, not guessed.
+const FEDERAL = /department of homeland security|\bdhs\b|u\.?\s?s\.? citizenship and immigration services|\buscis\b|department of labor|\bdol\b|department of state|immigration and customs enforcement|customs and border protection|\bcbp\b|executive office for immigration review|\beoir\b|attorney general|secretary of (homeland security|labor|state)|director of (the )?(uscis|u\.?\s?s\.? citizenship)/i;
+const ICE = /\bICE\b/; // capitals only, so a party named Ice is not taken for the agency
+export const federalParty = (names) => (names || []).some((n) => FEDERAL.test(String(n || '')) || ICE.test(String(n || '')));
 export function acceptDocket(d, rule) {
   if (!d?.caseName) return false;
   if (rule.publishedOn && d.dateFiled && String(d.dateFiled).slice(0, 10) < rule.publishedOn) return false;
-  return FEDERAL.test(d.caseName);
+  return federalParty([d.caseName, ...(Array.isArray(d.party) ? d.party : [])]);
 }
 
-const ORDER = /\b(order|opinion|judgment|memorandum)\b/i;
+const ORDER = /\b(order|opinion|judgment|memorandum|minute entry)\b/i;
 const NOT_RULING = /\b(motion|proposed order|brief|memorandum in support|response|reply|notice of (?!appeal)|declaration|exhibit|stipulat|minute entry setting)/i;
 
-// One docket entry's stage, or null. Entries are judged by their own text only.
-export function entryStage(text) {
+// Abbreviations are folded first so sentences split cleanly ("91 Fed. Reg. 44976" stays whole).
+const fold = (s) => String(s || '').replace(/\s+/g, ' ')
+  .replace(/\bFed\.\s*Reg\./gi, 'Fed Reg').replace(/\bU\.\s?S\.\s?C\./g, 'USC').replace(/\bU\.\s?S\./g, 'US')
+  .replace(/\b(v|vs|No|Nos|Inc|Corp|Dkt|ECF|Mr|Ms|Dr|al)\./g, '$1');
+const sentences = (s) => fold(s).split(/(?<=[.;!?])\s+/).filter(Boolean);
+const norm = (s) => String(s || '').toLowerCase().replace(/[^a-z0-9§ ]+/g, ' ').replace(/\s+/g, ' ').trim();
+
+// Does this sentence point at the rule itself? Its title phrase or Federal Register citation, or
+// the words a court uses for it: rule, final rule, regulation, or its effective date (APA § 705).
+export function refersToRule(sentence, rule = {}) {
+  // Court rules ("Rule 65", "Local Rule 7.1", "Federal Rules of Civil Procedure") are not the rule.
+  const n = norm(sentence).replace(/\b(local |federal )?rules? of (civil|appellate) procedure\b/g, '').replace(/\b(local |federal )?rules? \d+[a-z0-9 ]{0,6}/g, '');
+  if (/\b(final rule|interim final rule|rule|regulations?|effective date)\b/.test(n)) return true;
+  const phrase = norm(titlePhrase(rule.title));
+  if (phrase && phrase.split(' ').length >= 4 && n.includes(phrase)) return true;
+  return citationForms(rule.citation).some((c) => n.includes(norm(c)));
+}
+
+// Federal Register citations a text names, as "volume page" pairs ("91 Fed. Reg. 44976" -> "91 44976").
+const CITE = /\b(\d{2,3})\s+(?:Fed\.?\s*Reg\.?|FR)\s+(\d{3,6})\b/gi;
+export const citationsIn = (text) => [...String(text || '').matchAll(CITE)].map((m) => `${m[1]} ${m[2]}`);
+const ownCitation = (rule) => { const m = String(rule.citation || '').match(/^(\d+)\s+FR\s+(\d+)$/); return m ? `${m[1]} ${m[2]}` : null; };
+// Names this rule specifically: its citation or its title phrase.
+export function namesRule(text, rule = {}) {
+  const own = ownCitation(rule);
+  if (own && citationsIn(text).includes(own)) return true;
+  const phrase = norm(titlePhrase(rule.title));
+  return Boolean(phrase && phrase.split(' ').length >= 4 && norm(text).includes(phrase));
+}
+// Names a different rule and not this one: then "the rule" in that text is the other rule.
+export function namesOtherRule(text, rule = {}) {
+  const own = ownCitation(rule);
+  const cites = citationsIn(text);
+  return cites.length > 0 && !cites.includes(own) && !namesRule(text, rule);
+}
+
+// Case-management orders use the same words ("vacate the hearing", "stay of proceedings") but say
+// nothing about the rule. They never count.
+const PROCEDURAL = /\b(hearing|conference|deadlines?|schedul\w*|discovery|briefing|status report|oral argument|extension of time|pro hac vice|leave to (file|appear)|excess pages|mediation|trial)\b|\bstay(ed|ing|s)?\b[^.;]{0,40}\b(proceedings|the case|this case|the action|this action|litigation|this matter)\b|\b(proceedings|case|action|matter)\b[^.;]{0,20}\b(is|are) (hereby )?stayed\b|\bstay(ed|ing)?\b[^.;]{0,60}\bpending\b/i;
+export const isProcedural = (sentence) => PROCEDURAL.test(String(sentence || ''));
+
+const DENIED = /\bden(y|ies|ied|ying)\b/i;
+const GRANTED = /\b(grant(s|ed|ing)?|so ordered|hereby|allowed|(is|are) (vacated|set aside))\b/i;
+const VACATE = /\b(vacate[ds]?|vacating|set aside)\b|\bvacatur\b/i;
+const BLOCK = /\b(preliminary injunction|temporary restraining order|stay(ed)?|postpon\w*|705|enjoin\w*)\b/i;
+const BLOCK_ACT = /\b(grant(s|ed|ing)?|so ordered|hereby|postponing|postponed|enjoined|is stayed|are stayed)\b/i;
+
+// One sentence of a ruling: which way it cuts, and whether it is about the rule.
+function sentenceSignal(sentence, rule) {
+  if (isProcedural(sentence)) return null;
+  if (DENIED.test(sentence) && !/\bgrant/i.test(sentence)) return null;
+  const vac = VACATE.test(sentence) && GRANTED.test(sentence) && !/\bseek\w*\b[^.;]{0,30}\bvacatur\b/i.test(sentence);
+  const blk = !vac && BLOCK.test(sentence) && BLOCK_ACT.test(sentence) && !DENIED.test(sentence);
+  if (!vac && !blk) return null;
+  return { kind: vac ? 'VACATED' : 'BLOCKED', aboutRule: refersToRule(sentence, rule) && !namesOtherRule(sentence, rule) };
+}
+
+// One docket entry's stage, or null. Entries are judged by their own text only. VACATED and
+// BLOCKED need a ruling whose sentence names the rule and is not case management; a ruling that
+// reads that way without naming the rule is only POSSIBLE, so it never changes a status.
+export function entryStage(text, rule = {}) {
   const s = String(text || '').replace(/\s+/g, ' ');
   if (!s) return null;
   if (/notice of appeal/i.test(s)) return 'APPEAL';
   const ruling = ORDER.test(s) && !/^\s*(motion|brief|response|reply)/i.test(s) && !/proposed\]?\s*order/i.test(s);
-  if (ruling && /\b(vacat(ed|es|ing|ur)|set aside)\b/i.test(s) && /\b(grant|allow|so ordered|is vacated|are vacated|hereby)/i.test(s)) return 'VACATED';
-  if (ruling && /(preliminary injunction|temporary restraining order|\bstay(ed)?\b|postpon|705)/i.test(s) && /\bgrant(ed|ing|s)?\b/i.test(s) && !/\bden(y|ied|ying)\b/i.test(s)) return 'BLOCKED';
-  if (ruling && /\bdismiss(ed|al|ing)\b/i.test(s) && /\b(grant|so ordered|is dismissed|hereby)/i.test(s)) return 'DISMISSED';
-  if (/^\s*(emergency )?motion\b.*(preliminary injunction|temporary restraining order|stay|postpone|705|vacat|summary judgment)/i.test(s)) return 'MOTION';
+  if (ruling) {
+    const signals = sentences(s).map((x) => sentenceSignal(x, rule)).filter(Boolean);
+    const sure = signals.filter((x) => x.aboutRule);
+    if (sure.some((x) => x.kind === 'VACATED')) return 'VACATED';
+    if (sure.some((x) => x.kind === 'BLOCKED')) return 'BLOCKED';
+    if (sentences(s).some((x) => /\bdismiss(ed|al|ing)\b/i.test(x) && /\b(grant|so ordered|is dismissed|hereby)/i.test(x) && !isProcedural(x))) return 'DISMISSED';
+    if (signals.length) return 'POSSIBLE';
+  }
+  if (/^\s*(emergency )?motion\b.*(preliminary injunction|temporary restraining order|stay|postpone|705|vacat|summary judgment)/i.test(s) && !isProcedural(s)) return 'MOTION';
   if (/\bcomplaint\b/i.test(s) && !NOT_RULING.test(s.replace(/complaint/i, ''))) return 'FILED';
   return null;
 }
 
 // The case's stage: the most advanced stage any entry reached, with the entry that shows it.
 // A later dismissal or appeal does not erase an earlier vacatur; both are reported.
-export function caseStage(entries) {
+export function caseStage(entries, rule = {}) {
   let best = null;
   for (const e of entries) {
-    const stage = entryStage(e.description);
+    const stage = entryStage(e.description, rule);
     if (!stage) continue;
     if (!best || STAGES[stage].rank > STAGES[best.stage].rank || (stage === best.stage && String(e.date) > String(best.date))) {
       best = { stage, date: e.date || null, text: clip(e.description, 300), entry: e.number ?? null };
     }
   }
-  return best || { stage: 'FILED', date: null, text: null, entry: null };
+  if (!best) return { stage: 'FILED', date: null, text: null, entry: null };
+  // A docket that names another rule's citation and never this rule's is about that other rule:
+  // its orders on "the Final Rule" do not change this rule's status.
+  if (['VACATED', 'BLOCKED'].includes(best.stage)) {
+    const texts = entries.map((e) => fold(e.description));
+    if (texts.some((t) => namesOtherRule(t, rule)) && !texts.some((t) => namesRule(t, rule))) return { ...best, stage: 'POSSIBLE' };
+  }
+  return best;
 }
 
 const clip = (s, n) => { const t = String(s || '').replace(/\s+/g, ' ').trim(); return t.length > n ? `${t.slice(0, n - 1)}…` : t; };
@@ -82,7 +157,7 @@ export function courtSummary({ cases, checkedAt, query }) {
     status: top ? top.stage.stage : 'NONE',
     label: top ? STAGES[top.stage.stage].label : 'No lawsuit found',
     cases: sorted.slice(0, 5),
-    method: `Federal court dockets on CourtListener (from PACER) that cite this rule's title or Federal Register citation, filed on or after its publication, with a federal agency or official as a party. The stage comes from the docket entries' own text by fixed rules, not AI, and the entry is shown. A match is automatic: open the docket to confirm. Not every filing is on CourtListener, so "no lawsuit found" does not mean none was filed. Not legal advice.`,
+    method: `Federal court dockets on CourtListener (from PACER) that cite this rule's title or Federal Register citation, filed on or after its publication, with a federal agency or office as a party. The stage comes from the docket entries' own text by fixed rules, not AI, and the entry is shown. Vacated or blocked needs a court order whose words name the rule; an order that only might be about it shows as possible and does not change the status. A match is automatic: open the docket to confirm. Not every filing is on CourtListener, so "no lawsuit found" does not mean none was filed. Not legal advice.`,
   };
 }
 

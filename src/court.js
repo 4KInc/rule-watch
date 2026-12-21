@@ -64,7 +64,7 @@ export async function runCourt(ruleId) {
       dateFiled: day(d.dateFiled),
       url: abs(d.docket_absolute_url || d.absolute_url),
       entriesSource: source,
-      stage: caseStage(entries),
+      stage: caseStage(entries, rule),
     });
   }
   const court = courtSummary({ cases, checkedAt: new Date().toISOString(), query });
