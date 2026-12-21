@@ -161,3 +161,27 @@ test('court cases become one graph document per docket, citing every watched rul
   assert.ok(d['atlassian:document'].labels.includes('fr-2026-14439'));
   assert.deepEqual(d.associations.set[0].values, ['KAN-4']);
 });
+
+test('a court record from the older matching rules no longer says vacated', async () => {
+  const { currentCourt, courtTargets, withCourtStatus } = await import('../src/core/court.js');
+  const old = { checkedAt: '2026-12-20T18:00:00Z', status: 'VACATED', label: 'Vacated', cases: [
+    { caseName: 'A v. DHS', dateFiled: '2026-08-18', stage: { stage: 'VACATED', date: '2026-11-16', history: [{ stage: 'VACATED', date: '2026-11-16' }, { stage: 'APPEAL', date: '2026-11-30' }] } },
+    { caseName: 'B v. DHS', dateFiled: '2026-09-01', stage: { stage: 'MOTION', date: '2026-09-02', history: [] } },
+  ] };
+  const c = currentCourt(old);
+  assert.equal(c.status, 'POSSIBLE');
+  assert.equal(c.stale, true);
+  assert.deepEqual(c.cases[0].stage.history.map((h) => h.stage), ['APPEAL']);
+  const a = withCourtStatus({ status: 'IN EFFECT', reason: 'x' }, c);
+  assert.equal(a.status, 'IN EFFECT');
+  // newer records are left alone
+  const fresh = { ...old, checkedAt: '2026-12-21T06:00:00Z' };
+  assert.equal(currentCourt(fresh), fresh);
+  assert.equal(currentCourt({ ...old, version: 2 }).status, 'VACATED');
+  assert.equal(currentCourt(null), null);
+  // stale records are checked again first, even when checked recently
+  const rules = [{ id: 'a', type: 'Rule' }, { id: 'b', type: 'Rule' }];
+  const now = Date.parse('2026-12-21T07:00:00Z');
+  const t = courtTargets(rules, { a: { checkedAt: '2026-12-21T06:30:00Z', version: 2 }, b: c }, { a: 9, b: 1 }, now);
+  assert.deepEqual(t.map((r) => r.id), ['b']);
+});

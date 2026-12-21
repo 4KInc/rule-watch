@@ -6,14 +6,14 @@ import { fetch } from '@forge/api';
 import { healthOk, healthError } from './health.js';
 import { kvs, WhereConditions } from '@forge/kvs';
 import { getRules, getImpact, getPulse } from './store.js';
-import { searchQuery, acceptDocket, caseStage, courtSummary, courtTargets } from './core/court.js';
+import { searchQuery, acceptDocket, caseStage, courtSummary, courtTargets, currentCourt } from './core/court.js';
 import { lawsuitRisk } from './core/lawsuit.js';
 
 const CL = 'https://www.courtlistener.com';
 const MAX_DOCKETS = 2;
 
 export const hasCourtToken = () => Boolean(process.env.COURTLISTENER_TOKEN);
-export const getCourt = (ruleId) => kvs.get(`court:${ruleId}`);
+export const getCourt = async (ruleId) => currentCourt(await kvs.get(`court:${ruleId}`));
 const saveCourt = (ruleId, c) => kvs.set(`court:${ruleId}`, c);
 
 async function cl(path, params = {}) {

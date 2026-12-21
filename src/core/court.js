@@ -156,10 +156,15 @@ const HISTORY = ['BLOCKED', 'VACATED', 'APPEAL', 'DISMISSED'];
 const clip = (s, n) => { const t = String(s || '').replace(/\s+/g, ' ').trim(); return t.length > n ? `${t.slice(0, n - 1)}…` : t; };
 
 // The rule's court status across all matched cases: the most advanced stage wins.
+// Bumped when the matching rules change. Records saved by older rules are shown by
+// currentCourt below until they are checked again.
+export const COURT_VERSION = 2;
+
 export function courtSummary({ cases, checkedAt, query }) {
   const sorted = [...cases].sort((a, b) => STAGES[b.stage.stage].rank - STAGES[a.stage.stage].rank || String(b.dateFiled).localeCompare(String(a.dateFiled)));
   const top = sorted[0] || null;
   return {
+    version: COURT_VERSION,
     checkedAt,
     query,
     status: top ? top.stage.stage : 'NONE',
@@ -167,6 +172,21 @@ export function courtSummary({ cases, checkedAt, query }) {
     cases: sorted.slice(0, 5),
     method: `Federal court dockets on CourtListener (from PACER) that cite this rule's title or Federal Register citation, filed on or after its publication, with a federal agency or office as a party. The stage comes from the docket entries' own text by fixed rules, not AI, and the entry is shown. Vacated or blocked needs a court order whose words name the rule; an order that only might be about it shows as possible and does not change the status. A match is automatic: open the docket to confirm. Not every filing is on CourtListener, so "no lawsuit found" does not mean none was filed. Not legal advice.`,
   };
+}
+
+// A record saved by older matching rules cannot be trusted to say vacated or blocked: those
+// stages become possible (no status change) until the rule is checked again, which happens first.
+// Records without a version that were saved after the stricter rules reached production
+// (2026-12-21 05:28 UTC) already used them.
+const STRICT_SINCE = '2026-12-21T05:28:00Z';
+export function currentCourt(court) {
+  if (!court || (court.version || 1) >= COURT_VERSION || String(court.checkedAt) >= STRICT_SINCE) return court || null;
+  const cases = (court.cases || []).map((c) => ['VACATED', 'BLOCKED'].includes(c.stage?.stage)
+    ? { ...c, stage: { ...c.stage, stage: 'POSSIBLE', history: (c.stage.history || []).filter((h) => !['VACATED', 'BLOCKED'].includes(h.stage)) } }
+    : c);
+  const top = [...cases].sort((a, b) => STAGES[b.stage.stage].rank - STAGES[a.stage.stage].rank)[0];
+  const status = top ? top.stage.stage : 'NONE';
+  return { ...court, cases, status, label: top ? STAGES[status].label : 'No lawsuit found', stale: true };
 }
 
 // A court order changes what a rule means today, so it overrides the date-based status. The
@@ -194,8 +214,8 @@ export function courtLine(court) {
 export function courtTargets(rules, courts, scores, nowMs, everyDays = 3, n = 1) {
   return rules
     .filter((r) => r.type !== 'Proposed Rule')
-    .filter((r) => { const c = courts[r.id]; return !c || nowMs - Date.parse(c.checkedAt) > everyDays * 86400000; })
-    .sort((a, b) => (scores[b.id] ?? -1) - (scores[a.id] ?? -1) || String(b.publishedOn).localeCompare(String(a.publishedOn)))
+    .filter((r) => { const c = courts[r.id]; return !c || c.stale || nowMs - Date.parse(c.checkedAt) > everyDays * 86400000; })
+    .sort((a, b) => Number(Boolean(courts[b.id]?.stale)) - Number(Boolean(courts[a.id]?.stale)) || (scores[b.id] ?? -1) - (scores[a.id] ?? -1) || String(b.publishedOn).localeCompare(String(a.publishedOn)))
     .slice(0, n);
 }
 
