@@ -17,7 +17,9 @@ export function ruleTimeline({ rule, stage = {}, court = null, congress = null, 
   if (rule.complianceOn && rule.complianceOn !== rule.effectiveOn) add(rule.complianceOn, 'Compliance date');
   for (const c of court?.cases || []) {
     add(c.dateFiled, 'Lawsuit filed', { url: c.url, note: `${c.caseName}${c.court ? `, ${c.court}` : ''}. ${AUTO}`, court: true });
-    for (const h of c.stage?.history || []) {
+    // Records saved before history was kept still name their most advanced stage and its date.
+    const history = c.stage?.history || (c.stage?.date && (c.stage.stage in COURT_LABEL || c.stage.stage === 'BLOCKED') ? [c.stage] : []);
+    for (const h of history) {
       add(h.date, h.stage === 'BLOCKED' ? BLOCK_LABEL(h.text) : COURT_LABEL[h.stage], { url: c.url, note: `${c.caseName}${h.entry != null ? `, docket entry ${h.entry}` : ''}. ${AUTO}`, court: true });
     }
   }

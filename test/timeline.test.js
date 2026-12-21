@@ -41,3 +41,12 @@ test('a proposal: proposed, comments close, finalized as, with today in place', 
   });
   assert.deepEqual(t.map((e) => e.label), ['Proposed', 'Comments close', 'Today', 'Finalized as 2026-30000']);
 });
+
+test('a court record saved before history was kept still shows its stage', async () => {
+  const { ruleTimeline } = await import('../src/core/timeline.js');
+  const court = { status: 'VACATED', cases: [{ caseName: 'A v. DHS', court: 'D. Mass.', dateFiled: '2026-08-18', url: 'u', stage: { stage: 'VACATED', date: '2026-11-16', entry: 73, text: 'x' } }] };
+  const t = ruleTimeline({ rule: { id: 'r', type: 'Rule', publishedOn: '2026-07-17' }, court, today: '2026-12-21' });
+  const labels = t.map((e) => `${e.date} ${e.label}`);
+  assert.ok(labels.includes('2026-08-18 Lawsuit filed'));
+  assert.ok(labels.includes('2026-11-16 Vacated by court'));
+});

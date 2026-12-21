@@ -104,7 +104,7 @@ export function RuleDetail({ row: r, actions, tabsId, inPanel = false }) {
             {r.keyDate && <Text><Strong>{r.keyDate.kind} {r.keyDate.date}</Strong>, {dueText(r.daysLeft)}</Text>}
           </Inline>
           <Text size="small">{r.reason}</Text>
-          <Text size="small">{kindOf(r)}, published {r.publishedOn}. <Link href={r.url} openNewTab>Read it on the Federal Register</Link></Text>
+          <Text size="small">{kindOf(r)}, published {r.publishedOn}.{'\u00a0'}<Link href={r.url} openNewTab>Read it on the Federal Register</Link></Text>
           {!inPanel && r.workItems?.length > 0 && (actions?.assign ? <Owners row={r} actions={actions} /> : <Text size="small">Work item: {r.workItems.map((w, i) => <React.Fragment key={w.key}>{i ? ', ' : ''}<Link href={`/browse/${w.key}`}>{w.key}</Link> ({w.status})</React.Fragment>)}{r.owner ? `, owned by ${r.owner}` : ', no owner yet'}</Text>)}
           <Topics row={r} />
         </Stack>
