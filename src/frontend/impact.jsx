@@ -60,6 +60,7 @@ export function ImpactCard({ impact, compact = false }) {
       ))}
       {compact && impact.groups.length > groups.length && <Text size="small">…and {impact.groups.length - groups.length} more groups.</Text>}
       <Text size="small"><Em>{impact.method}</Em></Text>
+      {impact.howMade && <Text size="small">{impact.howMade}</Text>}
     </Stack>
   );
 }

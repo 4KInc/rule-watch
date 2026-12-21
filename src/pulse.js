@@ -1,6 +1,7 @@
 // Comment pulse I/O: reads a sample of public comments from Regulations.gov and asks an
 // Atlassian-hosted model (Forge LLM) to estimate each one's stance. Runs in the background
 // (a scheduled trigger every five minutes), never in a page request.
+import { provenance } from './core/provenance.js';
 import { chat } from '@forge/llm';
 import { healthOk, healthError } from './health.js';
 import {
@@ -113,7 +114,10 @@ async function scanOrganizations(rule, objectId, total) {
   };
 }
 
+// Every message sent in the current pulse run, for its provenance record.
+let sent = [];
 async function ask(content, maxTokens = 2500) {
+  sent.push(content);
   let res;
   try {
     res = await chat({ model: MODEL, temperature: 0, max_completion_tokens: maxTokens, messages: [{ role: 'system', content: SYSTEM_PROMPT }, { role: 'user', content }] });
@@ -137,6 +141,7 @@ async function classify(rule, batch) {
 export async function runPulse(ruleId) {
   const rule = await getRule(ruleId);
   if (!rule?.docket?.documentId) return null;
+  sent = [];
   const { total, objectId, comments } = await sampleComments(rule.docket.documentId);
   const batches = [];
   for (let i = 0; i < comments.length; i += BATCH) batches.push(comments.slice(i, i + BATCH));
@@ -154,6 +159,7 @@ export async function runPulse(ruleId) {
   let organizations = null;
   try { organizations = await scanOrganizations(rule, objectId, total); } catch (e) { if (isQuota(e)) throw e; console.warn(`organization scan failed: ${e.message}`); }
   const pulse = summarizePulse({ total, classified, themes, docket: rule.docket, at: new Date().toISOString(), organizations });
+  pulse.provenance = provenance({ model: MODEL, systemPrompt: SYSTEM_PROMPT, inputs: sent, at: pulse.at });
   await savePulse(rule.id, pulse);
   console.log('pulse', JSON.stringify({ rule: rule.id, total, sampled: pulse.sampled, counts: pulse.counts }));
   if (organizations) console.log('pulse orgs', rule.id, JSON.stringify({ scanned: organizations.scanned, found: organizations.found, known: organizations.list.filter((o) => o.known).map((o) => o.name) }));

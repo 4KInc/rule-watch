@@ -3,6 +3,7 @@
 // trigger every five minutes, shared with the comment pulse; two rules per run), never in a page request.
 import { chat } from '@forge/llm';
 import { healthOk, healthError } from './health.js';
+import { provenance } from './core/provenance.js';
 import {
   IMPACT_SYSTEM, IMPACT_VERSION, htmlToText, pickPassages, impactPrompt, parseImpact, summarizeImpact, impactTargets,
 } from './core/impact.js';
@@ -36,10 +37,12 @@ export async function runImpact(ruleId) {
   }
   const passages = pickPassages(text);
   let impact = null;
+  const sent = [];
   // Two tries: the model occasionally returns JSON that does not parse.
   for (let attempt = 1; attempt <= 2 && !impact; attempt += 1) {
     let reply;
     try {
+      sent.push(impactPrompt(rule, passages));
       const res = await chat({
         model: MODEL, temperature: 0, max_completion_tokens: 2000,
         messages: [{ role: 'system', content: IMPACT_SYSTEM }, { role: 'user', content: impactPrompt(rule, passages) }],
@@ -58,6 +61,7 @@ export async function runImpact(ruleId) {
     } catch (e) { console.warn(`blast radius unreadable for ${rule.id} (try ${attempt}): ${e.message}`); }
   }
   if (!impact) { await saveImpact(rule.id, { v: IMPACT_VERSION, at, failed: true }); return null; }
+  impact.provenance = provenance({ model: MODEL, systemPrompt: IMPACT_SYSTEM, version: IMPACT_VERSION, inputs: sent, at });
   await saveImpact(rule.id, impact);
   console.log('blast radius', JSON.stringify({ rule: rule.id, overall: impact.overall, groups: impact.groups.map((g) => `${g.group}:${g.severity}${g.number ? ':n' : ''}${g.cost ? ':$' : ''}`), droppedFigures: impact.droppedFigures, chars: [passages.length, text.length] }));
   try { await postFindingsFor(rule.id); } catch (e) { console.warn(`key findings not updated: ${e.message}`); }

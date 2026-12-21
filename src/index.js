@@ -15,6 +15,7 @@ import { runDueImpact, requestImpact } from './impact.js';
 import { impactLine } from './core/impact.js';
 import { sectionNotes } from './core/pending.js';
 import { ruleTimeline } from './core/timeline.js';
+import { provenanceLine } from './core/provenance.js';
 import { SOURCES, healthRows, readingProgress } from './core/health.js';
 import { getHealth } from './health.js';
 import {
@@ -85,9 +86,9 @@ const publicRow = (r) => ({
   finalizedAs: r.stage?.finalizedAs || null,
   fromProposal: r.stage?.fromProposal || null,
   mood: moodLine(r.pulse),
-  pulse: r.pulse ? { ...r.pulse, sample: undefined, top: (r.pulse.top || []).map((c) => ({ ...c, excerpt: plainText(c.excerpt) })) } : null,
+  pulse: r.pulse ? { ...r.pulse, howMade: provenanceLine(r.pulse.provenance), sample: undefined, top: (r.pulse.top || []).map((c) => ({ ...c, excerpt: plainText(c.excerpt) })) } : null,
   summary: r.impact?.summary || [],
-  whoItAffects: r.impact?.groups ? { overall: r.impact.overall, groups: r.impact.groups, summary: r.impact.summary || [], at: r.impact.at, method: r.impact.method } : null,
+  whoItAffects: r.impact?.groups ? { overall: r.impact.overall, groups: r.impact.groups, summary: r.impact.summary || [], at: r.impact.at, method: r.impact.method, provenance: r.impact.provenance || null, howMade: provenanceLine(r.impact.provenance) } : null,
   whoItAffectsPending: !r.impact?.groups,
   readAt: r.impact?.at || null,
   readRefused: Boolean(r.impact?.refused && r.impact?.reason === 'moderation'),
