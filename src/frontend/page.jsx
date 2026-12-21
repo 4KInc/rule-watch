@@ -126,6 +126,10 @@ function Rules() {
     ask('court', row.id);
     return { text: 'Check requested. A background job searches CourtListener and GovInfo within about five minutes; the page updates by itself.' };
   });
+  const assign = (issueKey, accountId) => run(`a${issueKey}`, async () => {
+    await invoke('assignWorkItem', { issueKey, accountId });
+    return { text: `${issueKey} assigned. The rule now has an owner.`, key: issueKey };
+  });
   const link = () => run('link', async () => {
     const r = await invoke('linkWorkItem', { ruleId: linkRule.value, issueKey: linkKey });
     setLinkKey(''); setLinkReset((x) => x + 1);
@@ -134,7 +138,7 @@ function Rules() {
 
 
   const c = data.summary.counts;
-  const actions = { busy, waiting, aiLimited: data.aiLimited, pulseEnabled: data.pulseEnabled, courtEnabled: data.courtEnabled, refreshImpact, refreshPulse, refreshCourt };
+  const actions = { busy, waiting, aiLimited: data.aiLimited, pulseEnabled: data.pulseEnabled, courtEnabled: data.courtEnabled, refreshImpact, refreshPulse, refreshCourt, assign };
   const byTopic = topic ? data.rows.filter((r) => r.topics.includes(topic.value)) : data.rows;
   const viewTest = (VIEWS.find(([k]) => k === view) || VIEWS[0])[2];
   const shown = byTopic.filter(viewTest);
@@ -281,12 +285,19 @@ function Rules() {
 
       <ModalTransition>
         {open && (
-          <Modal onClose={() => setOpenId(null)} width="x-large">
+          <Modal onClose={() => { setOpenId(null); setNotice(null); }} width="x-large">
             <ModalHeader><ModalTitle>{open.title}</ModalTitle></ModalHeader>
-            <ModalBody><RuleDetail row={open} actions={actions} tabsId={`detail-${open.id}`} /></ModalBody>
+            <ModalBody>
+              <Stack space="space.150">
+                {notice && (notice.error
+                  ? <SectionMessage appearance="error"><Text>{notice.error}</Text></SectionMessage>
+                  : <SectionMessage appearance="success"><Text>{notice.text} {notice.key && <Link href={`/browse/${notice.key}`} openNewTab>Open {notice.key}</Link>}</Text></SectionMessage>)}
+                <RuleDetail row={open} actions={actions} tabsId={`detail-${open.id}`} />
+              </Stack>
+            </ModalBody>
             <ModalFooter>
               {!open.workItems.length && open.status !== 'COMMENT PERIOD CLOSED' && <Button isDisabled={!project || Boolean(busy)} isLoading={busy === open.id} onClick={() => create(open)}>Create work item</Button>}
-              <Button appearance="primary" onClick={() => setOpenId(null)}>Close</Button>
+              <Button appearance="primary" onClick={() => { setOpenId(null); setNotice(null); }}>Close</Button>
             </ModalFooter>
           </Modal>
         )}

@@ -1,6 +1,6 @@
 import React from 'react';
 import {
-  Box, Button, Inline, Link, Lozenge, Spinner, Stack, Strong, Tab, TabList, TabPanel, Tabs, Tag, TagGroup, Text, Em, Tooltip, xcss,
+  Box, Button, Inline, Link, Lozenge, Spinner, Stack, Strong, Tab, TabList, TabPanel, Tabs, Tag, TagGroup, Text, Em, Tooltip, UserPicker, xcss,
 } from '@forge/react';
 import { statusAppearance, dueText } from './shared.js';
 import { ImpactCard } from './impact.jsx';
@@ -44,6 +44,22 @@ function Action({ actions, kind, id, label, waitText, onClick, ai = true }) {
 }
 
 const FACTS = xcss({ paddingBlockEnd: 'space.100' });
+const PICKER = xcss({ width: '260px' });
+
+// Each linked work item, with who owns it and a way to change that without leaving the dialog.
+function Owners({ row, actions }) {
+  return (
+    <Stack space="space.100">
+      {row.workItems.map((w) => (
+        <Inline key={w.key} space="space.100" alignBlock="center" shouldWrap>
+          <Text><Strong><Link href={`/browse/${w.key}`} openNewTab>{w.key}</Link></Strong> {w.status} · {w.assignee ? `owned by ${w.assignee}` : 'no owner yet'}</Text>
+          {!w.assignee && <Button spacing="compact" appearance="primary" isDisabled={Boolean(actions.busy)} isLoading={actions.busy === `a${w.key}`} onClick={() => actions.assign(w.key, 'me')}>Assign to me</Button>}
+          <Box xcss={PICKER}><UserPicker name={`assignee-${w.key}`} label="" placeholder={w.assignee ? 'Reassign to…' : 'Or assign to…'} onChange={(u) => u?.id && actions.assign(w.key, u.id)} /></Box>
+        </Inline>
+      ))}
+    </Stack>
+  );
+}
 const STEP = xcss({ borderLeftWidth: 'border.width.outline', borderLeftStyle: 'solid', borderLeftColor: 'color.border', paddingInlineStart: 'space.100', paddingInlineEnd: 'space.050' });
 const NOW_STEP = xcss({ borderLeftWidth: 'border.width.outline', borderLeftStyle: 'solid', borderLeftColor: 'color.border.brand', paddingInlineStart: 'space.100', paddingInlineEnd: 'space.050' });
 
@@ -89,7 +105,7 @@ export function RuleDetail({ row: r, actions, tabsId, inPanel = false }) {
           </Inline>
           <Text size="small">{r.reason}</Text>
           <Text size="small">{kindOf(r)}, published {r.publishedOn}. <Link href={r.url} openNewTab>Read it on the Federal Register</Link></Text>
-          {!inPanel && r.workItems?.length > 0 && <Text size="small">Work item: {r.workItems.map((w, i) => <React.Fragment key={w.key}>{i ? ', ' : ''}<Link href={`/browse/${w.key}`}>{w.key}</Link> ({w.status})</React.Fragment>)}{r.owner ? `, owned by ${r.owner}` : ', no owner yet'}</Text>}
+          {!inPanel && r.workItems?.length > 0 && (actions?.assign ? <Owners row={r} actions={actions} /> : <Text size="small">Work item: {r.workItems.map((w, i) => <React.Fragment key={w.key}>{i ? ', ' : ''}<Link href={`/browse/${w.key}`}>{w.key}</Link> ({w.status})</React.Fragment>)}{r.owner ? `, owned by ${r.owner}` : ', no owner yet'}</Text>)}
           <Topics row={r} />
         </Stack>
       </Box>

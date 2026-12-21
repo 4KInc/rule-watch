@@ -22,7 +22,7 @@ import {
 } from './store.js';
 import { syncAll, ingest } from './sync.js';
 import {
-  visibleWork, projectsForUser, createWorkItem, setRuleProperty, getRuleProperty, canEdit, isJiraAdmin,
+  visibleWork, projectsForUser, createWorkItem, setRuleProperty, getRuleProperty, canEdit, isJiraAdmin, assignWorkItem,
 } from './jira.js';
 
 const Resolver = ResolverModule.default ?? ResolverModule;
@@ -189,6 +189,13 @@ page.define('createWorkItem', async ({ payload }) => {
   catch (e) { console.warn(`rule property on ${key} not written: ${e.message}`); }
   await ingest([rule]); // the graph document now points at the work item
   await shareFindings(rule, key);
+  return { key };
+});
+page.define('assignWorkItem', async ({ payload, context }) => {
+  const key = String(payload.issueKey || '').trim().toUpperCase();
+  const accountId = payload.accountId === 'me' ? context.accountId : String(payload.accountId || '');
+  if (!key || !accountId) throw new Error('Pick someone to assign.');
+  await assignWorkItem(key, accountId);
   return { key };
 });
 page.define('linkWorkItem', async ({ payload }) => {

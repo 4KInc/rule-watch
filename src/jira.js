@@ -177,3 +177,10 @@ export async function addMentionComment(issueKey, accountId, lines, ruleTitle) {
     method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ body, properties: INTERNAL }),
   }), 'Mention the owner');
 }
+
+// Assign a work item as the signed-in user (Jira checks their Assign permission). null unassigns.
+export async function assignWorkItem(issueKey, accountId) {
+  await ok(await api.asUser().requestJira(route`/rest/api/3/issue/${issueKey}/assignee`, {
+    method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ accountId }),
+  }), `Assign ${issueKey}`);
+}
