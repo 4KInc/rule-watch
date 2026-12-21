@@ -28,12 +28,15 @@ Below it, every rule in one table, with filter buttons (All, Needs you, Open for
 | **What it watches (immigration)** | DHS and USCIS rules (8 CFR), Labor's H-1B wage and PERM rules (20 CFR 655, 656), State Department visa rules (22 CFR 41, 42, 62), and presidential proclamations and orders on entry and visas. Final and proposed rules, one year back |
 | **Summary** | Rules run to dozens of pages. Each one gets a plain-English summary of up to 3 sentences: what it does and what changes in practice. AI-written from the rule's full text and labelled as such, with the Federal Register link beside it |
 | **Who it affects** | Who each rule affects and how much: up to 5 affected groups (H-1B workers between jobs, H-4 spouses, F-1 students on OPT, employers...), what changes for each, and the agency's own figures quoted from the rule. The groups are an AI reading of the rule's full text; the **severity is not AI**: it comes from a fixed table by effect, and every figure is checked word for word against the rule |
-| **What the public said** | For each proposal with comments: the count (fact, from Regulations.gov), support / oppose / neutral and the main reasons (AI estimate on a sample of 40, labelled as one), which organizations commented and what they asked, comments to read first, and the final rule it became, if any. The same findings are posted to the rule's Jira work item as an internal note |
-| **Lawsuit risk** | Low, Elevated or High from points plain code adds up: how severe the effects are, whether organizations are burdened, well-known organizations commenting and opposing, how many comments oppose, comment volume, and interim final rules. Every point is shown with its reason; it is a signal, not a probability |
+| **Public comments** | For each proposal with comments: the count (fact, from Regulations.gov), support / oppose / neutral and the main reasons (AI estimate on a sample of 40, labelled as one), which organizations commented and what they asked, comments to read first, and the final rule it became, if any. The same findings are posted to the rule's Jira work item as an internal note |
+| **Lawsuit risk** | Low, Elevated or High, from the same signs on every rule, weighed by plain code: how severe the effects are, whether organizations are burdened, well-known organizations commenting and opposing, how many comments oppose, comment volume, Congress moving against it, and interim final rules. Each reason is given in plain words; it is a prompt to look closer, not a probability |
 | **Congress** | A **Congress involved** tag, from public records, not AI: Congressional Review Act disapproval resolutions that name the rule (from GovInfo, with their latest step and a Congress.gov link), members of Congress who filed comments, and a law the rule carries out |
 | **Rule PDF on the work item** | The rule's official Federal Register PDF, as printed (from govinfo.gov), is attached to each linked work item, so the team reads the rule where they work |
 | **Court status** | For final rules: lawsuits found on CourtListener's federal dockets, and the stage their entries show (filed, motion pending, blocked, vacated, dismissed, on appeal). A block or vacatur changes the rule's status to BLOCKED BY COURT or VACATED BY COURT, with the case named |
-| **Work items** | One click per rule, or automatic: with **auto-create** on, each new rule on the topics you pick gets an unassigned work item in your default project. It still shows NEEDS OWNER until someone is assigned |
+| **Timeline** | At the top of every rule: its dated events in order (proposed, comments close, finalized, effective, lawsuit filed, postponed, appealed, vacated, resolutions in Congress) with today marked. For duration of status: published 2026-07-17, postponed by the court 2026-09-14, effective 2026-09-15, vacated 2026-11-16 |
+| **Work items** | From the rule's own dialog: **Create work item**, **Assign to me** (or pick a person), open it: 3 clicks. Or automatic: with **auto-create** on, each new rule on the topics you pick gets an unassigned work item in your default project. It still shows NEEDS OWNER until someone is assigned |
+| **When something changes** | When a rule is finalized, its comments close, a court blocks or vacates it, or a resolution in Congress is introduced or moves, the work item's Key findings note gets a dated *What changed* line and the assignee is @-mentioned once, so Jira notifies them |
+| **How each AI result was made** | Under every summary, reading and comment estimate: the model, the prompt version, the number of calls, the SHA-256 of exactly what was sent, and when |
 | **What a person still decides** | Whether a rule affects a client and what to do. An attorney writes that in the work item; Rule Watch tracks the date, the topics and the owner. It is not legal advice |
 | **Data** | Real documents from the Federal Register API, refreshed daily. No sample data in the app |
 | **Who decides the status** | Plain code, from the rule's published dates and the linked work item. AI explains; it never sets a date or a status |
@@ -346,6 +349,20 @@ Code layout: `src/core/rules.js` (dates and statuses, no I/O), `src/core/pulse.j
 - Court and Congress checks use no AI.
 
 These are estimates from the hourly limit, not from an invoice; Forge does not show per-call prices to the app.
+
+## Beyond immigration: a bank compliance team
+
+The same app with the watch list set to **Pick agencies**, CFPB and OCC, on the development site on 21 Dec 2026 (120 days back): 13 rules, with dates, status and owners at once, and summaries filling in over the next half hour.
+
+![The Rules page watching CFPB and OCC: 13 rules from Sep to Dec 2026, most urgent first](docs/images/bank-cfpb-occ.png)
+
+What a bank's compliance team gets from it:
+- **The deadline that matters, not the first one printed.** The CFPB's mortgage servicing rule (2026-25387, Regulation X) is effective 2027-03-01, but servicers must comply by 2027-12-13; Rule Watch keys the work item to the compliance date.
+- **A batch of year-end threshold changes** (Regulation Z, Regulation M, higher-priced mortgage appraisal exemptions, FCRA disclosures), all effective 2027-01-01, each with its own owned work item and status.
+- **Joint rules shown once,** with every agency that issued them (for example the appraisal threshold rule from OCC, the Federal Reserve and CFPB).
+- **Proposals with their comment deadline** (OCC's *Violations of Laws or Regulations*, comments closed 2026-10-01) and, once final, the link from proposal to final rule.
+
+Court status, Congress, public comments and lawsuit risk work the same way for any agency; the immigration topics simply do not apply.
 
 ## Limits
 
