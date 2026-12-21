@@ -57,8 +57,23 @@ Rule Watch puts each rule next to the work that answers it, so "is anyone on thi
 | H-1B petition fee | Proposed rule 2026-17324 (and its correction) | Comments closed |
 | H-1B entry restriction | Proclamation 2026-19554 | No date in the Federal Register metadata; read the text |
 | OPT fees | Proposed rule 2026-20660 | Comments closed 2026-11-09 |
-| Fixed admission period for F and J (duration of status) | Final rule 2026-14439 | In effect since 2026-09-15 |
+| Fixed admission period for F and J (duration of status) | Final rule 2026-14439 | Vacated by a federal court on 2026-11-16 (it took effect 2026-09-15) |
 | No more automatic EAD extensions | Final rule 2026-20955 | In effect since 2026-10-14 |
+
+## How it differs from what firms use today
+
+Compared by kind of tool, not by product. "Rule Watch" means what the app does today; the other columns describe what each kind of tool typically gives a firm on its own.
+
+| | Federal Register email alerts | Law-firm newsletters and client alerts | Spreadsheet tracker | Commercial regulatory-change tools | Rule Watch |
+|---|---|---|---|---|---|
+| New rules arrive by themselves | Yes | Yes, chosen by the author | No, someone adds them | Yes | Yes, daily from the Federal Register |
+| One owned work item per rule, in the firm's own Jira | No | No | A row with a name typed in | Usually in the tool's own task list | Yes: create or link, assign, 3 clicks from the rule |
+| Status worked out from the work item and the rule's dates | No | No | By hand | Varies | Yes: overdue, at risk, needs owner, done |
+| Who it affects, with figures checked against the rule text | No | In prose, when covered | No | Varies; often a summary | AI reading; every figure must appear word for word in the rule, else it is dropped |
+| Public comments: sampled stances and which organizations commented | No | Sometimes, in prose | No | Rarely | AI estimate from 40 comments, with each label checkable at its link |
+| Proposal linked to its final rule | No | When written up | By hand | Varies | Yes, by Regulation Identifier Number |
+| Court and Congress status after the rule is final | No | When covered | By hand | Varies | Automatic matches from CourtListener and GovInfo, marked to check |
+| Search and ask in Rovo, alongside the firm's other Atlassian work | No | No | No | No | Yes: Teamwork Graph connector, Rovo agent and MCP tools |
 
 ## A rule, start to finish
 
