@@ -50,7 +50,8 @@ export const getSync = async () => (await kvs.get('sync')) || null;
 export const getPulse = (ruleId) => kvs.get(`pulse:${ruleId}`);
 export const savePulse = (ruleId, pulse) => kvs.set(`pulse:${ruleId}`, pulse);
 // One key per request, so clicks that arrive together cannot overwrite each other.
-export async function addPulseRequest(ruleId) { await kvs.set(`pulsereq:${ruleId}`, Date.now()); }
+// `at` orders the queue (oldest first); a small number puts a request ahead of everything else.
+export async function addPulseRequest(ruleId, at = Date.now()) { await kvs.set(`pulsereq:${ruleId}`, at); }
 export async function takePulseRequest() {
   const { results } = await kvs.query().where('key', WhereConditions.beginsWith('pulsereq:')).limit(20).getMany();
   if (!results.length) return null;
@@ -61,7 +62,8 @@ export async function takePulseRequest() {
 
 export const getImpact = (ruleId) => kvs.get(`impact:${ruleId}`);
 export const saveImpact = (ruleId, impact) => kvs.set(`impact:${ruleId}`, impact);
-export async function addImpactRequest(ruleId) { await kvs.set(`impactreq:${ruleId}`, Date.now()); }
+export async function addImpactRequest(ruleId, at = Date.now()) { await kvs.set(`impactreq:${ruleId}`, at); }
+export async function addCourtRequest(ruleId, at = Date.now()) { await kvs.set(`courtreq:${ruleId}`, at); }
 export async function takeImpactRequest() {
   const { results } = await kvs.query().where('key', WhereConditions.beginsWith('impactreq:')).limit(20).getMany();
   if (!results.length) return null;

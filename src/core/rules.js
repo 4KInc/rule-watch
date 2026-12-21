@@ -334,3 +334,18 @@ export function toGraphDocument(rule, linkedKeys = [], now = new Date()) {
   if (linkedKeys.length) doc.associations = { lastUpdatedAt: iso, set: [{ associationType: 'issueIdOrKeys', values: linkedKeys }] };
   return doc;
 }
+
+// On a new installation the first sync reads three rules before anything else, so a first-time
+// user sees complete cards within minutes instead of waiting for the normal order. Each step is
+// only planned where it applies (comments for proposals with a docket, courts for final rules),
+// and rules this site did not sync are skipped.
+export const KEY_RULES = ['2026-23370', '2026-18631', '2026-14439'];
+export function firstReadPlan(rules, keys = KEY_RULES) {
+  const byId = new Map(rules.map((r) => [r.id, r]));
+  const present = keys.map((k) => byId.get(k)).filter(Boolean);
+  return {
+    impact: present.map((r) => r.id),
+    pulse: present.filter((r) => r.type === 'Proposed Rule' && r.docket).map((r) => r.id),
+    court: present.filter((r) => r.type !== 'Proposed Rule').map((r) => r.id),
+  };
+}

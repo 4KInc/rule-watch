@@ -1,9 +1,9 @@
 // Pulls rules from the Federal Register API and sends them to Teamwork Graph.
 import { graph } from '@forge/teamwork-graph';
 import {
-  normalizeRule, toGraphDocument, topicsFor, isImmigrationPresidential, WATCH_LISTS, DEFAULT_WATCH_LIST,
+  normalizeRule, toGraphDocument, topicsFor, isImmigrationPresidential, WATCH_LISTS, DEFAULT_WATCH_LIST, firstReadPlan,
 } from './core/rules.js';
-import { getSettings, saveRules, getConnectionId, getLinks } from './store.js';
+import { getSettings, saveRules, getConnectionId, getLinks, getSync, addImpactRequest, addPulseRequest, addCourtRequest } from './store.js';
 
 const API = 'https://www.federalregister.gov/api/v1/documents.json';
 const FIELDS = ['document_number', 'type', 'subtype', 'title', 'abstract', 'agencies', 'dates', 'effective_on', 'comments_close_on', 'publication_date', 'html_url', 'action', 'citation', 'pdf_url', 'regulation_id_numbers', 'regulations_dot_gov_info'];
@@ -89,7 +89,16 @@ export async function syncAll() {
   const settings = await getSettings();
   const rules = await fetchRules(settings);
   const at = new Date().toISOString();
+  const firstSync = !(await getSync());
   await saveRules(rules, at);
+  if (firstSync) {
+    // Timestamps 1, 2, 3 sort ahead of any real request, so these run first in each queue.
+    const plan = firstReadPlan(rules);
+    for (const [i, id] of plan.impact.entries()) await addImpactRequest(id, i + 1);
+    for (const [i, id] of plan.pulse.entries()) await addPulseRequest(id, i + 1);
+    for (const [i, id] of plan.court.entries()) await addCourtRequest(id, i + 1);
+    console.log('first sync: key rules queued', JSON.stringify(plan));
+  }
   let auto = { created: [] };
   // Loaded here so the fetch-and-shape code stays importable in plain Node tests.
   try { const { autoCreate } = await import('./auto.js'); auto = await autoCreate(settings, rules); } catch (e) { console.warn(`auto-create failed: ${e.message}`); }
