@@ -14,6 +14,7 @@ import { runDuePulse, requestPulse, hasRegsKey } from './pulse.js';
 import { runDueImpact, requestImpact } from './impact.js';
 import { impactLine } from './core/impact.js';
 import { sectionNotes } from './core/pending.js';
+import { ruleTimeline } from './core/timeline.js';
 import { SOURCES, healthRows, readingProgress } from './core/health.js';
 import { getHealth } from './health.js';
 import {
@@ -94,6 +95,7 @@ const publicRow = (r) => ({
   lawsuitRisk: lawsuitRisk({ rule: r.rule, impact: r.impact, pulse: r.pulse, congress: r.congress }),
   congress: r.congress || null,
   court: r.court || null,
+  timeline: ruleTimeline({ rule: r.rule, stage: r.stage || {}, court: r.court, congress: r.congress, today: today() }),
 });
 
 // ---- Teamwork Graph connector ----

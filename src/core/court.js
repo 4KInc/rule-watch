@@ -128,22 +128,30 @@ export function entryStage(text, rule = {}) {
 // A later dismissal or appeal does not erase an earlier vacatur; both are reported.
 export function caseStage(entries, rule = {}) {
   let best = null;
+  const firsts = {};
   for (const e of entries) {
     const stage = entryStage(e.description, rule);
     if (!stage) continue;
-    if (!best || STAGES[stage].rank > STAGES[best.stage].rank || (stage === best.stage && String(e.date) > String(best.date))) {
-      best = { stage, date: e.date || null, text: clip(e.description, 300), entry: e.number ?? null };
-    }
+    const ev = { stage, date: e.date || null, text: clip(e.description, 300), entry: e.number ?? null };
+    if (!best || STAGES[stage].rank > STAGES[best.stage].rank || (stage === best.stage && String(e.date) > String(best.date))) best = ev;
+    if (HISTORY.includes(stage) && (!firsts[stage] || String(ev.date) < String(firsts[stage].date))) firsts[stage] = ev;
   }
-  if (!best) return { stage: 'FILED', date: null, text: null, entry: null };
+  if (!best) return { stage: 'FILED', date: null, text: null, entry: null, history: [] };
+  let history = Object.values(firsts).sort((a, b) => String(a.date).localeCompare(String(b.date)));
   // A docket that names another rule's citation and never this rule's is about that other rule:
   // its orders on "the Final Rule" do not change this rule's status.
   if (['VACATED', 'BLOCKED'].includes(best.stage)) {
     const texts = entries.map((e) => fold(e.description));
-    if (texts.some((t) => namesOtherRule(t, rule)) && !texts.some((t) => namesRule(t, rule))) return { ...best, stage: 'POSSIBLE' };
+    if (texts.some((t) => namesOtherRule(t, rule)) && !texts.some((t) => namesRule(t, rule))) {
+      best = { ...best, stage: 'POSSIBLE' };
+      history = history.filter((h) => !['VACATED', 'BLOCKED'].includes(h.stage));
+    }
   }
-  return best;
+  return { ...best, history };
 }
+
+// Stages worth a dated event on the rule's timeline (first entry of each).
+const HISTORY = ['BLOCKED', 'VACATED', 'APPEAL', 'DISMISSED'];
 
 const clip = (s, n) => { const t = String(s || '').replace(/\s+/g, ' ').trim(); return t.length > n ? `${t.slice(0, n - 1)}…` : t; };
 

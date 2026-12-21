@@ -1,6 +1,6 @@
 import React from 'react';
 import {
-  Box, Button, Inline, Link, Lozenge, Spinner, Stack, Strong, Tab, TabList, TabPanel, Tabs, Tag, TagGroup, Text, Em, xcss,
+  Box, Button, Inline, Link, Lozenge, Spinner, Stack, Strong, Tab, TabList, TabPanel, Tabs, Tag, TagGroup, Text, Em, Tooltip, xcss,
 } from '@forge/react';
 import { statusAppearance, dueText } from './shared.js';
 import { ImpactCard } from './impact.jsx';
@@ -44,6 +44,34 @@ function Action({ actions, kind, id, label, waitText, onClick, ai = true }) {
 }
 
 const FACTS = xcss({ paddingBlockEnd: 'space.100' });
+const STEP = xcss({ borderLeftWidth: 'border.width.outline', borderLeftStyle: 'solid', borderLeftColor: 'color.border', paddingInlineStart: 'space.100', paddingInlineEnd: 'space.050' });
+const NOW_STEP = xcss({ borderLeftWidth: 'border.width.outline', borderLeftStyle: 'solid', borderLeftColor: 'color.border.brand', paddingInlineStart: 'space.100', paddingInlineEnd: 'space.050' });
+
+// The rule's dated events left to right, today marked where it falls. Events from automatic
+// matches (courts, Congress) carry an asterisk and say so on hover.
+export function Timeline({ events }) {
+  if (!events?.length) return null;
+  const auto = events.some((e) => e.note && /Automatic/.test(e.note));
+  return (
+    <Stack space="space.075">
+      <Inline space="space.100" alignBlock="start" shouldWrap>
+        {events.map((e) => {
+          const label = e.url ? <Link href={e.url} openNewTab>{e.label}</Link> : e.label;
+          const body = (
+            <Box xcss={e.today ? NOW_STEP : STEP}>
+              <Stack space="space.0">
+                <Text size="small">{e.date}</Text>
+                {e.today ? <Lozenge appearance="inprogress">Today</Lozenge> : <Text size="small"><Strong>{label}{e.note && /Automatic/.test(e.note) ? ' *' : ''}</Strong></Text>}
+              </Stack>
+            </Box>
+          );
+          return e.note ? <Tooltip key={`${e.date}${e.label}`} content={e.note}>{body}</Tooltip> : <React.Fragment key={`${e.date}${e.label}`}>{body}</React.Fragment>;
+        })}
+      </Inline>
+      {auto && <Text size="small"><Em>* Automatic match from court dockets or Congress records: check the source.</Em></Text>}
+    </Stack>
+  );
+}
 
 // Everything Rule Watch knows about one rule: the facts, then three tabs. Used in the page's
 // detail dialog and in the work item panel. actions is optional (the panel is read-only).
@@ -65,6 +93,7 @@ export function RuleDetail({ row: r, actions, tabsId, inPanel = false }) {
           <Topics row={r} />
         </Stack>
       </Box>
+      <Timeline events={r.timeline} />
       <Tabs id={tabsId}>
         <TabList>
           <Tab>Who it affects</Tab>
