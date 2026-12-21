@@ -3,11 +3,13 @@
 // a failure to write health must not stop the work itself.
 import { kvs } from '@forge/kvs';
 
-const seenOk = new Set(); // one success write per source per invocation is enough
+// Forge can reuse a warm runtime between runs, so this is a time, not a flag: at most one success
+// write per source every five minutes.
+const lastWrite = new Map();
 
 export async function healthOk(source) {
-  if (seenOk.has(source)) return;
-  seenOk.add(source);
+  if (Date.now() - (lastWrite.get(source) || 0) < 5 * 60 * 1000) return;
+  lastWrite.set(source, Date.now());
   try {
     const h = (await kvs.get(`health:${source}`)) || {};
     await kvs.set(`health:${source}`, { ...h, lastOk: new Date().toISOString(), limitedAt: null });
@@ -15,7 +17,7 @@ export async function healthOk(source) {
 }
 
 export async function healthError(source, err, { limited = false } = {}) {
-  seenOk.delete(source);
+  lastWrite.delete(source);
   try {
     const h = (await kvs.get(`health:${source}`)) || {};
     const at = new Date().toISOString();
