@@ -164,7 +164,7 @@ On the dev site, the July 2026 rule ending duration of status for F, J and I vis
 
 Matches are automatic, so the app and the agent say to check the docket. Not every filing is on CourtListener, so "no lawsuit found" does not mean none was filed. Final rules are checked one every 15 minutes, highest lawsuit risk first, and again every three days, within CourtListener's free limits (50 requests an hour, 125 a day). It needs a free CourtListener API token: `forge variables set --encrypt COURTLISTENER_TOKEN`.
 
-## What the public said: comment pulse
+## Public comments: what the public said
 
 Most of these rules start as proposals, and anyone can comment on them on Regulations.gov. The grace-period proposal drew **34,302** comments and the H-1B fee proposal **11,707**. A firm wants to know what that crowd said, before it advises clients or files its own comment letter. Reading thousands of comments isn't practical; counting them is.
 
@@ -312,6 +312,25 @@ forge install -e development --site <your-site>.atlassian.net --product jira
 ```
 
 Code layout: `src/core/rules.js` (dates and statuses, no I/O), `src/core/pulse.js` (comment sampling, prompts, parsing and counts, no I/O), `src/core/impact.js` (who-it-affects reading: passages, prompt, figure checks, severity table), `src/core/orgs.js`, `src/core/findings.js` and `src/core/auto.js` (organizations, the Key findings note, which rules to auto-create; no I/O), `src/impact.js`, `src/findings.js` and `src/auto.js` (reading rules, posting findings, creating work items), `src/pulse.js` (Regulations.gov and Forge LLM calls), `src/sync.js` (Federal Register fetch and Teamwork Graph ingest), `src/jira.js` (work items), `src/store.js` (KVS), `src/index.js` (resolvers and actions), `src/frontend/` (UI Kit page, panel, settings).
+
+## Adopting Rule Watch
+
+**What a firm sets up** (an org admin, about 15 minutes):
+1. Install the app on the firm's Jira site and press **Sync now**. Dates, statuses, topics and owners need nothing else.
+2. A free api.data.gov key, for public comments (Regulations.gov) and Congress (GovInfo): `forge variables set --encrypt REGS_API_KEY`. Without it those two sections say "no key" and the rest works.
+3. A free CourtListener token, for court status: `forge variables set --encrypt COURTLISTENER_TOKEN`. Free accounts allow 50 requests an hour, so Rule Watch checks one rule every 15 minutes.
+4. Pick the Jira or Jira Service Management project where rule work items go, on *Get started*, and whether new rules on chosen topics get a work item automatically.
+5. Connect the *Federal Register (Rule Watch)* connector in admin.atlassian.com so Rovo search and the agent can find rules.
+6. For a practice other than immigration, switch the watch list to **Pick agencies**.
+
+**What the AI costs.** Forge charges AI use to the app and stops a free app at $1 an hour, so we measured against that limit on the development site (logs of 19 to 21 Dec 2026, immigration watch list, 61 documents):
+- A rule reading (summary and who it affects, about 36,000 characters sent on average) costs about 4 to 6 cents: 18 readings used up the $1 in one hour, and 23 fitted in another.
+- A public comments run (40 comments plus themes and organizations) costs at most about 25 cents: in the hour where 5 readings and 3 runs reached the limit, the runs took the rest.
+- **First year's backfill:** 61 readings (about $3) and runs for the 16 proposals with public comments (at most about $4): **under $10, once**, spread over 2 to 3 hours by the hourly limit.
+- **Steady state:** about 5 new documents a month (62 in the past year) is about 30 cents of readings. Proposals open for comment are re-read once a day, at most about $7.50 a month each, and once more after comments close. With two proposals open at a time, **about $15 a month at most**; less between comment periods.
+- Court and Congress checks use no AI.
+
+These are estimates from the hourly limit, not from an invoice; Forge does not show per-call prices to the app.
 
 ## Limits
 
