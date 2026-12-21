@@ -13,6 +13,7 @@ import { runDueCourt, requestCourt, hasCourtToken, getCourt } from './court.js';
 import { runDuePulse, requestPulse, hasRegsKey } from './pulse.js';
 import { runDueImpact, requestImpact } from './impact.js';
 import { impactLine } from './core/impact.js';
+import { sectionNotes } from './core/pending.js';
 import {
   queuedIds, aiLimitedAt, getSettings, saveSettings, getRules, getRule, getSync, getLinks, addLink, setConnectionId, getConnectionId, getPulse, getImpact,
 } from './store.js';
@@ -61,6 +62,7 @@ const publicRow = (r) => ({
   id: r.rule.id,
   title: r.rule.title,
   type: r.rule.type,
+  presidential: Boolean(r.rule.presidential),
   agencies: r.rule.agencies,
   topics: r.rule.topics || [],
   url: r.rule.url,
@@ -119,13 +121,31 @@ export async function scheduledPulse() {
   } catch (e) { console.warn(`pdf run failed: ${e.message}`); }
 }
 
+// What the background job has queued, oldest first, and whether AI work is paused, so every
+// empty section can say what it is waiting for.
+async function pendingContext() {
+  return {
+    queues: {
+      impact: await queuedIds('impactreq:'),
+      pulse: await queuedIds('pulsereq:'),
+      court: [...new Set([...(await queuedIds('courtreq:')), ...(await queuedIds('congressreq:'))])],
+    },
+    aiLimitedAt: (await aiLimitedAt()) || null,
+    now: Date.now(),
+    pulseEnabled: hasRegsKey(),
+    courtEnabled: hasCourtToken(),
+  };
+}
+const withNotes = (row, ctx) => ({ ...row, notes: sectionNotes({ row, ...ctx }) });
+
 // ---- Rule Watch page (Apps menu) ----
 const page = new Resolver();
 page.define('getOverview', async () => {
   const rows = await buildRows();
   const settings = await getSettings();
+  const ctx = await pendingContext();
   return {
-    rows: rows.map(publicRow),
+    rows: rows.map((r) => withNotes(publicRow(r), ctx)),
     summary: summarize(rows),
     sync: await getSync(),
     connected: Boolean(await getConnectionId()),
@@ -135,12 +155,8 @@ page.define('getOverview', async () => {
     watchList: { key: settings.watchList, ...WATCH_LISTS[settings.watchList] },
     pulseEnabled: hasRegsKey(),
     courtEnabled: hasCourtToken(),
-    queued: {
-      impact: await queuedIds('impactreq:'),
-      pulse: await queuedIds('pulsereq:'),
-      court: [...new Set([...(await queuedIds('courtreq:')), ...(await queuedIds('congressreq:'))])],
-    },
-    aiLimited: Date.now() - ((await aiLimitedAt()) || 0) < 60 * 60 * 1000,
+    queued: ctx.queues,
+    aiLimited: Date.now() - (ctx.aiLimitedAt || 0) < 60 * 60 * 1000,
     topics: TOPICS.map(([name]) => name),
     today: today(),
   };
@@ -215,6 +231,7 @@ panel.define('getPanel', async ({ context }) => {
   const all = await getRules();
   const stages = stageLinks(all);
   const out = [];
+  const ctx = await pendingContext();
   for (const id of ruleIds) {
     const rule = await getRule(id);
     if (!rule) continue;
@@ -224,7 +241,7 @@ panel.define('getPanel', async ({ context }) => {
     const final = rule.type !== 'Proposed Rule';
     const court = final ? await getCourt(id) : null;
     const congress = congressSummary({ rule, record: final ? await getCongress(id) : null, commenters: (pulse?.organizations?.congress || []).map((m) => m.name) });
-    out.push({ ...publicRow({ rule, work: work ? [work] : [], stage, pulse, impact, court, congress, ...withCourtStatus(assess(rule, work, t), court) }) });
+    out.push(withNotes(publicRow({ rule, work: work ? [work] : [], stage, pulse, impact, court, congress, ...withCourtStatus(assess(rule, work, t), court) }), ctx));
   }
   return { issueKey: key, rules: out };
 });
@@ -265,7 +282,7 @@ export async function explainRuleAction(payload = {}) {
   }
   const row = (await buildRows()).find((r) => r.rule.id === id);
   if (!row) return `Rule ${id || '(none given)'} is not in Rule Watch. Rules come from the Federal Register for the watch list in settings.`;
-  const r = publicRow(row);
+  const r = withNotes(publicRow(row), await pendingContext());
   const other = r.finalizedAs || r.fromProposal;
   const otherRule = other ? await getRule(other.id) : null;
   return actionText({
@@ -274,9 +291,9 @@ export async function explainRuleAction(payload = {}) {
     datesAsPublished: row.rule.datesText,
     hiddenLinkedWorkItems: row.hiddenLinks,
     otherStage: otherRule ? { id: otherRule.id, type: otherRule.type, title: otherRule.title, publishedOn: otherRule.publishedOn, abstract: otherRule.abstract, url: otherRule.url } : null,
-    commentPulseNote: r.pulse ? r.pulse.method : 'No comment pulse yet for this rule.',
+    commentPulseNote: r.pulse ? r.pulse.method : (r.notes.comments || 'No comment pulse yet for this rule.'),
     commentSample: row.pulse?.sample || [],
-    whoItAffectsNote: row.impact?.groups ? 'AI reading of the rule text. Severity comes from a fixed table by effect, not from the AI. Every number and cost is quoted from the rule and was checked against its text.' : 'Not read yet; a background job reads each rule within a few hours of the first sync.',
+    whoItAffectsNote: row.impact?.groups ? 'AI reading of the rule text. Severity comes from a fixed table by effect, not from the AI. Every number and cost is quoted from the rule and was checked against its text.' : r.notes.read,
   });
 }
 

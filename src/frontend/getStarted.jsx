@@ -29,7 +29,7 @@ export function GetStarted() {
     setAutoTopics((d.settings.autoCreate?.topics || []).map((t) => ({ label: t, value: t })));
   };
   useEffect(() => { load().catch((e) => setMsg({ error: e.message })); }, []);
-  if (!data) return msg?.error ? <SectionMessage appearance="error"><Text>{msg.error}</Text></SectionMessage> : <Spinner label="Loading" />;
+  if (!data) return msg?.error ? <SectionMessage appearance="error"><Text>{msg.error}</Text></SectionMessage> : <Inline space="space.100" alignBlock="center"><Spinner size="small" label="Loading" /><Text>Loading settings…</Text></Inline>;
 
   const save = async () => {
     setBusy(true); setMsg(null);

@@ -92,10 +92,11 @@ export async function queuedIds(prefix) {
   let cursor;
   do {
     const page = await kvs.query().where('key', WhereConditions.beginsWith(prefix)).limit(50).cursor(cursor).getMany();
-    out.push(...page.results.map((r) => r.key.slice(prefix.length)));
+    out.push(...page.results.map((r) => ({ id: r.key.slice(prefix.length), at: Number(r.value) || 0 })));
     cursor = page.nextCursor;
   } while (cursor);
-  return out;
+  // Oldest request first: the order the background job takes them in.
+  return out.sort((a, b) => a.at - b.at).map((x) => x.id);
 }
 
 // When Forge LLM's hourly limit was last hit, so the page can say readings resume next hour.

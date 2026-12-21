@@ -92,7 +92,7 @@ function Rules() {
   }, [data, asked]);
 
   if (error) return <SectionMessage appearance="error"><Text>{error}</Text></SectionMessage>;
-  if (!data) return <Spinner label="Loading rules" />;
+  if (!data) return <Inline space="space.100" alignBlock="center"><Spinner size="small" label="Loading rules" /><Text>Loading rules and their readings…</Text></Inline>;
 
   const waiting = (kind, id) => data.queued[kind].includes(id) || Boolean(asked[`${kind}:${id}`]);
   const ask = (kind, id) => setAsked((prev) => ({ ...prev, [`${kind}:${id}`]: Date.now() }));
@@ -168,7 +168,7 @@ function Rules() {
           {r.summary.length > 0 && <Text size="small">{r.summary[0]}</Text>}
           <Topics row={r} />
           {r.whoItAffectsPending && (waiting('impact', r.id)
-            ? <Waiting text="Reading this rule: about five minutes." aiLimited={data.aiLimited} />
+            ? <Waiting text={/^(Reading|Waiting)/.test(r.notes?.read || '') ? r.notes.read : 'Reading this rule: about five minutes.'} aiLimited={data.aiLimited && !/^Waiting/.test(r.notes?.read || '')} />
             : !r.readRefused && <Inline><Button spacing="compact" appearance="subtle" isDisabled={Boolean(busy)} isLoading={busy === `i${r.id}`} onClick={() => refreshImpact(r)}>Summarize this rule now</Button></Inline>)}
         </Stack>
       ) },
@@ -180,7 +180,7 @@ function Rules() {
           {r.court && r.court.status !== 'NONE' && <Inline space="space.050" alignBlock="center"><Text size="small">In court</Text><CourtLozenge court={r.court} /></Inline>}
           {r.pulse?.sampled > 0 && <Text size="small">{r.pulse.percent.oppose}% of comments oppose</Text>}
         </Stack>
-      ) : <Text size="small">{r.readRefused ? 'Not read' : 'Not read yet'}</Text> },
+      ) : <Text size="small">{r.readRefused ? 'Not read: declined by the AI filter' : (/^Reading/.test(r.notes?.read || '') ? 'Queued for reading' : (/^Waiting/.test(r.notes?.read || '') ? 'Waiting for the hourly AI limit' : 'Not read yet'))}</Text> },
       { key: r.daysLeft ?? 99999, content: (
         <Stack space="space.025">
           <Text>{r.keyDate ? r.keyDate.date : 'None stated'}</Text>

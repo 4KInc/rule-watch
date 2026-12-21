@@ -31,7 +31,7 @@ const LABEL = {
 };
 
 // The comment pulse for one rule: what the public said on Regulations.gov, and what happened next.
-export function PulseCard({ row, compact = false }) {
+export function PulseCard({ row, compact = false, hideQueued = false }) {
   const p = row.pulse;
   const n = (x) => Number(x || 0).toLocaleString('en-US');
   return (
@@ -85,7 +85,7 @@ export function PulseCard({ row, compact = false }) {
           )}
         </Stack>
       )}
-      {!p && <Text size="small"><Em>No comment pulse yet.</Em></Text>}
+      {!p && !hideQueued && <Text size="small"><Em>{row.notes?.comments || 'No comment pulse yet.'}</Em></Text>}
       {row.finalizedAs && <Text size="small"><Strong>What happened next:</Strong> finalized as <Link href={row.finalizedAs.url} openNewTab>{row.finalizedAs.id}</Link> on {row.finalizedAs.publishedOn}. Ask the Regulatory Change Analyst what the final rule kept or changed.</Text>}
       {row.fromProposal && <Text size="small"><Strong>Came from:</Strong> proposal <Link href={row.fromProposal.url} openNewTab>{row.fromProposal.id}</Link> of {row.fromProposal.publishedOn}.</Text>}
       {row.type === 'Proposed Rule' && !row.finalizedAs && <Text size="small">Not final yet{row.keyDate && row.daysLeft >= 0 ? `; comments close ${row.keyDate.date}` : ''}.</Text>}

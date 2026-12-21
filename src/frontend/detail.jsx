@@ -31,10 +31,15 @@ export function Topics({ row }) {
   );
 }
 
+// A queued note ("Reading this rule. Queued: about 10 minutes.") is the best spinner text; any other
+// note is shown as text instead, so the spinner never repeats it.
+const queuedNote = (note) => (note && /^(Reading|Sampling|Checking|Waiting)/.test(note) ? note : null);
+const Note = ({ text }) => (text ? <Text size="small"><Em>{text}</Em></Text> : null);
+
 // One action under a tab: a spinner while queued, otherwise the button.
 function Action({ actions, kind, id, label, waitText, onClick, ai = true }) {
   if (!actions) return null;
-  if (actions.waiting(kind, id)) return <Waiting text={waitText} aiLimited={ai && actions.aiLimited} />;
+  if (actions.waiting(kind, id)) return <Waiting text={waitText} aiLimited={ai && actions.aiLimited && !/^Waiting/.test(waitText)} />;
   return <Inline><Button spacing="compact" isDisabled={Boolean(actions.busy)} isLoading={actions.busy === `${kind[0]}${id}`} onClick={onClick}>{label}</Button></Inline>;
 }
 
@@ -71,10 +76,10 @@ export function RuleDetail({ row: r, actions, tabsId, inPanel = false }) {
             <Stack space="space.200">
               {r.whoItAffects
                 ? <ImpactCard impact={r.whoItAffects} />
-                : <Text><Em>{r.readRefused ? "Atlassian's AI content filter declined to read this rule. Rule Watch tries again in a week; the Federal Register link has the full text." : 'Not read yet. Rule Watch reads rules in the background, two every five minutes.'}</Em></Text>}
-              <LawsuitCard risk={r.lawsuitRisk} />
+                : !(actions?.waiting('impact', r.id)) && <Text><Em>{r.notes?.read || 'Not read yet.'}</Em></Text>}
+              {r.lawsuitRisk ? <LawsuitCard risk={r.lawsuitRisk} /> : <Note text={r.notes?.lawsuit} />}
               <Action actions={actions} kind="impact" id={r.id} label={r.whoItAffects ? 'Read the rule again' : 'Summarize this rule now'}
-                waitText="Reading this rule: about five minutes." onClick={() => actions.refreshImpact(r)} />
+                waitText={queuedNote(r.notes?.read) || 'Reading this rule: about five minutes.'} onClick={() => actions.refreshImpact(r)} />
             </Stack>
           </Box>
         </TabPanel>
@@ -82,11 +87,11 @@ export function RuleDetail({ row: r, actions, tabsId, inPanel = false }) {
           <Box paddingBlock="space.150">
             <Stack space="space.200">
               {comments > 0 || r.finalizedAs || r.fromProposal
-                ? <PulseCard row={r} />
-                : <Text><Em>No public comments on Regulations.gov for this rule.</Em></Text>}
+                ? <PulseCard row={r} hideQueued={Boolean(actions?.waiting('pulse', pulseRule))} />
+                : <Text><Em>{r.notes?.comments || 'No public comments on Regulations.gov for this rule.'}</Em></Text>}
               {actions?.pulseEnabled && comments > 0 && (
                 <Action actions={actions} kind="pulse" id={pulseRule} label={r.pulse ? 'Refresh comment pulse' : 'Run comment pulse'}
-                  waitText="Reading a sample of public comments." onClick={() => actions.refreshPulse(r)} />
+                  waitText={queuedNote(r.notes?.comments) || 'Sampling the public comments: about five minutes.'} onClick={() => actions.refreshPulse(r)} />
               )}
             </Stack>
           </Box>
@@ -94,15 +99,13 @@ export function RuleDetail({ row: r, actions, tabsId, inPanel = false }) {
         <TabPanel>
           <Box paddingBlock="space.150">
             <Stack space="space.200">
-              {r.type === 'Proposed Rule'
-                ? <Text><Em>Not final yet, so nothing to challenge in court. Lawsuit risk on the first tab says how likely a challenge is if it is finalized as proposed.</Em></Text>
-                : (r.court ? <CourtCard court={r.court} /> : <Text><Em>Federal courts not checked yet.</Em></Text>)}
-              {r.congress?.involved
-                ? <CongressCard congress={r.congress} />
-                : <Text size="small">No sign of Congress acting on this rule: no disapproval resolution names it, and no member of Congress commented.</Text>}
+              {r.court
+                ? <CourtCard court={r.court} />
+                : !(actions?.waiting('court', r.id)) && <Text><Em>{r.notes?.court || 'Federal courts not checked yet.'}</Em></Text>}
+              {r.congress?.involved ? <CongressCard congress={r.congress} /> : <Note text={r.notes?.congress} />}
               {actions?.courtEnabled && r.type !== 'Proposed Rule' && (
                 <Action actions={actions} kind="court" id={r.id} ai={false} label={r.court ? 'Check courts and Congress again' : 'Check courts and Congress now'}
-                  waitText="Checking federal courts and Congress: about five minutes." onClick={() => actions.refreshCourt(r)} />
+                  waitText={queuedNote(r.notes?.court) || 'Checking federal courts and Congress: about five minutes.'} onClick={() => actions.refreshCourt(r)} />
               )}
             </Stack>
           </Box>
