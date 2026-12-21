@@ -305,7 +305,7 @@ Work items are created and read as the signed-in user, so Rule Watch only shows 
 
    ![The Get started tab: Connector connected (last sync 61 rules), the Immigration watch list, the default project for new work items, and auto-create turned on for the EB-5 topic](docs/images/get-started.png)
 
-5. Connect the connector for Rovo: admin.atlassian.com → Connectors → Add connector → *Federal Register (Rule Watch)* → name it → Connect.
+5. Connect the connector for Rovo: admin.atlassian.com → Connectors → Add connector → *Federal Register (Rule Watch)* → name it → Connect. This needs Rovo turned on for the site; if the site shows "Not available: Rovo is disabled on this site", steps 5 and 6 and the MCP tools are not available there, and everything above still works. The Rovo screenshots here come from our Rovo-enabled dev site; our second test site has no Rovo, and on it the Rules page says "Rovo can't search these rules yet".
 6. Ask Rovo, or pick the *Regulatory Change Analyst* agent: "Which H-1B rules have a deadline in the next 90 days, and who owns them?" or "Which proposed immigration rules are still open for comment?"
 
    ![Rovo Search for the grace-period rule, filtered to the Federal Register (Rule Watch) source: each result is a rule sent through the Teamwork Graph connector, with the Rule Watch icon, with the Regulatory Change Analyst agent beside it answering the H-1B question: one rule, the wage rule effective 9 February 2027, NEEDS OWNER, with its summary](docs/images/rovo-search-and-agent.png)
@@ -316,9 +316,9 @@ Work items are created and read as the signed-in user, so Rule Watch only shows 
 2. Add the server, for example in Claude Code: `claude mcp add --transport http rule-watch https://mcp.atlassian.com/forge/fec4e947-5aa6-4717-a9ad-cf1c52496697`, then `/mcp` to sign in and pick your site.
 3. Ask: "Which immigration rules have a deadline in the next 90 days, and who owns them?"
 
-### Comment pulse on your own deployment
+### Public comments on your own deployment
 
-The pulse needs a free Regulations.gov API key from api.data.gov, stored as an encrypted Forge variable: `forge variables set --encrypt REGS_API_KEY` (you are prompted for the value). Without it, everything else works and the comment counts still show; the pulse section says it is off.
+The pulse needs a free Regulations.gov API key from api.data.gov, stored as an encrypted Forge variable: `forge variables set --encrypt REGS_API_KEY` (you are prompted for the value). Without it, everything else works and the comment counts still show; the Public comments section says it is off.
 
 ## Run, test, deploy
 
