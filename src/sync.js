@@ -2,7 +2,7 @@
 import { graph } from '@forge/teamwork-graph';
 import { healthOk, healthError } from './health.js';
 import {
-  normalizeRule, toGraphDocument, topicsFor, isImmigrationPresidential, WATCH_LISTS, DEFAULT_WATCH_LIST, firstReadPlan,
+  normalizeRule, toGraphDocument, topicsFor, isImmigrationPresidential, WATCH_LISTS, DEFAULT_WATCH_LIST, firstReadPlan, ICON_URL,
 } from './core/rules.js';
 import { getSettings, saveRules, getConnectionId, getLinks, getSync, addImpactRequest, addPulseRequest, addCourtRequest } from './store.js';
 
@@ -84,6 +84,24 @@ export async function ingest(rules) {
     accepted += result.results?.accepted?.length || 0;
     rejected += result.results?.rejected?.length || 0;
   }
+  // Court cases that cite the watched final rules, as their own documents.
+  try {
+    const { getCourt } = await import('./court.js');
+    const { courtDocuments } = await import('./core/court.js');
+    const entries = [];
+    for (const r of rules.filter((x) => x.type !== 'Proposed Rule')) {
+      const court = await getCourt(r.id);
+      if (court?.cases?.length) entries.push({ rule: r, court, keys: await getLinks(r.id) });
+    }
+    const docs = courtDocuments(entries, { icon: ICON_URL });
+    for (let i = 0; i < docs.length; i += 50) {
+      const result = await graph.setObjects({ objects: docs.slice(i, i + 50), connectionId });
+      if (!result.success) { errors.push(String(result.error).slice(0, 200)); rejected += docs.slice(i, i + 50).length; continue; }
+      accepted += result.results?.accepted?.length || 0;
+      rejected += result.results?.rejected?.length || 0;
+    }
+    if (docs.length) console.log('court cases to graph', docs.length);
+  } catch (e) { console.warn(`court cases not sent to graph: ${e.message}`); }
   return { connected: true, accepted, rejected, errors };
 }
 

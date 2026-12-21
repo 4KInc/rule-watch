@@ -198,3 +198,55 @@ export function courtTargets(rules, courts, scores, nowMs, everyDays = 3, n = 1)
     .sort((a, b) => (scores[b.id] ?? -1) - (scores[a.id] ?? -1) || String(b.publishedOn).localeCompare(String(a.publishedOn)))
     .slice(0, n);
 }
+
+// Court cases as Teamwork Graph documents, so Rovo can answer "which immigration rules are in court?".
+// One document per docket; a case that cites several watched rules lists them all. Marked as an
+// automatic match everywhere it is shown.
+export function courtDocuments(entries, { icon, now = new Date() } = {}) {
+  const byDocket = new Map();
+  for (const { rule, court, keys = [] } of entries) {
+    for (const c of court?.cases || []) {
+      const id = String(c.url || `${c.court}-${c.docketNumber}-${c.caseName}`);
+      const cur = byDocket.get(id) || { c, rules: [], keys: new Set() };
+      if (!cur.rules.some((r) => r.id === rule.id)) cur.rules.push(rule);
+      keys.forEach((k) => cur.keys.add(k));
+      byDocket.set(id, cur);
+    }
+  }
+  const iso = now.toISOString();
+  const slug = (s) => String(s).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+  return [...byDocket.values()].map(({ c, rules, keys }) => {
+    const stage = STAGES[c.stage?.stage]?.label || 'Lawsuit filed';
+    const docketId = (String(c.url || '').match(/docket\/(\d+)/) || [])[1] || slug(`${c.court}-${c.docketNumber}`).slice(0, 60);
+    const text = [
+      `${c.caseName}: court case about ${rules.length === 1 ? 'a federal rule' : `${rules.length} federal rules`} Rule Watch tracks`, '',
+      `Court: ${c.court || 'not stated'}`,
+      `Docket number: ${c.docketNumber || 'not stated'}`,
+      `Filed: ${c.dateFiled || 'not stated'}`,
+      `Latest stage: ${stage}${c.stage?.date ? ` (${c.stage.date})` : ''}`,
+      ...(c.stage?.text ? [`Docket entry: ${String(c.stage.text).slice(0, 600)}`] : []),
+      '', 'Rules it cites:',
+      ...rules.map((r) => `- ${r.title} (Federal Register ${r.id}, ${r.type}): ${r.url}`),
+      '', 'Automatic match from CourtListener: Rule Watch found this docket citing the rule and set the stage from the docket entries with fixed text rules, not AI. Check the docket before relying on it.',
+      `Docket: ${c.url || 'not available'}`,
+    ].join('\n');
+    const doc = {
+      schemaVersion: '1.0',
+      id: `court-${docketId}`,
+      updateSequenceNumber: now.getTime(),
+      displayName: `Court case: ${c.caseName}`.slice(0, 255),
+      description: `${stage} · ${rules.map((r) => r.id).join(', ')} · automatic match`,
+      url: c.url || rules[0].url,
+      createdAt: new Date(`${c.dateFiled || iso.slice(0, 10)}T00:00:00Z`).toISOString(),
+      lastUpdatedAt: iso,
+      permissions: [{ accessControls: [{ principals: [{ type: 'ATLASSIAN_WORKSPACE' }] }] }],
+      'atlassian:document': {
+        type: { category: 'ARTICLE', mimeType: 'text/html', ...(icon ? { iconUrl: icon } : {}) },
+        content: { mimeType: 'text/plain', text },
+        labels: ['court-case', 'rule-watch', 'automatic-match', slug(stage), ...rules.map((r) => `fr-${r.id}`)],
+      },
+    };
+    if (keys.size) doc.associations = { lastUpdatedAt: iso, set: [{ associationType: 'issueIdOrKeys', values: [...keys] }] };
+    return doc;
+  });
+}

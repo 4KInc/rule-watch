@@ -146,3 +146,18 @@ test('real entries from an unrelated visa case (Castillo v. Rubio, N.D. Ill.) do
   assert.equal(entryStage('MINUTE entry before the Honorable Sharon Johnson Coleman: Pursuant to Federal Rule of Civil Procedure 41(a)(1)(A)(i), this case is dismissed without prejudice. Status hearing set for 11/10/2026 is stricken. Civil case terminated.', pc), 'DISMISSED');
   assert.equal(entryStage('MINUTE ORDER. The 47 Motion for Extension of Time is GRANTED. It is hereby ORDERED that Defendants shall file their response by 12/15/2026.', pc), null);
 });
+
+test('court cases become one graph document per docket, citing every watched rule, marked automatic', async () => {
+  const { courtDocuments } = await import('../src/core/court.js');
+  const c = { caseName: "Presidents' Alliance v. DHS", court: 'D. Mass.', docketNumber: '1:26-cv-13799', dateFiled: '2026-08-18', url: 'https://www.courtlistener.com/docket/74661796/x/', stage: { stage: 'VACATED', date: '2026-11-16', text: 'The Final Rule ... is hereby VACATED.' } };
+  const a = { id: '2026-14439', title: 'Fixed Time Period of Admission', type: 'Rule', url: 'https://fr/a' };
+  const b = { id: '2026-00321', title: 'Premium processing fees', type: 'Rule', url: 'https://fr/b' };
+  const docs = courtDocuments([{ rule: a, court: { cases: [c] }, keys: ['KAN-4'] }, { rule: b, court: { cases: [c] } }, { rule: b, court: { cases: [] } }], { now: new Date('2026-12-21T04:00:00Z') });
+  assert.equal(docs.length, 1);
+  const d = docs[0];
+  assert.equal(d.id, 'court-74661796');
+  assert.match(d.description, /^Vacated · 2026-14439, 2026-00321 · automatic match$/);
+  assert.match(d['atlassian:document'].content.text, /Automatic match from CourtListener/);
+  assert.ok(d['atlassian:document'].labels.includes('fr-2026-14439'));
+  assert.deepEqual(d.associations.set[0].values, ['KAN-4']);
+});
